@@ -223,6 +223,26 @@
     enveloppe.appendChild(bouton);
   }
 
+  /* Le mode choisi reste local au navigateur; le mode automatique est appliqué par le CSS
+     selon les préférences système afin de suivre leurs changements sans recharger la page. */
+  function initialiserTheme() {
+    var conteneur = document.querySelector(".selecteur-theme");
+    var selecteur = document.getElementById("theme-selection");
+    if (!conteneur || !selecteur) return;
+    var themes = ["auto", "clair", "sombre", "contraste", "sepia"];
+    var theme = document.documentElement.dataset.theme || "clair";
+    selecteur.value = themes.indexOf(theme) !== -1 ? theme : "clair";
+    conteneur.hidden = false;
+    selecteur.addEventListener("change", function () {
+      document.documentElement.dataset.theme = selecteur.value;
+      try {
+        window.localStorage.setItem("theme-site", selecteur.value);
+      } catch (erreur) {
+        console.error("La préférence de thème n’a pas pu être mémorisée.", erreur);
+      }
+    });
+  }
+
   /* Gestes de l'interface sans JavaScript écrit dans les pages (exigé par la politique de
      sécurité des contenus, CSP) : chaque élément les déclare par un attribut data-… */
   document.addEventListener("submit", function (e) {
@@ -338,6 +358,7 @@
   });
 
   document.addEventListener("DOMContentLoaded", function () {
+    initialiserTheme();
     document.querySelectorAll(".tuile__valeur, .vitrine-chiffres strong, .stat .nombre, .resultat__nombre").forEach(compter);
     document.querySelectorAll(".diaporama").forEach(diaporama);
     document.querySelectorAll('input[type="password"]').forEach(voirMotDePasse);
