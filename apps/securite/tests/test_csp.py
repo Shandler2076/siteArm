@@ -45,3 +45,23 @@ def test_entete_csp(client):
             assert f'nonce="{jeton}"' in balise
     # Un jeton neuf à chaque page.
     assert jeton not in client.get("/").headers["Content-Security-Policy"]
+
+
+@pytest.mark.django_db
+def test_selecteur_de_theme_accessible_et_progressif(client):
+    page = client.get("/").content.decode()
+
+    assert '<label for="theme-selection">Thème du site</label>' in page
+    assert '<div class="selecteur-theme" hidden>' in page
+    assert page.index('localStorage.getItem("theme-site")') < page.index("css/site.css")
+    for valeur, libelle in (
+        ("auto", "Automatique"),
+        ("clair", "Clair"),
+        ("sombre", "Sombre"),
+        ("contraste", "Contraste élevé"),
+        ("sepia", "Sépia"),
+    ):
+        assert re.search(
+            rf'<option value="{valeur}"(?: selected)?\s*>{re.escape(libelle)}</option>',
+            page,
+        )

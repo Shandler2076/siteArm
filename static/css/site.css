@@ -28,6 +28,12 @@
   --bleu-pale: #EEF2F9;
   --texte: #1D2433;
   --gris: #4A5468;
+  --marine-texte: var(--marine);
+  --bordure: #DDE3EE;
+  --bordure-forte: #C9D1DE;
+  --surface-legere: #EEF2F9;
+  --surface-survol: #E8ECF3;
+  --champ: #FFFFFF;
   --titre: "Poppins", "Inter", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
@@ -623,6 +629,437 @@ a.bouton { text-decoration: none; text-align: center; }
 .selection--postes strong { color: var(--marine); }
 .selection li form { margin: 0; }
 .choix-poste { display: block; margin-top: 4px; width: 100%; padding: 6px; border: 1px solid #C9D1DE; border-radius: 8px; font: inherit; font-size: .9rem; }
+
+/* Thèmes choisis par la personne; le mode automatique suit les préférences de l'appareil. */
+.selecteur-theme { display: flex; align-items: center; gap: 7px; flex: none; }
+.selecteur-theme label { color: #fff; font-size: .82rem; font-weight: 600; }
+.selecteur-theme select { max-width: 180px; padding: 6px 8px; border: 1px solid rgba(255,255,255,.55);
+  border-radius: 8px; background: var(--champ); color: var(--texte); font: inherit; font-size: .85rem; }
+.selecteur-theme select:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
+@media (max-width: 600px) {
+  .entete { flex-wrap: wrap; }
+  .selecteur-theme { order: 4; flex: 1 0 100%; justify-content: flex-end; }
+  .selecteur-theme label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+}
+
+:root[data-theme="clair"] { color-scheme: light; }
+:root[data-theme="sombre"] {
+  color-scheme: dark;
+  --fond: #111820;
+  --carte: #1C2733;
+  --bleu-pale: #263748;
+  --texte: #F4F6F8;
+  --gris: #CBD4DE;
+  --marine-texte: #BBD4F5;
+  --bordure: #48596A;
+  --bordure-forte: #718093;
+  --surface-legere: #263748;
+  --surface-survol: #304256;
+  --champ: #151F2A;
+}
+:root[data-theme="sepia"] {
+  color-scheme: light;
+  --fond: #F1E8D5;
+  --carte: #FBF6E8;
+  --bleu-pale: #E9DFC9;
+  --texte: #33291D;
+  --gris: #5B4B3A;
+  --marine-texte: #68441F;
+  --bordure: #B8A88D;
+  --bordure-forte: #9B896D;
+  --surface-legere: #E9DFC9;
+  --surface-survol: #DED1B7;
+  --champ: #FBF6E8;
+  --or: #D5A744;
+}
+:root[data-theme="contraste"] {
+  color-scheme: dark;
+  --fond: #000000;
+  --carte: #000000;
+  --bleu-pale: #000000;
+  --texte: #FFFFFF;
+  --gris: #FFFFFF;
+  --marine-texte: #FFFF00;
+  --bordure: #FFFFFF;
+  --bordure-forte: #FFFFFF;
+  --surface-legere: #000000;
+  --surface-survol: #222222;
+  --champ: #000000;
+  --or: #FFFF00;
+  --or-fonce: #FFFF00;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    color-scheme: dark;
+    --fond: #111820;
+    --carte: #1C2733;
+    --bleu-pale: #263748;
+    --texte: #F4F6F8;
+    --gris: #CBD4DE;
+    --marine-texte: #BBD4F5;
+    --bordure: #48596A;
+    --bordure-forte: #718093;
+    --surface-legere: #263748;
+    --surface-survol: #304256;
+    --champ: #151F2A;
+  }
+}
+
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .carte,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .liens a,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .menu,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .repartition,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .deroulant,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .recherche-membre ul,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .carte-identite,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .panneau-selection,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .propositions label,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .choix-montant label,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .option-ligne,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .etapes li,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .vitrine-chiffres div,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .clavier__touche,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .clavier__mot,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .outils-texte button,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .voir-mdp,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .signature-apercu,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .courrier__texte,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .champ div > div > label,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .champ ul > li > label,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .bouton--secondaire,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .tuile--blanc,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .tuile--vert,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .tuile--alerte {
+  background-color: var(--carte);
+  color: var(--texte);
+  border-color: var(--bordure);
+}
+:root:is([data-theme="sombre"], [data-theme="sepia"]) body {
+  background-color: var(--fond);
+  color: var(--texte);
+}
+:root:is([data-theme="sombre"], [data-theme="sepia"]) input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+:root:is([data-theme="sombre"], [data-theme="sepia"]) select,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) textarea {
+  background-color: var(--champ);
+  color: var(--texte);
+  border-color: var(--bordure-forte);
+}
+:root:is([data-theme="sombre"], [data-theme="sepia"]) h1,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) h2,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) legend,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .retour,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .menu__qui strong,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .menu li a,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .rubriques a,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .annees a,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .filtres summary,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .plus-filtres > summary,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .repartition > summary,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .clavier__titre,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .vitrine-chiffres strong,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .vitrine-pied span,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .lien-matricule,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .bouton--secondaire {
+  color: var(--marine-texte);
+}
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .rubriques a,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .option-bouton:not(:has(input:checked)),
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .champ div > div > label:has(input:checked),
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .champ ul > li > label:has(input:checked),
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .propositions label:has(input:checked),
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .choix-montant label:has(input:checked),
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .option-ligne:has(input:checked) {
+  background-color: var(--surface-legere);
+}
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .menu li a:hover,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .rubriques a:hover,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .liens a:hover {
+  background-color: var(--surface-survol);
+}
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .menu li a.actif,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .rubriques a.actif {
+  background-color: var(--marine);
+  color: #FFFFFF;
+}
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .bouton--secondaire:hover {
+  background-color: var(--surface-survol);
+}
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .alerte h2,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .encadre-identifiants h2 {
+  color: #14284B;
+}
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .apercu-page {
+  background: #FFFFFF;
+  color: #000000;
+}
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .apercu-page h1,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .apercu-page h2 {
+  color: #14284B;
+}
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .selecteur-theme select {
+  background-color: #FFFFFF;
+  color: #1D2433;
+}
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .selecteur-theme select option {
+  background: #FFFFFF;
+  color: #1D2433;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] .carte,
+  :root[data-theme="auto"] .liens a,
+  :root[data-theme="auto"] .menu,
+  :root[data-theme="auto"] .repartition,
+  :root[data-theme="auto"] .deroulant,
+  :root[data-theme="auto"] .recherche-membre ul,
+  :root[data-theme="auto"] .carte-identite,
+  :root[data-theme="auto"] .panneau-selection,
+  :root[data-theme="auto"] .propositions label,
+  :root[data-theme="auto"] .choix-montant label,
+  :root[data-theme="auto"] .option-ligne,
+  :root[data-theme="auto"] .etapes li,
+  :root[data-theme="auto"] .vitrine-chiffres div,
+  :root[data-theme="auto"] .clavier__touche,
+  :root[data-theme="auto"] .clavier__mot,
+  :root[data-theme="auto"] .outils-texte button,
+  :root[data-theme="auto"] .voir-mdp,
+  :root[data-theme="auto"] .signature-apercu,
+  :root[data-theme="auto"] .courrier__texte,
+  :root[data-theme="auto"] .champ div > div > label,
+  :root[data-theme="auto"] .champ ul > li > label,
+  :root[data-theme="auto"] .bouton--secondaire,
+  :root[data-theme="auto"] .tuile--blanc,
+  :root[data-theme="auto"] .tuile--vert,
+  :root[data-theme="auto"] .tuile--alerte {
+  background-color: var(--carte);
+  color: var(--texte);
+  border-color: var(--bordure);
+  }
+  :root[data-theme="auto"] body {
+  background-color: var(--fond);
+  color: var(--texte);
+  }
+  :root[data-theme="auto"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  :root[data-theme="auto"] select,
+  :root[data-theme="auto"] textarea {
+    background-color: var(--champ);
+    color: var(--texte);
+    border-color: var(--bordure-forte);
+  }
+  :root[data-theme="auto"] h1,
+  :root[data-theme="auto"] h2,
+  :root[data-theme="auto"] legend,
+  :root[data-theme="auto"] .retour,
+  :root[data-theme="auto"] .menu__qui strong,
+  :root[data-theme="auto"] .menu li a,
+  :root[data-theme="auto"] .rubriques a,
+  :root[data-theme="auto"] .annees a,
+  :root[data-theme="auto"] .filtres summary,
+  :root[data-theme="auto"] .plus-filtres > summary,
+  :root[data-theme="auto"] .repartition > summary,
+  :root[data-theme="auto"] .clavier__titre,
+  :root[data-theme="auto"] .vitrine-chiffres strong,
+  :root[data-theme="auto"] .vitrine-pied span,
+  :root[data-theme="auto"] .lien-matricule,
+  :root[data-theme="auto"] .bouton--secondaire {
+    color: var(--marine-texte);
+  }
+  :root[data-theme="auto"] .rubriques a,
+  :root[data-theme="auto"] .option-bouton:not(:has(input:checked)),
+  :root[data-theme="auto"] .champ div > div > label:has(input:checked),
+  :root[data-theme="auto"] .champ ul > li > label:has(input:checked),
+  :root[data-theme="auto"] .propositions label:has(input:checked),
+  :root[data-theme="auto"] .choix-montant label:has(input:checked),
+  :root[data-theme="auto"] .option-ligne:has(input:checked) {
+    background-color: var(--surface-legere);
+  }
+  :root[data-theme="auto"] .menu li a:hover,
+  :root[data-theme="auto"] .rubriques a:hover,
+  :root[data-theme="auto"] .liens a:hover {
+    background-color: var(--surface-survol);
+  }
+  :root[data-theme="auto"] .menu li a.actif,
+  :root[data-theme="auto"] .rubriques a.actif {
+    background-color: var(--marine);
+    color: #FFFFFF;
+  }
+  :root[data-theme="auto"] .bouton--secondaire:hover {
+    background-color: var(--surface-survol);
+  }
+  :root[data-theme="auto"] .alerte h2,
+  :root[data-theme="auto"] .encadre-identifiants h2 {
+    color: #14284B;
+  }
+  :root[data-theme="auto"] .apercu-page {
+    background: #FFFFFF;
+    color: #000000;
+  }
+  :root[data-theme="auto"] .apercu-page h1,
+  :root[data-theme="auto"] .apercu-page h2 {
+    color: #14284B;
+  }
+  :root[data-theme="auto"] .selecteur-theme select,
+  :root[data-theme="auto"] .selecteur-theme select option {
+    background: #FFFFFF;
+    color: #1D2433;
+  }
+}
+
+:root[data-theme="contraste"] .carte,
+:root[data-theme="contraste"] .liens a,
+:root[data-theme="contraste"] .menu,
+:root[data-theme="contraste"] .repartition,
+:root[data-theme="contraste"] .deroulant,
+:root[data-theme="contraste"] .recherche-membre ul,
+:root[data-theme="contraste"] .carte-identite,
+:root[data-theme="contraste"] .panneau-selection,
+:root[data-theme="contraste"] .propositions label,
+:root[data-theme="contraste"] .choix-montant label,
+:root[data-theme="contraste"] .option-ligne,
+:root[data-theme="contraste"] .etapes li,
+:root[data-theme="contraste"] .vitrine-chiffres div,
+:root[data-theme="contraste"] .bouton--secondaire,
+:root[data-theme="contraste"] .tuile--blanc,
+:root[data-theme="contraste"] .tuile--vert,
+:root[data-theme="contraste"] .tuile--alerte {
+  background-color: #000000;
+  color: #FFFFFF;
+  border-color: #FFFFFF;
+}
+:root[data-theme="contraste"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+:root[data-theme="contraste"] select,
+:root[data-theme="contraste"] textarea {
+  background-color: #000000;
+  color: #FFFFFF;
+  border: 2px solid #FFFFFF;
+}
+:root[data-theme="contraste"] a,
+:root[data-theme="contraste"] h1,
+:root[data-theme="contraste"] h2,
+:root[data-theme="contraste"] legend,
+:root[data-theme="contraste"] .retour,
+:root[data-theme="contraste"] .menu__qui strong,
+:root[data-theme="contraste"] .menu li a,
+:root[data-theme="contraste"] .rubriques a,
+:root[data-theme="contraste"] .annees a,
+:root[data-theme="contraste"] .filtres summary,
+:root[data-theme="contraste"] .plus-filtres > summary,
+:root[data-theme="contraste"] .repartition > summary,
+:root[data-theme="contraste"] .clavier__titre,
+:root[data-theme="contraste"] .vitrine-chiffres strong,
+:root[data-theme="contraste"] .lien-matricule {
+  color: #FFFF00;
+}
+:root[data-theme="contraste"] a { text-decoration: underline; }
+:root[data-theme="contraste"] .menu li a.actif,
+:root[data-theme="contraste"] .rubriques a.actif {
+  background-color: #000000;
+  color: #FFFF00;
+  outline: 2px solid #FFFF00;
+}
+:root[data-theme="contraste"] :focus-visible {
+  outline: 3px solid #FFFF00;
+  outline-offset: 3px;
+}
+:root[data-theme="contraste"] .bouton,
+:root[data-theme="contraste"] .bouton--secondaire {
+  border: 2px solid #FFFFFF;
+  background-color: #000000;
+  color: #FFFF00;
+}
+:root[data-theme="contraste"] .apercu-page {
+  background: #FFFFFF;
+  color: #000000;
+}
+:root[data-theme="contraste"] .apercu-page h1,
+:root[data-theme="contraste"] .apercu-page h2 {
+  color: #14284B;
+}
+:root[data-theme="contraste"] .selecteur-theme select,
+:root[data-theme="contraste"] .selecteur-theme select option {
+  color: #000000;
+  background: #FFFFFF;
+}
+
+@media (prefers-contrast: more) {
+  :root[data-theme="auto"] {
+    color-scheme: light dark;
+    --fond: #000000;
+    --carte: #000000;
+    --bleu-pale: #000000;
+    --texte: #FFFFFF;
+    --gris: #FFFFFF;
+    --marine-texte: #FFFF00;
+    --bordure: #FFFFFF;
+    --bordure-forte: #FFFFFF;
+    --surface-legere: #000000;
+    --surface-survol: #222222;
+    --champ: #000000;
+    --or: #FFFF00;
+    --or-fonce: #FFFF00;
+  }
+  :root[data-theme="auto"] body,
+  :root[data-theme="auto"] .carte,
+  :root[data-theme="auto"] .liens a,
+  :root[data-theme="auto"] .menu,
+  :root[data-theme="auto"] .repartition,
+  :root[data-theme="auto"] .deroulant,
+  :root[data-theme="auto"] .recherche-membre ul,
+  :root[data-theme="auto"] .carte-identite,
+  :root[data-theme="auto"] .panneau-selection,
+  :root[data-theme="auto"] .propositions label,
+  :root[data-theme="auto"] .choix-montant label,
+  :root[data-theme="auto"] .option-ligne,
+  :root[data-theme="auto"] .etapes li,
+  :root[data-theme="auto"] .vitrine-chiffres div,
+  :root[data-theme="auto"] .bouton--secondaire,
+  :root[data-theme="auto"] .tuile--blanc,
+  :root[data-theme="auto"] .tuile--vert,
+  :root[data-theme="auto"] .tuile--alerte {
+    background-color: #000000;
+    color: #FFFFFF;
+    border-color: #FFFFFF;
+  }
+  :root[data-theme="auto"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  :root[data-theme="auto"] select,
+  :root[data-theme="auto"] textarea {
+    background-color: #000000;
+    color: #FFFFFF;
+    border: 2px solid #FFFFFF;
+  }
+  :root[data-theme="auto"] a,
+  :root[data-theme="auto"] h1,
+  :root[data-theme="auto"] h2,
+  :root[data-theme="auto"] legend,
+  :root[data-theme="auto"] .retour,
+  :root[data-theme="auto"] .menu__qui strong,
+  :root[data-theme="auto"] .menu li a,
+  :root[data-theme="auto"] .rubriques a,
+  :root[data-theme="auto"] .annees a,
+  :root[data-theme="auto"] .filtres summary,
+  :root[data-theme="auto"] .plus-filtres > summary,
+  :root[data-theme="auto"] .repartition > summary,
+  :root[data-theme="auto"] .clavier__titre,
+  :root[data-theme="auto"] .vitrine-chiffres strong,
+  :root[data-theme="auto"] .lien-matricule {
+    color: #FFFF00;
+  }
+  :root[data-theme="auto"] a { text-decoration: underline; }
+  :root[data-theme="auto"] :focus-visible {
+ outline: 3px solid #FFFF00;
+ outline-offset: 3px;
+  }
+  :root[data-theme="auto"] .apercu-page {
+ background: #FFFFFF;
+ color: #000000;
+  }
+  :root[data-theme="auto"] .apercu-page h1,
+  :root[data-theme="auto"] .apercu-page h2 {
+ color: #14284B;
+  }
+}
 .choix-chef { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-weight: 700; color: var(--bordeaux); }
 .choix-chef input { width: 18px; height: 18px; accent-color: var(--bordeaux); }
 .panneau-selection h3 { margin: 14px 0 6px; font-size: 1rem; color: var(--marine); }
