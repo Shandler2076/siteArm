@@ -354,6 +354,14 @@ def lire(entrees) -> list[Ligne]:
             return f"A supprimé le courrier abandonné « {d.get('objet', '')} » (jamais envoyé)."
         if a == j.COURRIERS_PURGES:
             return f"A effacé {d.get('nombre', 0)} courrier(s) abandonné(s) depuis plus d'un mois."
+        if a == j.COURRIER_PROGRAMME:
+            objet = d.get("objet", "")
+            return f"A programmé l’envoi du courrier « {objet} » pour le {d.get('quand', '')}."
+        if a == j.COURRIER_PROGRAMMATION_ANNULEE:
+            return f"A annulé l’envoi différé du courrier « {d.get('objet', '')} »."
+        if a == j.COURRIER_PROGRAMME_ECHEC:
+            objet = d.get("objet", "")
+            return f"Envoi différé non effectué pour « {objet} » : {d.get('motif', '')}"
         if a == j.COURRIER_ENVOYE:
             return f"A signé et envoyé le courrier n° {d.get('numero')} « {d.get('objet', '')} »."
         if a == j.COURRIER_ACCUSE:

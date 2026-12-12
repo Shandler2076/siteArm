@@ -77,6 +77,23 @@ soumettre à la signature** (ou sur **Soumettre de nouveau à la signature** dep
 Dans le formulaire, ajoutez des membres destinataires ou retirez ceux déjà sélectionnés. Les retraits
 restent tracés; une fois signé et envoyé, les destinataires ne peuvent plus être modifiés.
 
+### Programmer l'envoi
+
+Depuis le détail d'un courrier qui attend encore la signature, le préparateur peut choisir
+**Programmer l'envoi différé**, puis une date et une heure en heure locale de Porto-Novo. La
+programmation ne signe pas encore le courrier : il reste possible de le modifier ou de l'abandonner.
+Si vous cliquez sur **Modifier**, le courrier passe en correction sans perdre sa date d'envoi ;
+il ne peut partir qu'après soumission de nouveau à la signature.
+
+À l'échéance, la tâche automatique choisit un signataire autorisé du bureau qui possède une signature
+active, attribue le numéro définitif et envoie la dernière version conservée. Le courrier est envoyé
+une seule fois : une nouvelle exécution ne modifie plus un courrier déjà envoyé. Si aucune signature
+active n'est disponible ou si le courrier reste en correction, l'envoi reste en attente et la tâche
+recommence régulièrement.
+
+Vous pouvez choisir **Annuler l'envoi différé** depuis le détail avant l'échéance. L'annulation ne
+change ni le contenu ni les destinataires du courrier.
+
 ### Abandonner, reprendre, supprimer
 
 **Abandonner ce courrier** : il n'est jamais envoyé et va dans **Courriers abandonnés**. De là, vous
