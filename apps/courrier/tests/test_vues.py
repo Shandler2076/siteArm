@@ -1,3 +1,4 @@
+import datetime
 import io
 from html import unescape
 from zipfile import ZipFile
@@ -5,6 +6,7 @@ from zipfile import ZipFile
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
+from django.utils import timezone
 from docx import Document
 from pypdf import PdfReader
 
@@ -81,6 +83,42 @@ def test_parcours_complet_par_les_pages(bn):
     # Le membre désigné le voit dans « Mes courriers » ; l'expéditeur voit le suivi.
     assert "Réunion du bureau" in _html(_client(bn["m4"]).get("/courrier/moi/"))
     assert "Suivi des destinataires" in _html(sn.get(f"/courrier/c/{c.pk}/"))
+
+
+def test_page_detail_programme_et_annule_un_envoi(bn):
+    c = s.preparer(
+        unite=NATIONAL,
+        nature="lettre",
+        objet="Courrier différé",
+        texte="Texte",
+        bureaux=[f"paroisse-{bn['P1'].pk}"],
+        par=bn["sn"].compte,
+    )
+    sn = _client(bn["sn"])
+    detail = sn.get(f"/courrier/c/{c.pk}/")
+    assert detail.status_code == 200
+    assert "Programmer l’envoi différé" in _html(detail)
+
+    quand = timezone.now() + datetime.timedelta(days=2)
+    r = sn.post(
+        f"/courrier/c/{c.pk}/action/",
+        {
+            "action": "planifier",
+            "date_envoi_programmee": quand.strftime("%Y-%m-%dT%H:%M"),
+        },
+    )
+    assert r.status_code == 302
+    c.refresh_from_db()
+    assert c.date_envoi_programmee is not None
+    assert "Envoi différé prévu" in _html(sn.get(f"/courrier/c/{c.pk}/"))
+
+    r = sn.post(
+        f"/courrier/c/{c.pk}/action/",
+        {"action": "annuler_programmation"},
+    )
+    assert r.status_code == 302
+    c.refresh_from_db()
+    assert c.date_envoi_programmee is None
 
 
 @pytest.mark.parametrize("qui", ["m1", "m2", "chef"])

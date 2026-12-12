@@ -1071,6 +1071,53 @@ def soumettre_a_la_signature(courrier: Courrier, *, par) -> Courrier:
 
 
 @transaction.atomic
+def planifier_envoi(courrier: Courrier, *, quand, par) -> Courrier:
+    """Planifie un envoi futur sans envoyer ni supprimer la possibilité de correction."""
+    c = _verrouiller(courrier)
+    unite = _preparateur(c, par)
+    if c.etat in (Etat.ENVOYE, Etat.ANNULE):
+        raise CourrierRefuse("Seul un courrier non envoyé peut être programmé.")
+    if quand is None:
+        raise CourrierRefuse("Indiquez la date et l'heure de l'envoi différé.")
+    if timezone.is_naive(quand):
+        quand = timezone.make_aware(quand)
+    if quand <= timezone.now():
+        raise CourrierRefuse("La date de l'envoi différé doit être future.")
+    c.date_envoi_programmee = quand
+    c.programme_par = par
+    c.save(update_fields=["date_envoi_programmee", "programme_par"])
+    local = timezone.localtime(quand)
+    _journal(
+        par,
+        "courrier_programme",
+        unite=unite.cle,
+        courrier=c.pk,
+        objet=c.objet,
+        quand=local.strftime("%d/%m/%Y à %H:%M"),
+    )
+    return c
+
+
+@transaction.atomic
+def annuler_programmation(courrier: Courrier, *, par) -> Courrier:
+    c = _verrouiller(courrier)
+    unite = _preparateur(c, par)
+    if c.date_envoi_programmee is None:
+        raise CourrierRefuse("Aucun envoi différé n'est programmé.")
+    c.date_envoi_programmee = None
+    c.programme_par = None
+    c.save(update_fields=["date_envoi_programmee", "programme_par"])
+    _journal(
+        par,
+        "courrier_programmation_annulee",
+        unite=unite.cle,
+        courrier=c.pk,
+        objet=c.objet,
+    )
+    return c
+
+
+@transaction.atomic
 def annuler(courrier: Courrier, *, par) -> Courrier:
     c = _verrouiller(courrier)
     unite = unite_expeditrice(c)
@@ -1079,7 +1126,8 @@ def annuler(courrier: Courrier, *, par) -> Courrier:
     if c.etat not in (Etat.A_SIGNER, Etat.A_CORRIGER):
         raise CourrierRefuse("Un courrier envoyé ne s'abandonne pas.")
     c.etat, c.date_abandon = Etat.ANNULE, timezone.now()
-    c.save(update_fields=["etat", "date_abandon"])
+    c.date_envoi_programmee, c.programme_par = None, None
+    c.save(update_fields=["etat", "date_abandon", "date_envoi_programmee", "programme_par"])
     _journal(par, "courrier_abandonne", unite=unite.cle, courrier=c.pk, objet=c.objet)
     return c
 
@@ -1287,6 +1335,92 @@ def valider(courrier: Courrier, *, par, version: int | None = None) -> Courrier:
         transaction.on_commit(lambda: _apprendre_mots(texte))
     transaction.on_commit(lambda: _prevenir_destinataires(Courrier.objects.get(pk=pk)))
     return c
+
+
+@transaction.atomic
+def executer_envois_programmes() -> int:
+    """Envoie une fois les courriers dus, avec verrouillage et réexamen de toutes les conditions."""
+    from apps.bureaux.perimetre import signataires_courrier
+    from apps.notifications.services import notifier
+
+    maintenant = timezone.now()
+    ids = list(
+        Courrier.objects.filter(
+            date_envoi_programmee__lte=maintenant,
+            date_envoi__isnull=True,
+        )
+        .exclude(etat=Etat.ANNULE)
+        .values_list("pk", flat=True)
+    )
+    envoyes = 0
+    for pk in ids:
+        c = Courrier.objects.select_for_update().select_related("prepare_par").filter(pk=pk).first()
+        if c is None or c.date_envoi is not None or c.date_envoi_programmee is None:
+            continue
+        if c.etat == Etat.ENVOYE:
+            continue
+        if c.etat != Etat.A_SIGNER:
+            continue
+        unite = unite_expeditrice(c)
+        if unite is None:
+            continue
+
+        candidats = []
+        for signataire in signataires_courrier(unite):
+            qualite = qualite_signataire(signataire, unite)
+            if qualite is not None and signature_active(signataire) is not None:
+                candidats.append((0 if qualite[0] == "titulaire" else 1, signataire))
+        if not candidats:
+            motif = "aucun signataire autorisé avec une signature active"
+            tentative_precedente = c.derniere_tentative_envoi
+            c.derniere_tentative_envoi = maintenant
+            c.save(update_fields=["derniere_tentative_envoi"])
+            _journal(
+                None,
+                "courrier_programme_echec",
+                unite=unite.cle,
+                courrier=c.pk,
+                objet=c.objet,
+                motif=motif,
+            )
+            if c.prepare_par_id:
+                limite = maintenant - datetime.timedelta(hours=6)
+                if tentative_precedente is None or tentative_precedente <= limite:
+                    comptes_avertis = list(
+                        dict.fromkeys([c.prepare_par, *signataires_courrier(unite)])
+                    )
+                    message = (
+                        f"Envoi différé impossible : « {c.objet} » "
+                        "— ajoutez une signature active."
+                    )
+                    lien = f"/courrier/c/{c.pk}/"
+                    transaction.on_commit(
+                        lambda comptes=comptes_avertis,
+                        message=message,
+                        lien=lien: notifier(comptes, message, lien)
+                    )
+            continue
+
+        candidats.sort(key=lambda item: item[0])
+        signataire = candidats[0][1]
+        try:
+            valider(c, par=signataire, version=c.version)
+        except CourrierRefuse as erreur:
+            c.derniere_tentative_envoi = maintenant
+            c.save(update_fields=["derniere_tentative_envoi"])
+            _journal(
+                None,
+                "courrier_programme_echec",
+                unite=unite.cle,
+                courrier=c.pk,
+                objet=c.objet,
+                motif=str(erreur),
+            )
+            continue
+        c.refresh_from_db()
+        if c.etat == Etat.ENVOYE:
+            envoyes += 1
+    return envoyes
 
 
 def _prevenir_destinataires(c: Courrier) -> None:

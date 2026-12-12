@@ -168,6 +168,11 @@ class Courrier(models.Model):
         SignatureDeposee, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
     )
     date_envoi = models.DateTimeField("envoyé le", null=True, blank=True)
+    date_envoi_programmee = models.DateTimeField("envoi différé prévu", null=True, blank=True)
+    programme_par = _compte("envoi différé demandé par")
+    derniere_tentative_envoi = models.DateTimeField(
+        "dernière tentative d'envoi différé", null=True, blank=True
+    )
     date_abandon = models.DateTimeField("abandonné le", null=True, blank=True)
     version = models.PositiveIntegerField("version", default=1)
     jeton = models.CharField("jeton de vérification", max_length=64, unique=True, default=_jeton)
