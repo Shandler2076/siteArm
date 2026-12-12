@@ -209,3 +209,116 @@ def autorisations_pdf(evenement) -> bytes:
     c.showPage()
     c.save()
     return tampon.getvalue()
+
+
+def avis_membres_pdf(avis, *, par) -> bytes:
+    """Listes de volontaires provisoires ou définitives, réservées au BNC."""
+    from apps.evenements.models import AffectationSectionAvis, EtatAvis
+    from apps.evenements.services import liste_avis_bn
+    from apps.listes.exports import MARGE, entete_officiel, pied_de_page
+
+    _polices()
+    evenement = avis.evenement
+    selection = liste_avis_bn(avis, par=par)
+    if evenement.avec_sections:
+        affectations = {
+            a.candidature_id: a
+            for a in AffectationSectionAvis.objects.filter(avis=avis).select_related(
+                "session", "candidature__membre"
+            )
+        }
+        groupes = [
+            (
+                session.nom,
+                [
+                    c
+                    for c in selection
+                    if affectations.get(c.pk) and affectations[c.pk].session_id == session.pk
+                ],
+            )
+            for session in evenement.sessions.all()
+        ]
+        groupes.append(
+            (
+                "Liste d'attente",
+                [
+                    candidature
+                    for candidature in selection
+                    if not affectations.get(candidature.pk)
+                    or affectations[candidature.pk].session_id is None
+                ],
+            )
+        )
+    else:
+        groupes = [("Liste générale", selection)]
+
+    largeur, hauteur = A4
+    tampon = io.BytesIO()
+    c = canvas.Canvas(tampon, pagesize=A4)
+    etat = "Définitives" if avis.etat == EtatAvis.CLOS else "Provisoires"
+    titre = f"{etat} — {evenement.nom}"
+    sous_titre = f"Avis des membres · {len(selection)} membre(s)"
+    largeurs = [24, 18, 38, 42, 24, 28]
+    entetes = ["Matricule", "Grade", "Prénoms", "Nom", "Région", "Paroisse"]
+    numero_page = 1
+
+    def entete():
+        y = entete_officiel(c, titre, [sous_titre], largeur, hauteur)
+        c.setFont("Sans-Gras", 8)
+        c.setFillColor(MARINE)
+        x = MARGE
+        for texte, largeur_col in zip(entetes, largeurs, strict=True):
+            c.drawString(x, y, texte)
+            x += largeur_col * mm
+        return y - 6 * mm
+
+    def ligne(candidature, y):
+        membre = candidature.membre
+        affectation = membre.affectation_actuelle
+        paroisse = affectation.paroisse if affectation else None
+        region = paroisse.circuit.region if paroisse else None
+        valeurs = [
+            membre.matricule,
+            membre.get_grade_display() if membre.grade is not None else "",
+            membre.prenoms,
+            membre.nom.upper(),
+            region.code if region else "",
+            paroisse.nom if paroisse else "",
+        ]
+        c.setFont("Sans", 8)
+        c.setFillColor(MARINE)
+        x = MARGE
+        for valeur, largeur_col in zip(valeurs, largeurs, strict=True):
+            c.drawString(
+                x,
+                y,
+                _ajuste(str(valeur), "Sans", 8, largeur_col * mm - 2 * mm),
+            )
+            x += largeur_col * mm
+
+    y = entete()
+    for nom_groupe, candidats in groupes:
+        if y < 22 * mm:
+            pied_de_page(c, numero_page, largeur)
+            c.showPage()
+            numero_page += 1
+            y = entete()
+        c.setFont("Sans-Gras", 10)
+        c.setFillColor(MARINE)
+        c.drawString(MARGE, y, f"{nom_groupe} ({len(candidats)})")
+        y -= 6 * mm
+        for candidature in candidats:
+            if y < 18 * mm:
+                pied_de_page(c, numero_page, largeur)
+                c.showPage()
+                numero_page += 1
+                y = entete()
+                c.setFont("Sans-Gras", 10)
+                c.drawString(MARGE, y, nom_groupe)
+                y -= 6 * mm
+            ligne(candidature, y)
+            y -= 5.5 * mm
+    pied_de_page(c, numero_page, largeur)
+    c.showPage()
+    c.save()
+    return tampon.getvalue()

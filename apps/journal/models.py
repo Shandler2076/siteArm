@@ -42,6 +42,16 @@ EVENEMENT_ANNULE = "evenement_annule"
 CONVOCATION = "convocation"
 CONVOCATION_RETIREE = "convocation_retiree"
 PRESENCE = "presence"
+AVIS_MEMBRES_CREE = "avis_membres_cree"
+AVIS_QUOTA_REPARTI = "avis_quota_reparti"
+AVIS_CANDIDATS_SOUMIS = "avis_candidats_soumis"
+AVIS_CENTRALISE = "avis_centralise"
+AVIS_COMPLETE = "avis_complete"
+AVIS_UNITE_RENVOYEE = "avis_unite_renvoyee"
+AVIS_ELIGIBILITE_MODIFIEE = "avis_eligibilite_modifiee"
+AVIS_REPARTITION_MODIFIEE = "avis_repartition_modifiee"
+AVIS_CLOTURE = "avis_cloture"
+AVIS_REOUVERTURE = "avis_reouverture"
 VERSEMENT_MOBILE_MONEY = "versement_mobile_money"
 COTISATION_SPECIALE = "cotisation_speciale"
 CONTRIBUTION = "contribution"
@@ -156,6 +166,16 @@ LIBELLES = {
     CONVOCATION: "Convocation",
     CONVOCATION_RETIREE: "Convocation retirée",
     PRESENCE: "Présence pointée",
+    AVIS_MEMBRES_CREE: "Avis des membres ouvert",
+    AVIS_QUOTA_REPARTI: "Quota de l'avis réparti",
+    AVIS_CANDIDATS_SOUMIS: "Membres volontaires soumis",
+    AVIS_CENTRALISE: "Avis centralisé",
+    AVIS_COMPLETE: "Liste de l'avis complétée par le BNC",
+    AVIS_UNITE_RENVOYEE: "Étape de l'avis renvoyée pour correction",
+    AVIS_ELIGIBILITE_MODIFIEE: "Critères d'éligibilité modifiés",
+    AVIS_REPARTITION_MODIFIEE: "Répartition des membres modifiée",
+    AVIS_CLOTURE: "Répartition définitive clôturée",
+    AVIS_REOUVERTURE: "Répartition rouverte par le BNC",
 }
 
 

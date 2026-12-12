@@ -46,7 +46,7 @@ def test_creer_un_evenement(monde, client_technique):
         "/evenements/nouveau/",
         {
             "nom": "Conclave du Bureau National de Commandement",
-            "debut_date": "2026-12-01",
+            "debut_date": "2027-12-01",
             "debut_heure": "09:00",
             "lieu": "Siège",
             "sessions": "",
@@ -55,6 +55,47 @@ def test_creer_un_evenement(monde, client_technique):
     ev = Evenement.objects.get()
     assert r.status_code == 302 and r.url.endswith(f"/evenements/{ev.pk}/")
     assert not ev.avec_autorisation
+
+
+def test_avis_optionnel_et_quota_obligatoire(monde, client_technique):
+    base = {
+        "nom": "Rassemblement",
+        "debut_date": "2027-01-15",
+        "debut_heure": "08:00",
+    }
+    r = client_technique.post("/evenements/nouveau/", {**base, "avec_avis_membres": "on"})
+    assert r.status_code == 200 and "nombre total de membres demandé" in _html(r)
+    assert not Evenement.objects.exists()
+
+    r = client_technique.post(
+        "/evenements/nouveau/",
+        {**base, "avec_avis_membres": "on", "nombre_membres_demandes": "2"},
+    )
+    ev = Evenement.objects.get()
+    assert r.status_code == 302 and ev.avec_avis_membres
+    assert ev.avis_membres.nombre_demande == 2
+    assert not ev.convocations.exists()
+
+    r = client_technique.post("/evenements/nouveau/", {**base, "nom": "Sans avis"})
+    assert r.status_code == 302
+    assert not Evenement.objects.get(nom="Sans avis").avec_avis_membres
+
+
+def test_repartition_est_une_page_distincte_reservee_au_bn(
+    evenement_avis, monde, client_technique
+):
+    avis = evenement_avis.avis_membres
+    avis.etat = "consolide"
+    avis.save(update_fields=["etat"])
+    url = f"/evenements/avis/{avis.pk}/repartition/"
+    reponse = client_technique.get(url)
+    assert reponse.status_code == 200
+    assert "Répartition interactive" in _html(reponse)
+    assert "Transmettre les quotas" not in _html(reponse)
+
+    client_local = Client()
+    client_local.force_login(monde["sec_p1"].compte)
+    assert client_local.get(url).status_code == 404
 
 
 def test_creer_puis_convoquer_par_filtres(monde, ev, client_technique):
@@ -164,6 +205,7 @@ def test_formulaire_heure_separee(monde, client_technique):
     assert 'name="debut_date"' in html and 'type="date"' in html
     assert 'name="debut_heure"' in html and 'type="time"' in html
     assert "Générer une autorisation pour les convoqués" in html and "option-bouton" in html
+    assert "Avis des membres" in html and "option-bouton--orange" in html
 
 
 def test_recherche_membre_par_matricule_ou_nom(monde, ev, client_technique):

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titre %}Aperçu des listes — {{ ev.nom }}{% endblock %}
+{% block contenu %}
+<section class="carte">
+  <p>
+    {% if ev.avec_sections %}
+      <a href="{% url 'evenements:avis_repartition' avis.pk %}">← Répartition</a>
+    {% else %}
+      <a href="{% url 'evenements:avis_unite' avis.pk 'national' %}">← Avis des membres</a>
+    {% endif %}
+  </p>
+  <h1>Aperçu des listes{% if definitif %} définitives{% else %} provisoires{% endif %}</h1>
+  <p>{{ ev.nom }} · {{ ev.debut|date:"d/m/Y à H:i" }}{% if ev.lieu %} · {{ ev.lieu }}{% endif %}</p>
+  <p><a class="bouton" href="{% url 'evenements:avis_pdf' avis.pk %}">Imprimer / télécharger le PDF</a></p>
+  {% for groupe in groupes %}
+    <h2>{{ groupe.titre }} ({{ groupe.membres|length }})</h2>
+    {% if groupe.membres %}
+    <div class="tableau-defilant"><table class="tableau">
+      <thead><tr><th>Grade</th><th>Prénoms</th><th>Nom</th><th>Matricule</th><th>Région</th><th>Paroisse</th></tr></thead>
+      <tbody>{% for candidature in groupe.membres %}
+        <tr>
+          <td>{{ candidature.membre.get_grade_display|default:"" }}</td>
+          <td>{{ candidature.membre.prenoms }}</td><td>{{ candidature.membre.nom }}</td>
+          <td>{{ candidature.membre.matricule }}</td>
+          <td>{% if candidature.membre.affectation_actuelle %}{{ candidature.membre.affectation_actuelle.paroisse.circuit.region.nom }}{% endif %}</td>
+          <td>{% if candidature.membre.affectation_actuelle %}{{ candidature.membre.affectation_actuelle.paroisse.nom }}{% endif %}</td>
+        </tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% else %}<p>Aucun membre dans cette liste.</p>{% endif %}
+  {% endfor %}
+</section>
+{% endblock %}
