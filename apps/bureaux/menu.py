@@ -17,6 +17,7 @@ from apps.bureaux.perimetre import (
     est_tresorier_national,
     est_validateur_reversements,
     peut_deposer_signature,
+    peut_gerer_avis_evenement,
     unites_cotisations,
     unites_courrier,
     unites_gerees,
@@ -252,10 +253,13 @@ def construire_menu(request) -> list[Groupe]:
     if tres:
         groupes.append(Groupe("Trésorerie", tres))
 
+    evenements = []
     if user.has_perm("evenements.gerer"):
-        groupes.append(
-            Groupe("Événements", [Lien("Événements nationaux", reverse("evenements:liste"))])
-        )
+        evenements.append(Lien("Événements nationaux", reverse("evenements:liste")))
+    if peut_gerer_avis_evenement(user) or any(peut_gerer_avis_evenement(user, u) for u in unites):
+        evenements.append(Lien("Avis des membres", reverse("evenements:avis_liste")))
+    if evenements:
+        groupes.append(Groupe("Événements", evenements))
 
     # Courrier et communiqués (par bureau ; décisions des 13, 14 et 16/11/2026).
     blocs = []

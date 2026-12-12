@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block titre %}Avis des membres — {{ ev.nom }}{% endblock %}
+{% block contenu %}
+<section class="carte">
+  <p><a href="{% url 'evenements:avis_liste' %}">← Avis des membres</a></p>
+  <h1>{{ ev.nom }}</h1>
+  <p>{{ ev.debut|date:"l d/m/Y à H:i" }}{% if ev.lieu %} · {{ ev.lieu }}{% endif %}</p>
+  {% if national %}
+    <p><strong>Bureau National de Commandement</strong> · {{ avis.get_etat_display }} · {{ avis.nombre_demande }} membre(s) demandé(s)</p>
+  {% else %}
+    <p><strong>{{ unite.libelle }}</strong> · {{ noeud.get_etat_display }} · quota reçu : {{ noeud.quota|default:"non transmis" }}</p>
+    {% if noeud.motif_retour %}<p class="message message--error">À corriger : {{ noeud.motif_retour }}</p>{% endif %}
+  {% endif %}
+
+  {% if avis.etat == "ouvert" and peut_gerer_quotas %}
+    <h2>Répartir le quota vers les unités enfants</h2>
+    <form method="post" class="carte carte--interne">
+      {% csrf_token %}<input type="hidden" name="action" value="quotas">
+      {% if enfants %}
+        {% for enfant in enfants %}
+          <label class="champ"><span>{{ enfant.unite.libelle }}{% if enfant.quota != None %} (actuellement {{ enfant.quota }}){% endif %}</span>
+            <input type="number" min="0" step="1" name="quota_{{ enfant.cle }}" value="{{ enfant.quota|default_if_none:'0' }}" required>
+          </label>
+        {% endfor %}
+        <button class="bouton" type="submit">Transmettre les quotas</button>
+      {% else %}<p>Aucune unité enfant n'est enregistrée pour ce bureau.</p>{% endif %}
+    </form>
+
+    <h2>Unités enfants</h2>
+    {% if enfants %}
+    <div class="tableau-defilant"><table class="tableau">
+      <thead><tr><th>Bureau</th><th>Quota</th><th>État</th><th>Retour</th></tr></thead>
+      <tbody>{% for enfant in enfants %}
+        <tr><td>{{ enfant.unite.libelle }}</td><td>{{ enfant.quota|default:"—" }}</td><td>{{ enfant.get_etat_display }}</td>
+          <td>{% if avis.etat == "ouvert" and enfant.etat == "soumise" or avis.etat == "ouvert" and enfant.etat == "centralisee" %}
+            <form method="post" class="en-ligne">{% csrf_token %}
+              <input type="hidden" name="action" value="retour"><input type="hidden" name="enfant" value="{{ enfant.cle }}">
+              <input name="motif" maxlength="400" required aria-label="Motif du retour" placeholder="Motif">
+              <button class="bouton bouton--secondaire" type="submit">Renvoyer</button>
+            </form>
+          {% else %}—{% endif %}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% endif %}
+
+    {% if pret_centraliser %}
+      <h2>Centraliser les membres transmis</h2>
+      <form method="post" class="carte carte--interne">
+        {% csrf_token %}<input type="hidden" name="action" value="centraliser">
+        <p>Décochez les personnes non retenues. La sélection ne peut pas dépasser le quota reçu.</p>
+        {% for candidature in pool %}
+          <label class="case"><input type="checkbox" name="candidatures" value="{{ candidature.membre_id }}"{% if candidature.membre_id in ids_retenus %} checked{% endif %}>
+            {{ candidature.membre.nom_complet }} · {{ candidature.membre.matricule }}
+            {% if candidature.membre.affectation_actuelle %} · {{ candidature.membre.affectation_actuelle.paroisse.circuit.region.nom }}{% endif %}
+          </label>
+        {% empty %}<p>Aucun membre n'a été transmis par les unités enfants.</p>{% endfor %}
+        <button class="bouton" type="submit">Centraliser et transmettre</button>
+      </form>
+    {% elif enfants %}
+      <p class="aide">La centralisation est disponible après transmission de toutes les unités enfants.</p>
+    {% endif %}
+  {% endif %}
+
+  {% if unite and unite.niveau == "paroisse" and avis.etat == "ouvert" %}
+    <h2>Recenser les membres volontaires</h2>
+    {% if noeud.etat == "collecte" or noeud.etat == "retournee" %}
+      <form method="get" class="carte carte--interne">
+        {{ formulaire.as_p }}<button class="bouton bouton--secondaire" type="submit" name="envoye" value="1">Filtrer les membres</button>
+      </form>
+      <form method="post" class="carte carte--interne">
+        {% csrf_token %}<input type="hidden" name="action" value="soumettre">
+        <p>Cochez les personnes disponibles et volontaires, sans dépasser le quota de cette paroisse.</p>
+        {% for candidature in candidats_paroisse %}
+          <label class="case"><input type="checkbox" name="membres" value="{{ candidature.membre_id }}"{% if candidature.retenue_paroisse %} checked{% endif %}>
+            {{ candidature.membre.nom_complet }} · {{ candidature.membre.matricule }}
+          </label>
+        {% endfor %}
+        {% for membre in membres_proposes %}
+          <label class="case"><input type="checkbox" name="membres" value="{{ membre.pk }}">
+            {{ membre.nom_complet }} · {{ membre.matricule }}
+          </label>
+        {% empty %}{% if request.GET.envoye %}<p>Aucun membre ne correspond aux filtres.</p>{% endif %}{% endfor %}
+        {% if trop %}<p class="avertissement">Plus de {{ max_proposes }} résultats : précisez les filtres.</p>{% endif %}
+        <button class="bouton" type="submit">Transmettre la liste</button>
+      </form>
+    {% else %}
+      <p>Votre liste a été transmise. Le bureau supérieur peut la renvoyer pour correction.</p>
+      {% for candidature in candidats_paroisse %}<p>{{ candidature.membre.nom_complet }}{% if not candidature.retenue_paroisse %} — retiré(e){% endif %}</p>{% endfor %}
+    {% endif %}
+  {% endif %}
+
+  {% if national and avis.etat == "consolide" or national and avis.etat == "clos" %}
+    <h2>Liste générale consolidée · {{ liste_bn|length }} membre(s)</h2>
+    <p>Triée par région, puis par ordre alphabétique. Les ajouts du BNC sont signalés.
+      <a href="{% url 'evenements:avis_apercu' avis.pk %}">Visualiser avant impression</a>
+    </p>
+    {% for candidature in liste_bn %}
+      <p>{{ candidature.membre.nom_complet }} · {{ candidature.membre.matricule }}{% if candidature.ajoutee_bn %} · ajouté par le BNC{% endif %}</p>
+    {% empty %}<p>Aucun membre retenu.</p>{% endfor %}
+    {% if avis.etat == "consolide" %}
+      <form method="get" class="carte carte--interne">
+        {{ formulaire.as_p }}<button class="bouton bouton--secondaire" type="submit" name="envoye" value="1">Rechercher un membre à ajouter</button>
+      </form>
+      {% for membre in membres_proposes %}
+        <form method="post" class="en-ligne">{% csrf_token %}
+          <input type="hidden" name="action" value="completer"><input type="hidden" name="membre" value="{{ membre.pk }}">
+          <span>{{ membre.nom_complet }} · {{ membre.matricule }}</span>
+          <button class="bouton bouton--secondaire" type="submit">Compléter</button>
+        </form>
+      {% empty %}{% if request.GET.envoye %}<p>Aucun membre ne correspond aux filtres.</p>{% endif %}{% endfor %}
+    {% endif %}
+
+    {% if ev.avec_sections %}
+      <p>
+        <a class="bouton bouton--avis" href="{% url 'evenements:avis_repartition' avis.pk %}">
+          Répartition
+        </a>
+      </p>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

@@ -269,6 +269,11 @@ ul.pointage li { padding: 10px 0; border-bottom: 1px solid #DDE3EE; }
 .option-bouton { display: flex; gap: 14px; align-items: center; margin: 16px 0 6px; padding: 14px 16px;
   border: 2px solid var(--marine); border-radius: 12px; background: #EEF2F9; cursor: pointer; }
 .option-bouton:has(input:checked) { background: var(--marine); color: #fff; }
+.option-bouton--orange { border-color: #D96A1B; background: #FFF1E4; }
+.option-bouton--orange:has(input:checked) { background: #D96A1B; color: #fff; }
+.option-bouton--orange input { accent-color: #D96A1B; }
+.bouton--avis { background: #D96A1B; color: #fff; border-color: #D96A1B; }
+.bouton--avis:hover { background: #B95715; color: #fff; }
 .option-bouton input { width: 26px; height: 26px; flex: none; accent-color: var(--or); }
 .option-bouton strong { display: block; font-size: 1.02rem; }
 .option-bouton small { display: block; opacity: .85; }

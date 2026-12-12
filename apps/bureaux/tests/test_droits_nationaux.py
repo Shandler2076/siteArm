@@ -89,6 +89,13 @@ def test_cases_separees(bnc):
         assert pres.has_perm(perm)
 
 
+def test_secretaire_national_adjoint_a_acces_aux_evenements(bnc, nouveau_membre, donner_mandat):
+    adjoint = nouveau_membre(bnc["P1"], "ADJOINT")
+    donner_mandat(adjoint, "Secrétaire national adjoint")
+
+    assert adjoint.compte.has_perm("evenements.gerer")
+
+
 def test_pages_suivent_les_cases(bnc):
     tn = _client(bnc["tn"])
     assert tn.get("/evenements/").status_code == 403

@@ -939,6 +939,24 @@ Décisions du mainteneur après la visite du site d'essai. Le détail est dans
   - Grade et Statut en listes déroulantes ;
   - Région → Circuit → Paroisse en cascade ;
   - les autres filtres sous « Plus de filtres ».
+- **Avis des membres** : option activée séparément pour chaque événement. Le BNC fixe le nombre
+  total demandé et répartit les quotas entre les régions ; les secrétaires régionaux répartissent
+  ceux-ci entre les circuits, puis les secrétaires de circuit entre les paroisses. À la paroisse, le
+  Chef ou le Secrétaire propose les membres disponibles et volontaires, dans la limite du quota.
+  Chaque niveau centralise les propositions de son périmètre, peut en retirer ou en valider, et
+  transmet une liste à son niveau supérieur. Une liste renvoyée doit être corrigée puis retransmise.
+  Le BNC consolide les régions, peut compléter lui-même la liste, et clôture ou rouvre le recensement.
+  Cette procédure est distincte des convocations et n'envoie pas de notification aux membres.
+- **Répartition** : après consolidation, le BNC peut affecter les membres aux sections de l'événement.
+  Avant les affectations, il paramètre pour chaque section les critères d'âge minimum et maximum,
+  sexes autorisés, et grades minimum et maximum. Une personne ne peut être affectée qu'à une section
+  dont elle respecte les critères ; les critères auxquels son dossier ne permet pas de répondre ne
+  sont pas considérés comme satisfaits.
+- Les affectations restent modifiables jusqu'à la clôture définitive décidée par le BNC, qui peut
+  aussi rouvrir la répartition. Les personnes non affectées figurent sur la liste d'attente. Le BNC
+  visualise les effectifs par section, leur ventilation par sexe et région, et peut prévisualiser puis
+  imprimer des listes provisoires. Après clôture, il peut produire les listes définitives par section
+  et la liste d'attente.
 
 ### 17 bis.2 Notifications
 - Un clic sur une notification la marque comme lue et ouvre la page concernée.

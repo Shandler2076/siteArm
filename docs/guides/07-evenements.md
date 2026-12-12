@@ -1,6 +1,9 @@
 # 07 — Les événements nationaux
 
-**Pour qui :** le Bureau national (les autres bureaux ne voient pas les événements).
+**Pour qui :** le BNC gère les événements et les convocations. Quand un événement active
+« Avis des membres », les secrétaires régionaux, les secrétaires de circuit, et le Chef ou le
+Secrétaire paroissial accèdent uniquement à l'étape de leur périmètre. Ils ne voient pas les autres
+informations de l'événement ni les convocations.
 
 ## Créer un événement
 1. Menu **Événements → Événements nationaux → Créer un événement**.
@@ -11,6 +14,39 @@
    vous-même les sections, une par ligne (ex. Section Mer, Section Culte, Section Fruits).
 4. **« Générer une autorisation pour les convoqués »** : le gros bouton. Une fois coché, réglez le
    début et la durée de validité de l'autorisation (6 h à 7 jours).
+5. Si le rassemblement a besoin de volontaires, cochez **« Avis des membres »** et indiquez le
+   nombre total demandé. Cet avis est distinct de la convocation : il ne convoque personne et
+   n'envoie pas de notification aux membres.
+
+## Avis des membres : quotas et propositions
+1. Depuis la fiche de l'événement, ouvrez **Avis des membres**. Le BNC répartit le quota reçu entre
+   les régions. Le total attribué ne peut pas dépasser le nombre demandé ; chaque unité enfant doit
+   recevoir une valeur, y compris zéro.
+2. Le Secrétaire régional répartit son quota entre les circuits ; le Secrétaire de circuit le répartit
+   entre les paroisses. Chaque bureau ne voit que ses unités enfants et leur état.
+3. À la paroisse, le Chef ou le Secrétaire filtre les membres de la paroisse et coche ceux qui sont
+   disponibles et volontaires, sans dépasser le quota reçu. **Transmettre la liste** l'envoie au
+   circuit.
+4. Le circuit, puis la région, cochent les membres qu'ils retiennent et choisissent
+   **Centraliser et transmettre**. Ils peuvent renvoyer une étape avec un motif de correction.
+5. Le BNC centralise les régions pour obtenir la liste générale, triée par région puis par ordre
+   alphabétique. Il peut aussi **Compléter** la liste avec un membre de son choix. Les propositions
+   ne créent pas de convocations : celles-ci restent une action séparée du BNC.
+
+## Répartition par sections
+1. Après la consolidation du BNC, cliquez sur **Répartition** pour ouvrir sa page interactive.
+2. Avant d'affecter les membres, enregistrez les règles de chaque section : âge minimum et maximum,
+   sexe(s) autorisé(s), grade minimum et maximum. Des champs vides n'ajoutent pas de restriction ;
+   une donnée manquante ne satisfait pas un critère qui en dépend.
+3. Pour chaque membre de la liste générale, cochez au plus une section proposée. Les sections
+   affichées respectent les critères configurés ; aucune section cochée signifie **liste d'attente**.
+   **Enregistrer la répartition provisoire** actualise les listes et les statistiques (total, hommes,
+   femmes et effectif par région dans chaque section).
+4. **Visualiser avant impression** ouvre l'aperçu des listes provisoires et la sortie PDF. Les choix
+   restent modifiables tant que le BNC n'a pas clôturé les listes.
+5. **Générer les listes définitives** clôt la répartition. Le BNC peut la rouvrir pour corriger les
+   choix ; après la clôture définitive, l'aperçu et le PDF présentent les listes par section et la
+   liste d'attente.
 
 ## Convoquer : les blocs de l'événement (décisions du 20/11/2026)
 En haut de la page **Convoquer**, des onglets — un par bloc, avec le nombre de convoqués :

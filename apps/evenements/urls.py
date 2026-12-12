@@ -5,6 +5,11 @@ from apps.evenements import views
 app_name = "evenements"
 urlpatterns = [
     path("", views.liste, name="liste"),
+    path("avis/", views.avis_liste, name="avis_liste"),
+    path("avis/<int:pk>/apercu/", views.avis_apercu, name="avis_apercu"),
+    path("avis/<int:pk>/listes.pdf", views.avis_pdf, name="avis_pdf"),
+    path("avis/<int:pk>/repartition/", views.avis_repartition, name="avis_repartition"),
+    path("avis/<int:pk>/<str:cle>/", views.avis_unite, name="avis_unite"),
     path("nouveau/", views.nouveau, name="nouveau"),
     path("moi/", views.mes_evenements, name="moi"),
     path("autorisation/<int:pk>.pdf", views.autorisation, name="autorisation"),

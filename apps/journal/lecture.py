@@ -335,6 +335,37 @@ def lire(entrees) -> list[Ligne]:
                 d.get("presence"), d.get("presence")
             )
             return f"A pointé {m} : {etat} à « {d.get('nom')} »."
+        if a == j.AVIS_MEMBRES_CREE:
+            return (
+                f"A ouvert l'avis des membres pour « {d.get('nom')} » "
+                f"({d.get('nombre_demande')} demandé(s))."
+            )
+        if a == j.AVIS_QUOTA_REPARTI:
+            return f"A réparti le quota de l'avis entre {d.get('nombre_unites')} unité(s)."
+        if a == j.AVIS_CANDIDATS_SOUMIS:
+            return f"A transmis {d.get('nombre')} membre(s) volontaire(s) pour l'avis."
+        if a == j.AVIS_CENTRALISE:
+            return (
+                f"A centralisé {d.get('nombre')} membre(s) pour l'avis de « {d.get('nom', '')} »."
+            )
+        if a == j.AVIS_COMPLETE:
+            return f"A ajouté {m} à la liste consolidée de l'avis."
+        if a == j.AVIS_UNITE_RENVOYEE:
+            return (
+                f"A renvoyé l'étape {d.get('enfant')} pour correction "
+                f"(motif : {d.get('motif', '')})."
+            )
+        if a == j.AVIS_ELIGIBILITE_MODIFIEE:
+            return f"A modifié les critères d'éligibilité de la section « {d.get('session')} »."
+        if a == j.AVIS_REPARTITION_MODIFIEE:
+            return f"A affecté {m} à « {d.get('session')} »."
+        if a == j.AVIS_CLOTURE:
+            return (
+                "A clôturé la répartition définitive de l'événement "
+                f"({d.get('nombre')} membre(s))."
+            )
+        if a == j.AVIS_REOUVERTURE:
+            return "A rouvert la répartition de l'événement."
         if a == j.COURRIER_PREPARE:
             return f"A préparé le courrier « {d.get('objet', '')} » (en attente de signature)."
         if a == j.COURRIER_MODIFIE:
