@@ -101,6 +101,7 @@ de sauvegarde), `.github/workflows/tests.yml` (tests automatiques sur GitHub).
 | `python manage.py peupler_demo` | Remplit le **site d'essai** de membres fictifs (refusé sur le vrai site) |
 | `python manage.py verifier_echeances_mandats` | Avertit des mandats qui arrivent à échéance (tâche quotidienne) |
 | `python manage.py fin_des_sanctions` | Applique le début et la fin des sanctions (tâche quotidienne) |
+| `python manage.py envoyer_courriers_programmes` | Envoie une fois les courriers différés dont l'échéance est atteinte |
 | `python manage.py reinitialiser_double_verification <identifiant>` | Réinitialise la double vérification d'un compte du BN |
 | `DJANGO_DEBUG=True pytest -q` | Lance tous les tests |
 | `ruff check .` | Vérifie la propreté du code |

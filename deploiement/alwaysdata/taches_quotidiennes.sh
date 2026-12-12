@@ -8,3 +8,4 @@ cd "$DOSSIER"
 "$VENV/bin/python" manage.py fin_des_sanctions
 "$VENV/bin/python" manage.py rappel_cotisations
 "$VENV/bin/python" manage.py purger_courriers_abandonnes
+"$VENV/bin/python" manage.py envoyer_courriers_programmes

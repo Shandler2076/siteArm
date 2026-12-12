@@ -64,6 +64,25 @@
   {% if expediteur and not c.envoye %}
     <div class="encadre">
       <h2>Vous préparez ce courrier</h2>
+      {% if c.etat != "annule" %}
+        {% if c.date_envoi_programmee %}
+          <p class="message">Envoi différé prévu le <strong>{{ c.date_envoi_programmee|date:"d/m/Y à H:i" }}</strong>.</p>
+          <form method="post" action="{% url 'courrier:action' c.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="annuler_programmation">
+            <button type="submit" class="bouton bouton--secondaire">Annuler l’envoi différé</button>
+          </form>
+        {% else %}
+          <form method="post" action="{% url 'courrier:action' c.pk %}" class="encadre">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="planifier">
+            <label class="champ champ--requis"><span>Date et heure de l’envoi</span>
+              <input type="datetime-local" name="date_envoi_programmee" required>
+            </label>
+            <button type="submit" class="bouton bouton--secondaire">Programmer l’envoi différé</button>
+          </form>
+        {% endif %}
+      {% endif %}
       {% if c.etat == "a_signer" %}
         <form method="post" action="{% url 'courrier:action' c.pk %}">{% csrf_token %}<input type="hidden" name="action" value="corriger">
           <button type="submit" class="bouton bouton--secondaire">Modifier</button></form>

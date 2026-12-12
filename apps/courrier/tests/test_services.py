@@ -1,5 +1,9 @@
+import datetime
+from zoneinfo import ZoneInfo
+
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.utils import timezone
 
 from apps.bureaux.perimetre import Niveau, Unite
 from apps.courrier import services as s
@@ -32,6 +36,125 @@ def _signer(compte):
     """Dépose la signature si le compte n'en a pas (la changer demande le mot de passe)."""
     if s.signature_active(compte) is None:
         s.deposer_signature(compte, image_signature())
+
+
+# --- Envoi différé ------------------------------------------------------------------------------
+def test_planifier_envoi_hors_perimetre_refuse(bn):
+    c = _preparer(bn)
+    quand = timezone.make_aware(
+        datetime.datetime(2026, 12, 20, 10),
+        timezone=ZoneInfo("Africa/Porto-Novo"),
+    )
+    with pytest.raises(s.CourrierRefuse, match="préparer"):
+        s.planifier_envoi(c, quand=quand, par=bn["chef_p1"].compte)
+
+
+def test_planifier_envoi_rejette_passe_et_conserve_timezone(bn, monkeypatch):
+    c = _preparer(bn)
+    maintenant = timezone.make_aware(
+        datetime.datetime(2026, 12, 12, 9),
+        timezone=ZoneInfo("Africa/Porto-Novo"),
+    )
+    monkeypatch.setattr("django.utils.timezone.now", lambda: maintenant)
+    quand = timezone.make_aware(
+        datetime.datetime(2026, 12, 12, 8),
+        timezone=ZoneInfo("Africa/Porto-Novo"),
+    )
+    with pytest.raises(s.CourrierRefuse, match="future"):
+        s.planifier_envoi(c, quand=quand, par=bn["sn"].compte)
+
+    quand = timezone.make_aware(
+        datetime.datetime(2026, 12, 20, 10),
+        timezone=ZoneInfo("Africa/Porto-Novo"),
+    )
+    c = s.planifier_envoi(c, quand=quand, par=bn["sn"].compte)
+    c.refresh_from_db()
+    local = timezone.localtime(c.date_envoi_programmee)
+    assert local.strftime("%Y-%m-%d %H:%M") == "2026-12-20 10:00"
+    assert c.programme_par_id == bn["sn"].compte.pk
+
+
+def test_correction_avant_echeance_conserve_le_programme(bn):
+    c = _preparer(bn)
+    quand = timezone.now() + datetime.timedelta(days=2)
+    c = s.planifier_envoi(c, quand=quand, par=bn["sn"].compte)
+    s.mettre_en_correction(c, par=bn["sn"].compte)
+    c = s.modifier(
+        c,
+        objet="Objet corrigé",
+        texte="Texte corrigé",
+        lieu="Cotonou",
+        adresse="À\nMonsieur le destinataire",
+        par=bn["sn"].compte,
+    )
+    c.refresh_from_db()
+    assert c.objet == "Objet corrigé"
+    assert c.texte == "Texte corrigé"
+    assert c.date_envoi_programmee is not None
+
+
+def test_envoi_programme_envoie_la_derniere_version_sans_repetition(bn, monkeypatch):
+    c = _preparer(bn)
+    _signer(bn["president"].compte)
+    echeance = timezone.now() + datetime.timedelta(minutes=1)
+    c = s.planifier_envoi(c, quand=echeance, par=bn["sn"].compte)
+    s.mettre_en_correction(c, par=bn["sn"].compte)
+    c = s.modifier(
+        c,
+        objet="Dernier objet",
+        texte="Dernier texte",
+        lieu="Cotonou",
+        adresse="À\nMonsieur le destinataire",
+        par=bn["sn"].compte,
+    )
+    s.soumettre_a_la_signature(c, par=bn["sn"].compte)
+    c.refresh_from_db()
+    apres_echeance = echeance + datetime.timedelta(seconds=1)
+    monkeypatch.setattr("django.utils.timezone.now", lambda: apres_echeance)
+    n = s.executer_envois_programmes()
+    c.refresh_from_db()
+    assert n == 1
+    assert c.etat == Etat.ENVOYE
+    assert c.objet == "Dernier objet"
+    assert c.date_envoi is not None
+    assert s.executer_envois_programmes() == 0
+
+
+def test_envoi_programme_bloque_si_courrier_en_correction(bn, monkeypatch):
+    c = _preparer(bn)
+    _signer(bn["president"].compte)
+    echeance = timezone.now() + datetime.timedelta(minutes=1)
+    c = s.planifier_envoi(c, quand=echeance, par=bn["sn"].compte)
+    s.mettre_en_correction(c, par=bn["sn"].compte)
+    c.refresh_from_db()
+    apres_echeance = echeance + datetime.timedelta(seconds=1)
+    monkeypatch.setattr("django.utils.timezone.now", lambda: apres_echeance)
+    assert s.executer_envois_programmes() == 0
+    c.refresh_from_db()
+    assert c.etat == Etat.A_CORRIGER
+    assert c.date_envoi is None
+
+
+def test_envoi_programme_sans_signature_reste_en_attente(bn, monkeypatch):
+    c = _preparer(bn)
+    echeance = timezone.now() + datetime.timedelta(minutes=1)
+    c = s.planifier_envoi(c, quand=echeance, par=bn["sn"].compte)
+    apres_echeance = echeance + datetime.timedelta(seconds=1)
+    monkeypatch.setattr("django.utils.timezone.now", lambda: apres_echeance)
+    assert s.executer_envois_programmes() == 0
+    c.refresh_from_db()
+    assert c.etat == Etat.A_SIGNER
+    assert c.date_envoi is None
+    assert c.date_envoi_programmee == echeance
+
+
+def test_annuler_programmation(bn):
+    c = _preparer(bn)
+    quand = timezone.now() + datetime.timedelta(days=2)
+    c = s.planifier_envoi(c, quand=quand, par=bn["sn"].compte)
+    c = s.annuler_programmation(c, par=bn["sn"].compte)
+    assert c.date_envoi_programmee is None
+    assert c.programme_par is None
 
 
 # --- Numéro d'ordre ------------------------------------------------------------------------------

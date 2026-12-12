@@ -10,6 +10,7 @@ from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_POST
 
@@ -432,6 +433,13 @@ def action(request, pk):
         elif quoi == "soumettre":
             services.soumettre_a_la_signature(c, par=request.user)
             messages.success(request, "Courrier soumis à la signature.")
+        elif quoi == "planifier":
+            quand = parse_datetime(request.POST.get("date_envoi_programmee", "").strip())
+            services.planifier_envoi(c, quand=quand, par=request.user)
+            messages.success(request, "Envoi différé programmé.")
+        elif quoi == "annuler_programmation":
+            services.annuler_programmation(c, par=request.user)
+            messages.success(request, "Envoi différé annulé.")
         elif quoi == "reprendre":
             services.reprendre(c, par=request.user)
             messages.success(request, "Courrier repris : il est en correction.")
