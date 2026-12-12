@@ -218,6 +218,36 @@ def test_courrier_envoye_ne_se_modifie_plus(bn):
         c.delete()
 
 
+def test_correction_ajoute_et_retire_des_destinataires_sans_effacer_l_historique(bn):
+    c = _preparer(bn, membres=[bn["m1"]])
+    s.mettre_en_correction(c, par=bn["sn"].compte)
+
+    s.modifier(c, objet=c.objet, texte=c.texte, membres=[bn["m2"]], par=bn["sn"].compte)
+
+    anciennes = Destinataire.objects.filter(courrier=c, type="membre", membre=bn["m1"])
+    assert anciennes.count() == 1
+    ancienne = anciennes.get()
+    assert not ancienne.actif and ancienne.retire_le and ancienne.retire_par == bn["sn"].compte
+    assert Destinataire.objects.filter(
+        courrier=c, type="membre", membre=bn["m2"], actif=True, retire_le__isnull=True
+    ).exists()
+    assert s.destinataires_directs(c).filter(type="membre").count() == 1
+    assert EntreeJournal.objects.filter(action="courrier_destinataires_modifies").exists()
+
+    _signer(bn["president"].compte)
+    s.soumettre_a_la_signature(c, par=bn["sn"].compte)
+    c = s.valider(c, par=bn["president"].compte)
+    assert not s.peut_voir(bn["m1"].compte, c)
+    assert s.peut_voir(bn["m2"].compte, c)
+
+
+def test_destinataires_ne_peuvent_plus_etre_changes_apres_l_envoi(bn):
+    c = _envoye(bn, membres=[bn["m1"]])
+    with pytest.raises(s.CourrierRefuse):
+        s.modifier(c, objet=c.objet, membres=[bn["m2"]], par=bn["sn"].compte)
+    assert Destinataire.objects.filter(courrier=c, membre=bn["m1"], actif=True).exists()
+
+
 # --- Accusés et transmission ---------------------------------------------------------------------
 def _envoye(bn, **kw):
     c = _preparer(bn, **kw)
@@ -261,6 +291,36 @@ def test_transmission_refusee_hors_communique_ou_hors_destinataires(bn):
     communique = _envoye(bn, nature="communique", bureaux=[f"paroisse-{bn['P2'].pk}"])
     with pytest.raises(s.CourrierRefuse):
         s.transmettre_aux_membres(communique, _p1(bn), par=bn["sec_p1"].compte)
+
+
+def test_bureau_transmet_a_un_membre_choisi_dans_son_perimetre(bn):
+    from apps.bureaux.perimetre import Unite
+
+    circuit = Unite(Niveau.CIRCUIT, bn["Ekpe A"])
+    c = s.preparer(
+        unite=NATIONAL,
+        nature="lettre",
+        objet="Information à transmettre",
+        texte="Texte confidentiel",
+        bureaux=[circuit.cle],
+        par=bn["sn"].compte,
+    )
+    _signer(bn["president"].compte)
+    c = s.valider(c, par=bn["president"].compte)
+
+    assert s.transmettre_aux_membres(
+        c, circuit, membres=[bn["m1"]], par=bn["chef"].compte
+    ) == 1
+    assert Destinataire.objects.filter(
+        courrier=c, membre=bn["m1"], transmis_par=circuit.cle, actif=True
+    ).exists()
+    assert s.peut_voir(bn["m1"].compte, c)
+    assert not s.peut_voir(bn["m2"].compte, c)
+
+    with pytest.raises(s.CourrierRefuse):
+        s.transmettre_aux_membres(c, circuit, membres=[bn["m3"]], par=bn["chef"].compte)
+    with pytest.raises(s.CourrierRefuse):
+        s.transmettre_aux_membres(c, _p1(bn), membres=[bn["m1"]], par=bn["sec_p1"].compte)
 
 
 def test_membre_destinataire_direct(bn):

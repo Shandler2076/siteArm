@@ -360,6 +360,18 @@ def lire(entrees) -> list[Ligne]:
             return "A confirmé la réception d'un courrier (« Courrier reçu »)."
         if a == j.COURRIER_TRANSMIS:
             return f"A transmis un communiqué à {d.get('nombre', 0)} membre(s) de la paroisse."
+        if a == j.COURRIER_TRANSFERE:
+            bureau = unites.get(e.unite, e.unite or "un bureau")
+            return (
+                f"A transmis le courrier « {d.get('objet', '')} » à "
+                f"{d.get('nombre', 0)} membre(s) depuis {bureau}."
+            )
+        if a == j.COURRIER_DESTINATAIRES_MODIFIES:
+            ajoutes, retires = len(d.get("ajoutes", [])), len(d.get("retires", []))
+            return (
+                f"A modifié les destinataires du courrier « {d.get('objet', '')} » avant "
+                f"signature ({ajoutes} ajouté(s), {retires} retiré(s))."
+            )
         if a == j.SIGNATURE_DEPOSEE:
             if d.get("remplacement"):
                 return "A remplacé l'image de sa signature."

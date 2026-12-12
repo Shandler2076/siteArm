@@ -95,6 +95,34 @@ def test_action_inconnue_ne_casse_rien(db):
     assert ligne.texte == "action_future"
 
 
+def test_courrier_cible_et_destinataires_modifies_sont_lisibles(monde):
+    unite = f"paroisse-{monde['P1'].pk}"
+    lignes = lire(
+        [
+            _entree(
+                j.COURRIER_DESTINATAIRES_MODIFIES,
+                unite=unite,
+                courrier=12,
+                objet="Réunion",
+                ajoutes=["2015-01AS-0001"],
+                retires=["2015-01AS-0002"],
+            ),
+            _entree(
+                j.COURRIER_TRANSFERE,
+                unite=unite,
+                courrier=12,
+                objet="Réunion",
+                nombre=2,
+            ),
+        ]
+    )
+    assert lignes[0].texte == (
+        "A modifié les destinataires du courrier « Réunion » avant signature "
+        "(1 ajouté(s), 1 retiré(s))."
+    )
+    assert lignes[1].texte == "A transmis le courrier « Réunion » à 2 membre(s) depuis Paroisse P1."
+
+
 def test_page_journal_affiche_des_phrases(monde, client_technique):
     from apps.journal.services import journaliser
 

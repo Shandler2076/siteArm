@@ -1,7 +1,7 @@
 # Guide 13 — Le courrier et les communiqués
 
 Établi par **KOUDAKPO Thoovi Marc Aurel**, mainteneur du site, pour le Bureau National de
-Commandement. Version du 18 novembre 2026.
+Commandement. Version du 11 décembre 2026.
 
 Rubrique **« Courrier »** du menu (et « Mes courriers » dans « Mon espace » pour chaque membre).
 
@@ -12,7 +12,7 @@ Rubrique **« Courrier »** du menu (et « Mes courriers » dans « Mon espace �
 | Secrétaire (ou Chef) d'un bureau ; au national, Secrétaire national (ou Président) | Prépare le courrier |
 | Président ; Chef d'unité paroissiale, Chef de section circuit, Coordinateur régional | Signe et envoie |
 | Secrétaire du même bureau | Peut signer **pour ordre** (« P.O. le Secrétaire national ») |
-| Responsable d'un bureau destinataire (Chef, Secrétaire ; au national, Président, Secrétaire national) | Reçoit, ouvre, clique « Courrier reçu », en fait part aux membres |
+| Responsable d'un bureau destinataire (Chef, Secrétaire ; au national, Président, Secrétaire national) | Reçoit, ouvre, clique « Courrier reçu » et peut transférer le courrier à des membres choisis dans le périmètre de son bureau |
 | Membre | Ne voit que ce qui lui est adressé, ou ce que sa paroisse lui transmet |
 
 ## 2. Déposer sa signature (signataires, une seule fois)
@@ -33,6 +33,11 @@ Menu « Courrier » → **Nouveau courrier**.
 
 1. **Nature** : courrier, communiqué (titre « COMMUNIQUÉ »), ou **autre** (décision, lettre de
    recommandation…) : écrivez alors le titre du document (ex. « DÉCISION »).
+   Choisissez aussi un **type de document** : courrier/communiqué standard, lettre entre services,
+   lettre à forme personnelle, note de service ou compte rendu de réunion. Chaque type affiche ses
+   champs : références; coordonnées, formule d'appel et sections pour la lettre personnelle;
+   directive, date d'effet et ampliations pour la note; date, horaires, lieu, présidence, présents,
+   absents, ordre du jour, décisions et levée pour le compte rendu.
 2. **Numéro d'ordre** : rien à saisir. Le site l'attribue automatiquement à la signature (le suivant
    de votre bureau, 001 chaque année) : deux courriers ne peuvent jamais avoir le même numéro. La
    date imprimée est celle de la signature.
@@ -60,11 +65,17 @@ Menu « Courrier » → **Nouveau courrier**.
 8. **Préparer le courrier** : il attend la signature ; le signataire est prévenu. Ouvrez **Voir le
    projet en PDF** pour le voir exactement comme il sera imprimé.
 
+Tous les types gardent l'en-tête et les marques de l'Église. Les règles de date, d'objet, de texte
+justifié, de marges, de pièces jointes et de signatures sont adaptées à cet en-tête; il n'est pas
+remplacé par un en-tête d'État.
+
 ### Modifier un courrier qui attend la signature
 
 Ouvrez le courrier → **Modifier**. Il passe **en correction** (menu « En correction ») : le
 signataire est prévenu et ne peut plus le signer. Corrigez, puis cliquez sur **Enregistrer et
 soumettre à la signature** (ou sur **Soumettre de nouveau à la signature** depuis le courrier).
+Dans le formulaire, ajoutez des membres destinataires ou retirez ceux déjà sélectionnés. Les retraits
+restent tracés; une fois signé et envoyé, les destinataires ne peuvent plus être modifiés.
 
 ### Abandonner, reprendre, supprimer
 
@@ -86,12 +97,20 @@ revient quand le secrétaire le soumet de nouveau.
 À l'envoi : numéro définitif, votre signature et un **QR code** sur le PDF ; notification (et
 e-mail) aux destinataires. Un courrier envoyé ne se modifie plus.
 
+Depuis le détail d'un courrier, le **PDF** reste disponible pour tous les types. Pour une lettre
+entre services, une lettre personnelle, une note de service ou un compte rendu, le bouton
+**Télécharger le document Word (.docx)** fournit aussi une version modifiable avec l'en-tête et les
+logos de l'Église. Les pièces jointes y sont nommées; elles restent accessibles séparément sur la
+page du courrier et ne sont pas incorporées au fichier Word.
+
 ## 5. Recevoir
 
 Menu « Courrier » → **Courrier reçu** (● = pas encore ouvert). Ouvrez le courrier, imprimez le PDF
-si besoin, puis cliquez sur **Courrier reçu** : l'expéditeur le voit. Pour un **communiqué**, la
-paroisse peut cliquer sur **Transmettre aux membres** : chaque membre le reçoit dans « Mes
-courriers ».
+si besoin, puis cliquez sur **Courrier reçu** : l'expéditeur le voit. Un responsable d'un bureau
+destinataire peut choisir un ou plusieurs membres de son périmètre dans « Transmettre à des membres ».
+Seuls les membres choisis reçoivent le courrier et ses pièces jointes dans « Mes courriers ». Pour
+un **communiqué** reçu par une paroisse, le transfert habituel à tous les membres reste disponible.
+Les transferts sont inscrits au journal.
 
 L'expéditeur suit chaque destinataire : **reçu** (apparu dans sa boîte), **ouvert**, **« Courrier
 reçu »**.

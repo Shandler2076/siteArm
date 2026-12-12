@@ -1,9 +1,11 @@
 import io
 from html import unescape
+from zipfile import ZipFile
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
+from docx import Document
 from pypdf import PdfReader
 
 from apps.bureaux.perimetre import Niveau, Unite
@@ -86,6 +88,37 @@ def test_courrier_invisible_hors_destinataires(envoye, bn, qui):
     c = _client(bn[qui])
     for url in (f"/courrier/c/{envoye.pk}/", f"/courrier/c/{envoye.pk}.pdf"):
         assert c.get(url).status_code == 404
+
+
+def test_export_docx_garde_le_perimetre_du_pdf(envoye, bn):
+    envoye.forme = "lettre_services"
+    envoye.save(update_fields=["forme"])
+    r = _client(bn["sec_p1"]).get(f"/courrier/c/{envoye.pk}.docx")
+    assert r.status_code == 200 and "attachment" in r["Content-Disposition"]
+    document = Document(io.BytesIO(r.content))
+    textes = [p.text for p in document.paragraphs]
+    textes.extend(
+        cell.text
+        for table in document.tables
+        for ligne in table.rows
+        for cell in ligne.cells
+    )
+    textes.extend(p.text for p in document.sections[0].header.paragraphs)
+    textes = " ".join(textes)
+    assert "Authenticité" in textes and envoye.nom_signataire in textes
+    with ZipFile(io.BytesIO(r.content)) as archive:
+        images = [nom for nom in archive.namelist() if nom.startswith("word/media/")]
+    assert len(images) >= 4
+    for qui in ("m1", "m2", "chef"):
+        assert _client(bn[qui]).get(f"/courrier/c/{envoye.pk}.docx").status_code == 404
+
+
+def test_courrier_standard_n_a_pas_d_export_word(envoye, bn):
+    client = _client(bn["sec_p1"])
+    assert client.get(f"/courrier/c/{envoye.pk}.docx").status_code == 404
+    detail = client.get(f"/courrier/c/{envoye.pk}/")
+    assert detail.status_code == 200
+    assert f"/courrier/c/{envoye.pk}.docx" not in detail.content.decode()
 
 
 def test_boite_d_un_autre_bureau_refusee(bn, client_technique):
@@ -223,6 +256,74 @@ def test_transmission_par_la_page(bn):
     assert Destinataire.objects.filter(courrier=c, membre=bn["m1"]).exists()
     assert _client(bn["m1"]).get(f"/courrier/c/{c.pk}/").status_code == 200
     assert _client(bn["m2"]).get(f"/courrier/c/{c.pk}/").status_code == 404
+
+
+def test_transmission_ciblee_depuis_un_bureau_a_un_membre_seulement(bn):
+    circuit = Unite(Niveau.CIRCUIT, bn["Ekpe A"])
+    c = s.preparer(
+        unite=NATIONAL,
+        nature="lettre",
+        objet="Information confidentielle",
+        texte="À transmettre uniquement à la personne concernée.",
+        bureaux=[circuit.cle],
+        pieces=[image_signature("piece.png")],
+        par=bn["sn"].compte,
+    )
+    s.deposer_signature(bn["president"].compte, image_signature())
+    s.valider(c, par=bn["president"].compte)
+
+    chef = _client(bn["chef"])
+    page = _html(chef.get(f"/courrier/c/{c.pk}/"))
+    assert "Transmettre à des membres" in page
+    assert f"/courrier/{circuit.cle}/recherche/" in page
+    assert _client(bn["m1"]).get(f"/courrier/c/{c.pk}/").status_code == 404
+    chef.post(
+        f"/courrier/c/{c.pk}/action/",
+        {
+            "action": "transmettre_cibles",
+            "unite": circuit.cle,
+            "membres": [str(bn["m1"].pk)],
+        },
+    )
+    assert _client(bn["m1"]).get(f"/courrier/c/{c.pk}/").status_code == 200
+    assert _client(bn["m2"]).get(f"/courrier/c/{c.pk}/").status_code == 404
+    assert _client(bn["m3"]).get(f"/courrier/c/{c.pk}/").status_code == 404
+    piece = c.pieces.get()
+    assert _client(bn["m1"]).get(f"/courrier/c/{c.pk}/piece/{piece.pk}/").status_code == 200
+    assert _client(bn["m2"]).get(f"/courrier/c/{c.pk}/piece/{piece.pk}/").status_code == 404
+
+
+def test_correction_affiche_et_enregistre_les_membres_destinataires(bn):
+    c = s.preparer(
+        unite=NATIONAL,
+        nature="lettre",
+        objet="À corriger",
+        texte="Texte initial",
+        bureaux=[f"paroisse-{bn['P1'].pk}"],
+        membres=[bn["m1"]],
+        par=bn["sn"].compte,
+    )
+    sn = _client(bn["sn"])
+    sn.post(f"/courrier/c/{c.pk}/action/", {"action": "corriger"})
+    formulaire = _html(sn.get(f"/courrier/c/{c.pk}/modifier/"))
+    assert f'value="{bn["m1"].pk}"' in formulaire
+    sn.post(
+        f"/courrier/c/{c.pk}/modifier/",
+        {
+            "objet": "À corriger",
+            "texte": "Texte corrigé",
+            "lieu": "Porto-Novo",
+            "adresse": "À Monsieur le Chef",
+            "forme": "standard",
+            "membres": [str(bn["m2"].pk)],
+        },
+    )
+    assert not Destinataire.objects.filter(
+        courrier=c, membre=bn["m1"], actif=True
+    ).exists()
+    assert Destinataire.objects.filter(
+        courrier=c, membre=bn["m2"], actif=True
+    ).exists()
 
 
 def test_pages_bn_reservees(bn, envoye, client_technique):

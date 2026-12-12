@@ -15,7 +15,8 @@ import warnings
 from django.core.files.base import ContentFile
 from django.db import IntegrityError, transaction
 from django.db.models import F, Max, Q
-from django.utils import timezone
+from django.utils import formats, timezone
+from django.utils.dateparse import parse_date
 from PIL import Image, ImageChops, UnidentifiedImageError
 
 from apps.bureaux.perimetre import (
@@ -35,6 +36,7 @@ from apps.courrier.models import (
     Courrier,
     Destinataire,
     Etat,
+    FormeDocument,
     Langue,
     Mode,
     MotClavier,
@@ -47,11 +49,57 @@ from apps.courrier.models import (
     SignatureDeposee,
     TypeDestinataire,
 )
+from apps.journal import models as journal
 
 TAILLE_MAX = 10 * 1024 * 1024
 FORMATS_IMAGES = ("JPEG", "PNG")  # Pillow n'essaie aucun autre format
 PIECES_MAX = 5
 SORTIS = {"exclu", "demissionnaire", "decede"}
+CHAMPS_DOCUMENT = (
+    "references",
+    "adresse_expediteur",
+    "formule_appel",
+    "introduction",
+    "developpement",
+    "conclusion",
+    "directive",
+    "date_effet",
+    "date_reunion",
+    "heure_debut",
+    "lieu_reunion",
+    "president_seance",
+    "secretaire_seance",
+    "presents",
+    "absents",
+    "ordre_du_jour",
+    "decisions",
+    "heure_levee",
+    "ampliations",
+)
+CHAMPS_PAR_FORME = {
+    FormeDocument.STANDARD: (),
+    FormeDocument.LETTRE_SERVICES: ("references",),
+    FormeDocument.LETTRE_PERSONNELLE: (
+        "adresse_expediteur",
+        "formule_appel",
+        "introduction",
+        "developpement",
+        "conclusion",
+    ),
+    FormeDocument.NOTE_SERVICE: ("directive", "date_effet", "ampliations"),
+    FormeDocument.COMPTE_RENDU: (
+        "date_reunion",
+        "heure_debut",
+        "lieu_reunion",
+        "president_seance",
+        "secretaire_seance",
+        "presents",
+        "absents",
+        "ordre_du_jour",
+        "decisions",
+        "heure_levee",
+    ),
+}
 SIGLES = {Niveau.PAROISSE: "UP", Niveau.CIRCUIT: "SC", Niveau.REGION: "BRC"}
 LIEU_NATIONAL = "Porto-Novo"
 JETON = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
@@ -224,6 +272,35 @@ def bureaux_proposes(unite: Unite) -> list[Unite]:
     return list(_bureaux_permis(unite).values())
 
 
+def _membres_selectionnes(unite: Unite, membres) -> list:
+    from apps.membres.models import Membre
+
+    visibles = membres_visibles(unite)
+    demandes = list(membres or [])
+    ids = []
+    membres_directs = {}
+    for valeur in demandes:
+        if isinstance(valeur, Membre):
+            membres_directs[valeur.pk] = valeur
+            ids.append(valeur.pk)
+        else:
+            try:
+                ids.append(int(valeur))
+            except (TypeError, ValueError) as exc:
+                raise CourrierRefuse("Un des membres choisis est invalide.") from exc
+    membres_directs.update(Membre.objects.in_bulk(set(ids)))
+    if set(membres_directs) != set(ids):
+        raise CourrierRefuse("Un des membres choisis est introuvable.")
+    liste_membres = []
+    for identifiant in ids:
+        m = membres_directs[identifiant]
+        if m.statut in SORTIS or not visibles.filter(pk=m.pk).exists():
+            raise CourrierRefuse("Un des membres choisis ne peut pas recevoir ce courrier.")
+        if m not in liste_membres:
+            liste_membres.append(m)
+    return liste_membres
+
+
 def _destinataires(unite: Unite, bureaux, niveaux, membres) -> tuple[list[Unite], list]:
     permis = _bureaux_permis(unite)
     choisis: dict[str, Unite] = {}
@@ -237,20 +314,14 @@ def _destinataires(unite: Unite, bureaux, niveaux, membres) -> tuple[list[Unite]
         for u in permis.values():
             if u.niveau == niveau:
                 choisis[u.cle] = u
-    visibles = membres_visibles(unite)
-    liste_membres = []
-    for m in membres or []:
-        if m.statut in SORTIS or not visibles.filter(pk=m.pk).exists():
-            raise CourrierRefuse("Un des membres choisis ne peut pas recevoir ce courrier.")
-        if m not in liste_membres:
-            liste_membres.append(m)
+    liste_membres = _membres_selectionnes(unite, membres)
     if not choisis and not liste_membres:
         raise CourrierRefuse("Choisissez au moins un destinataire (bureau ou membre).")
     return list(choisis.values()), liste_membres
 
 
 def destinataires_directs(courrier: Courrier):
-    return courrier.destinataires.filter(transmis_par="").select_related("membre")
+    return courrier.destinataires.filter(actif=True, transmis_par="").select_related("membre")
 
 
 def libelle_destinataires(courrier: Courrier, avec_membres: bool = True, membre=None) -> str:
@@ -367,6 +438,53 @@ def texte_html(texte: str) -> str:
     return "".join(f"<p>{mise_en_forme(b).replace(chr(10), '<br>')}</p>" for b in blocs if b)
 
 
+def texte_document(courrier: Courrier) -> str:
+    """Texte lisible de la partie structurée, sans exposer de champs non pertinents."""
+    if courrier.forme == FormeDocument.LETTRE_SERVICES:
+        return "\n\n".join(x for x in (courrier.references, courrier.texte) if x)
+    if courrier.forme == FormeDocument.LETTRE_PERSONNELLE:
+        return "\n\n".join(
+            x
+            for x in (
+                courrier.formule_appel,
+                courrier.introduction,
+                courrier.developpement,
+                courrier.conclusion,
+            )
+            if x
+        )
+    if courrier.forme == FormeDocument.NOTE_SERVICE:
+        morceaux = [
+            f"Directive\n{courrier.directive}",
+            (
+                f"Date d’effet : {formats.date_format(courrier.date_effet, 'j F Y')}"
+                if courrier.date_effet
+                else ""
+            ),
+            courrier.texte,
+            f"Ampliations\n{courrier.ampliations}" if courrier.ampliations else "",
+        ]
+        return "\n\n".join(x for x in morceaux if x)
+    if courrier.forme == FormeDocument.COMPTE_RENDU:
+        morceaux = [
+            (
+                f"Date : {formats.date_format(courrier.date_reunion, 'j F Y')}"
+                if courrier.date_reunion
+                else ""
+            ),
+            f"Heure de début : {courrier.heure_debut}",
+            f"Lieu : {courrier.lieu_reunion}",
+            f"Présidence : {courrier.president_seance}",
+            f"Présents\n{courrier.presents}" if courrier.presents else "",
+            f"Absents\n{courrier.absents}" if courrier.absents else "",
+            f"Ordre du jour\n{courrier.ordre_du_jour}",
+            f"Décisions\n{courrier.decisions}",
+            f"Heure de levée : {courrier.heure_levee}",
+        ]
+        return "\n\n".join(x for x in morceaux if x)
+    return courrier.texte
+
+
 def _titre(nature: str, titre: str) -> str:
     titre = (titre or "").strip()[:120].upper()
     if nature == Nature.AUTRE and not titre:
@@ -416,10 +534,12 @@ def _presentation(langue, police, taille, une_page) -> dict:
     return {"langue": langue, "police": police, "taille": taille, "une_page": bool(une_page)}
 
 
-def _contenu(mode, texte, fichier, courrier=None) -> tuple[str, str | None]:
+def _contenu(
+    mode, texte, fichier, courrier=None, *, texte_structurel=False
+) -> tuple[str, str | None]:
     texte = (texte or "").strip()
     if mode == Mode.REDIGE:
-        if not texte:
+        if not texte and not texte_structurel:
             raise CourrierRefuse("Le texte du courrier est vide.")
         return texte, None
     if mode != Mode.IMPORTE:
@@ -431,10 +551,100 @@ def _contenu(mode, texte, fichier, courrier=None) -> tuple[str, str | None]:
     return texte, type_fichier(fichier)
 
 
+def _normaliser_forme(nature, forme, champs, courant=None):
+    inconnus = set(champs or {}) - set(CHAMPS_DOCUMENT)
+    if inconnus:
+        raise CourrierRefuse("Un champ du modèle de document est inconnu.")
+    try:
+        forme = FormeDocument(forme or (courant.forme if courant else FormeDocument.STANDARD))
+    except ValueError as exc:
+        raise CourrierRefuse("Type de document inconnu.") from exc
+    if nature == Nature.COMMUNIQUE and forme != FormeDocument.STANDARD:
+        raise CourrierRefuse("Un communiqué utilise la forme standard.")
+    if forme in (FormeDocument.LETTRE_SERVICES, FormeDocument.LETTRE_PERSONNELLE):
+        if nature != Nature.LETTRE:
+            raise CourrierRefuse("Cette forme doit être créée comme un courrier.")
+    elif forme in (FormeDocument.NOTE_SERVICE, FormeDocument.COMPTE_RENDU):
+        if nature != Nature.AUTRE:
+            raise CourrierRefuse("Cette forme doit être créée comme un autre document.")
+
+    valeurs = {}
+    dates = {"date_effet", "date_reunion"}
+    limites = {
+        "references": 250,
+        "formule_appel": 250,
+        "heure_debut": 30,
+        "lieu_reunion": 150,
+        "president_seance": 250,
+        "secretaire_seance": 250,
+        "heure_levee": 30,
+    }
+    champs_autorises = set(CHAMPS_PAR_FORME[forme])
+    for champ in CHAMPS_DOCUMENT:
+        if champ not in champs_autorises:
+            valeurs[champ] = None if champ in dates else ""
+            continue
+        valeur = champs.get(champ) if champ in champs else getattr(courant, champ, "")
+        if champ in dates:
+            if valeur and not isinstance(valeur, datetime.date):
+                valeur = parse_date(str(valeur))
+                if valeur is None:
+                    raise CourrierRefuse(f"La date « {champ.replace('_', ' ')} » est invalide.")
+            valeurs[champ] = valeur or None
+            continue
+        valeur = (valeur or "").strip()
+        if champ in limites and len(valeur) > limites[champ]:
+            raise CourrierRefuse(f"Le champ « {champ.replace('_', ' ')} » est trop long.")
+        valeurs[champ] = valeur
+
+    requis = {
+        FormeDocument.LETTRE_PERSONNELLE: (
+            "adresse_expediteur",
+            "formule_appel",
+            "introduction",
+            "developpement",
+            "conclusion",
+        ),
+        FormeDocument.NOTE_SERVICE: ("directive", "date_effet"),
+        FormeDocument.COMPTE_RENDU: (
+            "date_reunion",
+            "heure_debut",
+            "lieu_reunion",
+            "president_seance",
+            "secretaire_seance",
+            "ordre_du_jour",
+            "decisions",
+            "heure_levee",
+        ),
+    }.get(forme, ())
+    for champ in requis:
+        if not valeurs[champ]:
+            raise CourrierRefuse(f"Le champ « {champ.replace('_', ' ')} » est obligatoire.")
+    return forme, valeurs
+
+
+def _titre_forme(nature, titre, forme):
+    if forme == FormeDocument.NOTE_SERVICE:
+        return "NOTE DE SERVICE"
+    if forme == FormeDocument.COMPTE_RENDU:
+        return "COMPTE RENDU DE RÉUNION"
+    return _titre(nature, titre)
+
+
+def _extraire_champs_document(donnees):
+    champs = dict(donnees.pop("champs_document", {}) or {})
+    for champ in CHAMPS_DOCUMENT:
+        if champ in donnees:
+            champs[champ] = donnees.pop(champ)
+    return champs
+
+
 def _brouillon(
     *,
     unite: Unite,
     nature: str,
+    forme: str = FormeDocument.STANDARD,
+    champs_document: dict | None = None,
     objet: str,
     par,
     texte: str = "",
@@ -457,14 +667,25 @@ def _brouillon(
     _controler_preparateur(unite, par)
     if nature not in Nature.values:
         raise CourrierRefuse("Nature du courrier inconnue.")
+    forme, champs_document = _normaliser_forme(nature, forme, champs_document or {})
     objet = (objet or "").strip()
     if not objet:
         raise CourrierRefuse("L'objet du courrier est obligatoire.")
-    titre = _titre(nature, titre)
+    titre = _titre_forme(nature, titre, forme)
     if apercu and mode == Mode.IMPORTE and fichier is None:
         texte, extension = (texte or "").strip(), None  # l'aperçu ne demande pas le fichier
     else:
-        texte, extension = _contenu(mode, texte, fichier)
+        texte, extension = _contenu(
+            mode,
+            texte,
+            fichier,
+            texte_structurel=forme
+            in (
+                FormeDocument.LETTRE_PERSONNELLE,
+                FormeDocument.NOTE_SERVICE,
+                FormeDocument.COMPTE_RENDU,
+            ),
+        )
     destinataires_bureaux, destinataires_membres = _destinataires(unite, bureaux, niveaux, membres)
     if len(pieces) > PIECES_MAX:
         raise CourrierRefuse(f"{PIECES_MAX} pièces jointes au plus.")
@@ -478,6 +699,8 @@ def _brouillon(
     c = Courrier(
         adresse=adresse,
         titre=titre,
+        forme=forme,
+        **champs_document,
         **presentation,
         nature=nature,
         mode=mode,
@@ -497,7 +720,16 @@ def apercu(*, unite: Unite, par, **donnees) -> Courrier:
     """Courrier mis en forme pour l'aperçu : rien n'est enregistré (décision du 18/11/2026)."""
     donnees.pop("fichier", None)
     donnees.pop("pieces", None)
-    c, _ext, *_reste = _brouillon(unite=unite, par=par, apercu=True, **donnees)
+    forme = donnees.pop("forme", FormeDocument.STANDARD)
+    champs_document = _extraire_champs_document(donnees)
+    c, _ext, *_reste = _brouillon(
+        unite=unite,
+        par=par,
+        apercu=True,
+        forme=forme,
+        champs_document=champs_document,
+        **donnees,
+    )
     return c
 
 
@@ -514,6 +746,8 @@ def apercu_modification(
     police=None,
     taille=None,
     une_page=False,
+    forme=None,
+    champs_document=None,
 ):
     """Copie du courrier en correction avec les modifications du formulaire, SANS l'enregistrer.
 
@@ -539,14 +773,24 @@ def apercu_modification(
         police=police,
         taille=taille,
         une_page=une_page,
+        forme=forme,
+        champs_document=champs_document,
     )
     return c
 
 
 @transaction.atomic
 def preparer(*, unite: Unite, par, fichier=None, pieces=(), **donnees) -> Courrier:
+    forme = donnees.pop("forme", FormeDocument.STANDARD)
+    champs_document = _extraire_champs_document(donnees)
     c, extension, destinataires_bureaux, destinataires_membres, extensions_pieces = _brouillon(
-        unite=unite, par=par, fichier=fichier, pieces=pieces, **donnees
+        unite=unite,
+        par=par,
+        fichier=fichier,
+        pieces=pieces,
+        forme=forme,
+        champs_document=champs_document,
+        **donnees,
     )
     if extension:
         c.fichier.save(
@@ -621,14 +865,39 @@ def mettre_en_correction(courrier: Courrier, *, par) -> Courrier:
 
 
 def _appliquer_modifications(
-    c: Courrier, *, objet, texte, fichier, lieu, adresse, titre, langue, police, taille, une_page
+    c: Courrier,
+    *,
+    objet,
+    texte,
+    fichier,
+    lieu,
+    adresse,
+    titre,
+    langue,
+    police,
+    taille,
+    une_page,
+    forme=None,
+    champs_document=None,
 ):
     """Applique les champs du formulaire de correction à `c` (sans enregistrer). Partagé par
     `modifier` et `apercu_modification` : l'aperçu montre exactement ce qui sera enregistré."""
     objet = (objet or "").strip()
     if not objet:
         raise CourrierRefuse("L'objet du courrier est obligatoire.")
-    texte, extension = _contenu(c.mode, texte, fichier, courrier=c)
+    forme, champs_document = _normaliser_forme(c.nature, forme, champs_document or {}, courant=c)
+    texte, extension = _contenu(
+        c.mode,
+        texte,
+        fichier,
+        courrier=c,
+        texte_structurel=forme
+        in (
+            FormeDocument.LETTRE_PERSONNELLE,
+            FormeDocument.NOTE_SERVICE,
+            FormeDocument.COMPTE_RENDU,
+        ),
+    )
     presentation = _presentation(
         langue or c.langue,
         police or c.police,
@@ -637,9 +906,12 @@ def _appliquer_modifications(
     )
     for champ, valeur in presentation.items():
         setattr(c, champ, valeur)
+    c.forme = forme
+    for champ, valeur in champs_document.items():
+        setattr(c, champ, valeur)
     c.objet, c.texte = objet[:250], texte
-    if titre is not None:
-        c.titre = _titre(c.nature, titre)
+    if titre is not None or forme != FormeDocument.STANDARD:
+        c.titre = _titre_forme(c.nature, titre if titre is not None else c.titre, forme)
     if lieu is not None and lieu.strip():
         c.lieu = lieu.strip()[:100]
     if adresse is not None:
@@ -649,19 +921,65 @@ def _appliquer_modifications(
             u
             for u in (
                 unite_par_cle(d.unite_cle)
-                for d in c.destinataires.filter(type=TypeDestinataire.BUREAU, transmis_par="")
+                for d in c.destinataires.filter(
+                    type=TypeDestinataire.BUREAU, transmis_par="", actif=True
+                )
             )
             if u is not None
         ]
         membres = [
             d.membre
             for d in c.destinataires.filter(
-                type=TypeDestinataire.MEMBRE, transmis_par=""
+                type=TypeDestinataire.MEMBRE, transmis_par="", actif=True
             ).select_related("membre")
         ]
         c.adresse = adresse_proposee(c.nature, c.langue, bureaux, membres).strip()
     _verifier_adresse(c.langue, c.adresse)
     return extension
+
+
+def _actualiser_membres_destinataires(c, unite, membres, par):
+    souhaites = _membres_selectionnes(unite, membres)
+    if not souhaites and not c.destinataires.filter(
+        type=TypeDestinataire.BUREAU, actif=True
+    ).exists():
+        raise CourrierRefuse("Choisissez au moins un destinataire (bureau ou membre).")
+    existants = list(
+        c.destinataires.filter(
+            type=TypeDestinataire.MEMBRE, transmis_par="", actif=True
+        ).select_related("membre")
+    )
+    ids_actuels = {d.membre_id for d in existants}
+    ids_souhaites = {m.pk for m in souhaites}
+    retires = [d for d in existants if d.membre_id not in ids_souhaites]
+    ajoutes = [m for m in souhaites if m.pk not in ids_actuels]
+    if not retires and not ajoutes:
+        return
+    maintenant = timezone.now()
+    if retires:
+        Destinataire.objects.filter(pk__in=[d.pk for d in retires]).update(
+            actif=False, retire_le=maintenant, retire_par_id=par.pk
+        )
+    Destinataire.objects.bulk_create(
+        [
+            Destinataire(
+                courrier=c,
+                type=TypeDestinataire.MEMBRE,
+                membre=m,
+                libelle=m.nom_complet,
+            )
+            for m in ajoutes
+        ]
+    )
+    _journal(
+        par,
+        journal.COURRIER_DESTINATAIRES_MODIFIES,
+        unite=unite.cle,
+        courrier=c.pk,
+        objet=c.objet,
+        ajoutes=[m.matricule for m in ajoutes],
+        retires=[d.membre.matricule for d in retires],
+    )
 
 
 @transaction.atomic
@@ -679,6 +997,9 @@ def modifier(
     police: str | None = None,
     taille: int | None = None,
     une_page: bool | None = None,
+    forme: str | None = None,
+    champs_document: dict | None = None,
+    membres=None,
     soumettre: bool = False,
 ) -> Courrier:
     """Le préparateur corrige un courrier en correction ; `soumettre` le renvoie à la signature."""
@@ -698,6 +1019,8 @@ def modifier(
         police=police,
         taille=taille,
         une_page=une_page,
+        forme=forme,
+        champs_document=champs_document,
     )
     if extension:
         c.fichier.save(
@@ -707,6 +1030,27 @@ def modifier(
         )
     c.version += 1  # le signataire doit relire la nouvelle version
     c.save()
+    if membres is not None:
+        _actualiser_membres_destinataires(c, unite, membres, par)
+        if adresse is not None and not adresse.strip():
+            bureaux = [
+                u
+                for u in (
+                    unite_par_cle(d.unite_cle)
+                    for d in c.destinataires.filter(
+                        type=TypeDestinataire.BUREAU, actif=True, transmis_par=""
+                    )
+                )
+                if u is not None
+            ]
+            membres_actifs = [
+                d.membre
+                for d in c.destinataires.filter(
+                    type=TypeDestinataire.MEMBRE, actif=True, transmis_par=""
+                ).select_related("membre")
+            ]
+            c.adresse = adresse_proposee(c.nature, c.langue, bureaux, membres_actifs).strip()
+            c.save(update_fields=["adresse"])
     _journal(par, "courrier_modifie", unite=unite.cle, courrier=c.pk, objet=c.objet)
     if soumettre:
         return soumettre_a_la_signature(c, par=par)
@@ -905,9 +1249,9 @@ def valider(courrier: Courrier, *, par, version: int | None = None) -> Courrier:
             "Déposez d'abord l'image de votre signature (rubrique « Ma signature »)."
         )
     visibles = membres_visibles(unite)
-    for d in c.destinataires.filter(type=TypeDestinataire.MEMBRE, transmis_par="").select_related(
-        "membre"
-    ):
+    for d in c.destinataires.filter(
+        type=TypeDestinataire.MEMBRE, transmis_par="", actif=True
+    ).select_related("membre"):
         if d.membre.statut in SORTIS or not visibles.filter(pk=d.membre_id).exists():
             raise CourrierRefuse(
                 f"{d.libelle} ne peut plus recevoir ce courrier (sorti du bureau ou du "
@@ -955,7 +1299,7 @@ def _prevenir_destinataires(c: Courrier) -> None:
     )
     message = f"{nature} reçu de {c.expediteur_libelle} : « {c.objet} » (n° {c.numero})."
     lien = f"/courrier/c/{c.pk}/"
-    lignes = c.destinataires.select_related("membre__compte")
+    lignes = c.destinataires.filter(actif=True).select_related("membre__compte")
     cles = [d.unite_cle for d in lignes if d.type == TypeDestinataire.BUREAU]
     comptes = [compte for liste in titulaires_gestion_par_cle(cles).values() for compte in liste]
     comptes += [
@@ -997,8 +1341,11 @@ def destinataires_du_compte(compte, courrier: Courrier) -> list[Destinataire]:
     cles = [u.cle for u in unites_courrier(compte)]
     return list(
         courrier.destinataires.filter(
-            Q(type=TypeDestinataire.BUREAU, unite_cle__in=cles)
-            | Q(type=TypeDestinataire.MEMBRE, membre__compte=compte)
+            (
+                Q(type=TypeDestinataire.BUREAU, unite_cle__in=cles)
+                | Q(type=TypeDestinataire.MEMBRE, membre__compte=compte)
+            ),
+            actif=True,
         )
     )
 
@@ -1034,17 +1381,35 @@ def accuser(destinataire: Destinataire, *, par) -> Destinataire:
 
 
 @transaction.atomic
-def transmettre_aux_membres(courrier: Courrier, unite: Unite, *, par) -> int:
-    """La paroisse transmet un communiqué reçu à ses membres (actifs et en sanction)."""
-    if unite.niveau != Niveau.PAROISSE or unite not in unites_courrier(par):
-        raise CourrierRefuse("Seul le bureau de la paroisse transmet à ses membres.")
+def transmettre_aux_membres(courrier: Courrier, unite: Unite, *, par, membres=None) -> int:
+    """Un bureau destinataire transmet à des membres de son périmètre."""
+    if unite not in unites_courrier(par):
+        raise CourrierRefuse("Seul un responsable du bureau destinataire peut transmettre.")
     c = _verrouiller(courrier)
-    if not (c.envoye and c.communique):
-        raise CourrierRefuse("Seul un communiqué envoyé se transmet aux membres.")
-    if not c.destinataires.filter(type=TypeDestinataire.BUREAU, unite_cle=unite.cle).exists():
-        raise CourrierRefuse("Ce communiqué n'a pas été adressé à votre paroisse.")
+    if not c.envoye:
+        raise CourrierRefuse("Seul un courrier envoyé se transmet aux membres.")
+    if not c.destinataires.filter(
+        type=TypeDestinataire.BUREAU, unite_cle=unite.cle, actif=True
+    ).exists():
+        raise CourrierRefuse("Ce courrier n'a pas été adressé à votre bureau.")
+    if membres is None:
+        if not (c.communique and unite.niveau == Niveau.PAROISSE):
+            raise CourrierRefuse("Choisissez les membres auxquels transmettre ce courrier.")
+        selection = list(
+            membres_visibles(unite)
+            .exclude(statut__in=SORTIS)
+            .select_related("compte")
+        )
+        action, type_message = journal.COURRIER_TRANSMIS, "communiqué"
+    else:
+        selection = _membres_selectionnes(unite, membres)
+        if not selection:
+            raise CourrierRefuse("Choisissez au moins un membre destinataire.")
+        action, type_message = journal.COURRIER_TRANSFERE, "courrier"
     deja = set(
-        c.destinataires.filter(type=TypeDestinataire.MEMBRE).values_list("membre", flat=True)
+        c.destinataires.filter(type=TypeDestinataire.MEMBRE, actif=True).values_list(
+            "membre", flat=True
+        )
     )
     nouveaux = [
         Destinataire(
@@ -1054,17 +1419,15 @@ def transmettre_aux_membres(courrier: Courrier, unite: Unite, *, par) -> int:
             libelle=m.nom_complet,
             transmis_par=unite.cle,
         )
-        for m in membres_visibles(unite)
-        .exclude(statut__in=SORTIS)
-        .exclude(pk__in=deja)
-        .select_related("compte")
+        for m in selection
+        if m.pk not in deja
     ]
     Destinataire.objects.bulk_create(nouveaux)
-    _journal(par, "courrier_transmis", unite=unite.cle, courrier=c.pk, nombre=len(nouveaux))
+    _journal(par, action, unite=unite.cle, courrier=c.pk, objet=c.objet, nombre=len(nouveaux))
     from apps.notifications.services import notifier
 
     comptes = [d.membre.compte for d in nouveaux if d.membre.compte_id]
-    message = f"Communiqué transmis par {unite.libelle} : « {c.objet} »."
+    message = f"{type_message.capitalize()} transmis par {unite.libelle} : « {c.objet} »."
     lien = f"/courrier/c/{c.pk}/"
     transaction.on_commit(lambda: notifier(comptes, message, lien))
     return len(nouveaux)
@@ -1090,6 +1453,7 @@ def courriers_recus(unite: Unite):
             etat=Etat.ENVOYE,
             destinataires__type=TypeDestinataire.BUREAU,
             destinataires__unite_cle=unite.cle,
+            destinataires__actif=True,
         )
         .distinct()
         .order_by("-date_envoi")
@@ -1126,6 +1490,7 @@ def courriers_du_membre(membre):
             etat=Etat.ENVOYE,
             destinataires__type=TypeDestinataire.MEMBRE,
             destinataires__membre=membre,
+            destinataires__actif=True,
         )
         .distinct()
         .order_by("-date_envoi")

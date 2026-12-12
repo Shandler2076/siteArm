@@ -12,6 +12,8 @@
       <label class="champ champ--requis"><span>Lieu</span><input name="lieu" maxlength="100" required value="{{ c.lieu }}"></label>
     </div>
     {% if c.nature == "autre" %}<label class="champ champ--requis"><span>Titre du document</span><input name="titre" maxlength="120" required value="{{ c.titre }}"></label>{% endif %}
+    {% include "courrier/_modeles.html" with v=c %}
+    <h2>Destinataires membres</h2>{% include "courrier/_recherche_membres.html" %}
     <h2>Présentation</h2>
     {% include "courrier/_mise_en_forme.html" with v=c %}
     <h2>Contenu</h2>
@@ -21,7 +23,7 @@
     {% include "courrier/_outils_texte.html" %}
     <label class="champ"><span>Texte</span><textarea name="texte" rows="14" data-clavier>{{ c.texte }}</textarea></label>
     {% include "courrier/_clavier.html" %}
-    <p class="aide">Les destinataires et les pièces jointes ne changent pas. Pour les changer, abandonnez ce courrier et préparez-en un nouveau.</p>
+    <p class="aide">Vous pouvez ajouter ou retirer des membres destinataires. Les changements ne sont possibles qu’avant l’envoi; les retraits restent tracés dans le journal.</p>
     <div class="boutons-courrier">
       <button type="submit" name="soumettre" value="1" class="bouton">Enregistrer et soumettre à la signature</button>
       <button type="submit" class="bouton bouton--secondaire">Enregistrer (reste en correction)</button>
@@ -29,4 +31,21 @@
     {% include "courrier/_apercu_boutons.html" %}
   </form>
 </section>
+<script nonce="{{ request.csp_nonce }}">
+  (function () {
+    var forme = document.getElementById('forme-document');
+    var titre = document.querySelector('input[name="titre"]');
+    function maj() {
+      document.querySelectorAll('.champs-forme').forEach(function (g) { g.hidden = g.dataset.forme !== forme.value; });
+      if (titre && (forme.value === 'note_service' || forme.value === 'compte_rendu')) {
+        titre.value = forme.value === 'note_service' ? 'NOTE DE SERVICE' : 'COMPTE RENDU DE RÉUNION';
+        titre.closest('.champ').hidden = true;
+      } else if (titre) {
+        titre.closest('.champ').hidden = false;
+      }
+    }
+    forme.addEventListener('change', maj);
+    maj();
+  })();
+</script>
 {% endblock %}

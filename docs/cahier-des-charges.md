@@ -1066,6 +1066,19 @@ Le détail est dans `docs/superpowers/plans/2026-11-13-remarques-apres-pr14.md` 
   par le rédacteur (une personne, un bureau, une région, toute la communauté…).
 - **Nature** : courrier, communiqué, ou **autre** (décision, lettre de recommandation…) avec un
   titre imprimé en tête (ex. « DÉCISION »), même format.
+- **Modèles administratifs** : choix complémentaire entre lettre entre services, lettre à forme
+  personnelle, note de service et compte rendu de réunion. Le formulaire, le PDF et l'export Word recueillent les
+  références, coordonnées de l'expéditeur, formules et sections de lettre, directives/date d'effet,
+  ou date, heures, lieu, présidence, présents/absents, ordre du jour, décisions et levée de séance.
+  La note porte ses ampliations; les lettres personnelles gardent leurs pièces jointes; le compte
+  rendu prévoit les signatures du secrétaire de séance et de la présidence.
+- **Exports** : le PDF officiel reste disponible pour tous les courriers. Les quatre formes
+  administratives ont aussi un export Word modifiable (.docx), avec l'en-tête et les deux logos de
+  l'Église, les champs enregistrés et les blocs de signature. Les pièces jointes sont listées dans le
+  document, mais restent des fichiers séparés téléchargeables depuis la page du courrier.
+- **En-tête et identité** : tous les modèles conservent l'en-tête de l'Église et ses marques
+  existantes. Les autres normes (date française, objet, hiérarchie, texte justifié, marges et
+  signatures) sont appliquées sans remplacer cette identité ni ajouter d'en-tête d'État.
 - **Gras, italique, souligné** : boutons G, I et S au-dessus du texte (marques **, * et __ dans le
   texte ; G puis I pour le gras italique) ; chaque police a ses vraies versions italique et gras
   italique.
@@ -1090,11 +1103,17 @@ Le détail est dans `docs/superpowers/plans/2026-11-13-remarques-apres-pr14.md` 
   prévenu et ne peut plus signer jusqu'à « Soumettre de nouveau à la signature ». Le signataire peut
   aussi **demander une correction au secrétaire** (avec un message). Menu : Nouveau courrier, Courrier
   reçu, Courriers envoyés, En correction, Courriers abandonnés, Courriers à signer, Ma signature.
+  Pendant cette correction, le préparateur peut ajouter ou retirer des membres destinataires. Un
+  retrait avant signature est conservé comme trace inactive et inscrit au journal; après l'envoi,
+  aucun destinataire ne peut être modifié.
 - **Courriers abandonnés** : jamais envoyés ; on peut les **reprendre** ou les **supprimer** ; effacés
   automatiquement **un mois** après l'abandon (tâche quotidienne).
 - **Réception** : dans un bureau, seul le **responsable** (Chef et Secrétaire ; au national, le
   Président et le Secrétaire national) reçoit ; un membre ne reçoit que ce qui lui est adressé. La
-  paroisse peut **transmettre** un communiqué à ses membres. **Accusés** de réception et de lecture,
+  paroisse peut **transmettre** un communiqué à tous ses membres. Tout bureau destinataire peut aussi
+  transmettre le courrier à un ou plusieurs membres nommément choisis dans son propre périmètre;
+  seuls ces membres reçoivent l'accès au document et à ses pièces jointes. Les transferts et leurs
+  auteurs sont inscrits au journal. **Accusés** de réception et de lecture,
   et bouton **« Courrier reçu »** ; l'expéditeur suit chaque destinataire. **Pièces jointes** (5 au
   plus, PDF/JPEG/PNG, 10 Mo).
 - **Registre** : chaque bureau a le sien (« Courriers envoyés », « Courrier reçu ») ; le registre du
