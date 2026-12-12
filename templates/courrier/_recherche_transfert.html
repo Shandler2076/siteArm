@@ -1,0 +1,56 @@
+<div class="recherche-membre">
+  <label class="champ"><span>Membres à informer (matricule ou nom)</span>
+    <input type="search" id="recherche-transfert-{{ unite.cle }}" autocomplete="off"
+      data-url="{% url 'courrier:recherche' unite.cle %}" placeholder="Ex. matricule ou nom"></label>
+  <ul id="resultats-transfert-{{ unite.cle }}" hidden></ul>
+</div>
+<ul id="selection-transfert-{{ unite.cle }}" class="selection"></ul>
+<script nonce="{{ request.csp_nonce }}">
+  (function () {
+    var suffix = '{{ unite.cle }}';
+    var champ = document.getElementById('recherche-transfert-' + suffix);
+    var liste = document.getElementById('resultats-transfert-' + suffix);
+    var selection = document.getElementById('selection-transfert-' + suffix);
+    var attente;
+    function texte(valeur) { return document.createTextNode(valeur); }
+    function ajouter(membre) {
+      if (document.getElementById('membre-transfert-' + suffix + '-' + membre.pk)) return;
+      var ligne = document.createElement('li');
+      ligne.id = 'membre-transfert-' + suffix + '-' + membre.pk;
+      var id = document.createElement('input');
+      id.type = 'hidden'; id.name = 'membres'; id.value = membre.pk; ligne.appendChild(id);
+      var nom = document.createElement('span');
+      nom.appendChild(texte(membre.nom + ' — ' + membre.matricule)); ligne.appendChild(nom);
+      var retirer = document.createElement('button');
+      retirer.type = 'button'; retirer.className = 'retirer'; retirer.textContent = '✕';
+      retirer.setAttribute('aria-label', 'Retirer');
+      retirer.addEventListener('click', function () { ligne.remove(); });
+      ligne.appendChild(retirer); selection.appendChild(ligne);
+    }
+    champ.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') { event.preventDefault(); }
+    });
+    champ.addEventListener('input', function () {
+      clearTimeout(attente);
+      var terme = champ.value.trim();
+      if (terme.length < 2) { liste.hidden = true; return; }
+      attente = setTimeout(function () {
+        fetch(champ.dataset.url + '?q=' + encodeURIComponent(terme), {credentials: 'same-origin'})
+          .then(function (reponse) { return reponse.json(); })
+          .then(function (donnees) {
+            liste.textContent = '';
+            donnees.resultats.forEach(function (membre) {
+              var ligne = document.createElement('li');
+              var choix = document.createElement('button');
+              choix.type = 'button'; choix.appendChild(texte(membre.nom + ' — ' + membre.matricule));
+              choix.addEventListener('click', function () {
+                ajouter(membre); liste.hidden = true; champ.value = '';
+              });
+              ligne.appendChild(choix); liste.appendChild(ligne);
+            });
+            liste.hidden = donnees.resultats.length === 0;
+          });
+      }, 250);
+    });
+  })();
+</script>

@@ -61,6 +61,8 @@ COURRIER_RENVOYE = "courrier_renvoye"
 COURRIER_ENVOYE = "courrier_envoye"
 COURRIER_ACCUSE = "courrier_accuse"
 COURRIER_TRANSMIS = "courrier_transmis"
+COURRIER_TRANSFERE = "courrier_transfere"
+COURRIER_DESTINATAIRES_MODIFIES = "courrier_destinataires_modifies"
 SIGNATURE_DEPOSEE = "signature_deposee"
 CLAVIER_MODIFIE = "clavier_modifie"
 COURRIER_EN_CORRECTION = "courrier_en_correction"
@@ -84,6 +86,8 @@ LIBELLES = {
     COURRIER_ENVOYE: "Courrier signé et envoyé",
     COURRIER_ACCUSE: "Courrier reçu (accusé)",
     COURRIER_TRANSMIS: "Communiqué transmis aux membres",
+    COURRIER_TRANSFERE: "Courrier transmis à des membres ciblés",
+    COURRIER_DESTINATAIRES_MODIFIES: "Destinataires du courrier modifiés avant signature",
     SIGNATURE_DEPOSEE: "Signature déposée",
     CLAVIER_MODIFIE: "Clavier goun modifié",
     COURRIER_EN_CORRECTION: "Courrier mis en correction",

@@ -10,6 +10,7 @@
       <label><input type="radio" name="nature" value="communique" {% if d.nature == "communique" %}checked{% endif %}> Communiqué</label>
       <label><input type="radio" name="nature" value="autre" {% if d.nature == "autre" %}checked{% endif %}> Autre (décision, lettre de recommandation…)</label>
     </fieldset>
+    {% include "courrier/_modeles.html" %}
     <label class="champ" id="champ-titre"><span>Titre du document</span><input name="titre" maxlength="120" value="{{ d.titre|default:'' }}" placeholder="Ex. DÉCISION, LETTRE DE RECOMMANDATION"></label>
     <div class="date-heure">
       <p class="champ"><span>Numéro d'ordre</span><strong>{{ apercu_numero }}</strong>
@@ -49,11 +50,34 @@
   (function () {
     var f = document.getElementById('form-courrier'), champ = document.getElementById('champ-fichier');
     var titre = document.getElementById('champ-titre');
+    var forme = document.getElementById('forme-document');
     function maj() {
       champ.hidden = f.querySelector('input[name="mode"]:checked').value !== 'importe';
-      titre.hidden = f.querySelector('input[name="nature"]:checked').value !== 'autre';
+      var type = forme.value;
+      titre.hidden = f.querySelector('input[name="nature"]:checked').value !== 'autre' ||
+        type === 'note_service' || type === 'compte_rendu';
+      f.querySelectorAll('.champs-forme').forEach(function (g) { g.hidden = g.dataset.forme !== type; });
     }
-    f.querySelectorAll('input[name="mode"], input[name="nature"]').forEach(function (r) { r.addEventListener('change', maj); });
+    function majNature() {
+      var nature = f.querySelector('input[name="nature"]:checked').value;
+      if (nature === 'communique' ||
+          (nature === 'lettre' && (forme.value === 'note_service' || forme.value === 'compte_rendu')) ||
+          (nature === 'autre' && (forme.value === 'lettre_services' || forme.value === 'lettre_personnelle'))) {
+        forme.value = 'standard';
+      }
+      maj();
+    }
+    forme.addEventListener('change', function () {
+      if (forme.value === 'lettre_services' || forme.value === 'lettre_personnelle') {
+        f.querySelector('input[name="nature"][value="lettre"]').checked = true;
+      } else if (forme.value === 'note_service' || forme.value === 'compte_rendu') {
+        f.querySelector('input[name="nature"][value="autre"]').checked = true;
+        f.querySelector('input[name="titre"]').value = forme.value === 'note_service' ? 'NOTE DE SERVICE' : 'COMPTE RENDU DE RÉUNION';
+      }
+      maj();
+    });
+    f.querySelectorAll('input[name="mode"]').forEach(function (r) { r.addEventListener('change', maj); });
+    f.querySelectorAll('input[name="nature"]').forEach(function (r) { r.addEventListener('change', majNature); });
     maj();
   })();
 </script>

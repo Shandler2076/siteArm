@@ -35,6 +35,14 @@ class Nature(models.TextChoices):
     AUTRE = "autre", "Autre (décision, lettre de recommandation…)"
 
 
+class FormeDocument(models.TextChoices):
+    STANDARD = "standard", "Courrier ou communiqué"
+    LETTRE_SERVICES = "lettre_services", "Lettre entre services administratifs"
+    LETTRE_PERSONNELLE = "lettre_personnelle", "Lettre à forme personnelle"
+    NOTE_SERVICE = "note_service", "Note de service"
+    COMPTE_RENDU = "compte_rendu", "Compte rendu de réunion"
+
+
 class Mode(models.TextChoices):
     REDIGE = "redige", "Rédigé sur le site"
     IMPORTE = "importe", "Courrier importé (photo, scan ou PDF)"
@@ -101,6 +109,12 @@ class SignatureDeposee(models.Model):
 
 class Courrier(models.Model):
     nature = models.CharField("nature", max_length=12, choices=Nature.choices)
+    forme = models.CharField(
+        "forme du document",
+        max_length=24,
+        choices=FormeDocument.choices,
+        default=FormeDocument.STANDARD,
+    )
     mode = models.CharField("façon", max_length=10, choices=Mode.choices, default=Mode.REDIGE)
     expediteur_cle = models.CharField("bureau expéditeur", max_length=30)
     expediteur_libelle = models.CharField("bureau expéditeur (libellé)", max_length=200)
@@ -120,6 +134,25 @@ class Courrier(models.Model):
     titre = models.CharField("titre du document", max_length=120, blank=True)  # nature « Autre »
     objet = models.CharField("objet", max_length=250)
     texte = models.TextField("texte", blank=True)
+    references = models.CharField("références", max_length=250, blank=True)
+    adresse_expediteur = models.TextField("coordonnées de l'expéditeur", blank=True)
+    formule_appel = models.CharField("formule d'appel", max_length=250, blank=True)
+    introduction = models.TextField("introduction", blank=True)
+    developpement = models.TextField("développement", blank=True)
+    conclusion = models.TextField("conclusion", blank=True)
+    directive = models.TextField("directive", blank=True)
+    date_effet = models.DateField("date d'effet", null=True, blank=True)
+    date_reunion = models.DateField("date de la réunion", null=True, blank=True)
+    heure_debut = models.CharField("heure de début", max_length=30, blank=True)
+    lieu_reunion = models.CharField("lieu de la réunion", max_length=150, blank=True)
+    president_seance = models.CharField("présidence de séance", max_length=250, blank=True)
+    secretaire_seance = models.CharField("secrétaire de séance", max_length=250, blank=True)
+    presents = models.TextField("présents", blank=True)
+    absents = models.TextField("absents", blank=True)
+    ordre_du_jour = models.TextField("ordre du jour", blank=True)
+    decisions = models.TextField("décisions", blank=True)
+    heure_levee = models.CharField("heure de levée", max_length=30, blank=True)
+    ampliations = models.TextField("ampliations", blank=True)
     fichier = models.FileField(
         "courrier importé", storage=stockage_prive, upload_to="courrier/", blank=True
     )
@@ -175,6 +208,9 @@ class Destinataire(models.Model):
 
     courrier = models.ForeignKey(Courrier, on_delete=models.PROTECT, related_name="destinataires")
     type = models.CharField("type", max_length=8, choices=TypeDestinataire.choices)
+    actif = models.BooleanField("destinataire actif", default=True)
+    retire_le = models.DateTimeField("retiré le", null=True, blank=True)
+    retire_par = _compte("retiré par")
     unite_cle = models.CharField("bureau", max_length=30, blank=True)
     libelle = models.CharField("libellé", max_length=250)
     membre = models.ForeignKey(
@@ -200,7 +236,7 @@ class Destinataire(models.Model):
             ),
             models.UniqueConstraint(
                 fields=["courrier", "membre"],
-                condition=Q(type="membre"),
+                condition=Q(type="membre", actif=True),
                 name="membre_destinataire_unique",
             ),
         ]

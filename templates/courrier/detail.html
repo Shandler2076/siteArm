@@ -7,6 +7,7 @@
   <dl class="fiche">
     <dt>Numéro</dt><dd>{% if c.numero %}{{ c.numero }}{% else %}attribué automatiquement à la signature{% endif %}</dd>
     <dt>Expéditeur</dt><dd>{{ c.expediteur_libelle }}</dd>
+    <dt>Type de document</dt><dd>{{ c.get_forme_display }}</dd>
     <dt>{{ c.lieu }}, le</dt><dd>{% if c.date_envoi %}{{ c.date_envoi|date:"j F Y à H:i" }}{% else %}— (pas encore envoyé){% endif %}</dd>
     <dt>Adresse</dt><dd>{{ c.adresse|linebreaksbr }}</dd>
     <dt>Envoyé à</dt><dd>{{ destinataire_texte }}</dd>
@@ -16,6 +17,7 @@
   {% if c.etat == "a_corriger" %}<p class="message message--error">En correction : le signataire ne peut pas signer pour l'instant.{% if c.motif_renvoi %} Correction demandée : {{ c.motif_renvoi }}{% endif %}</p>{% endif %}
   {% if c.etat == "annule" %}<p class="message message--error">Courrier abandonné le {{ c.date_abandon|date:"d/m/Y" }} : il sera effacé un mois après, sauf si vous le reprenez.</p>{% endif %}
   <p class="boutons-courrier"><a class="bouton bouton--secondaire" href="{% url 'courrier:pdf' c.pk %}">{% if c.envoye %}Ouvrir le PDF (à imprimer){% else %}Voir le projet en PDF{% endif %}</a>
+    {% if c.forme != "standard" %}<a class="bouton bouton--secondaire" href="{% url 'courrier:docx' c.pk %}">Télécharger le document Word (.docx)</a>{% endif %}
     {% if c.fichier %}<a class="bouton bouton--secondaire" href="{% url 'courrier:original' c.pk %}">Courrier importé (original)</a>{% endif %}</p>
   {% if c.texte %}<div class="courrier__texte">{{ texte_html }}</div>{% endif %}
   {% if c.pieces.all %}<h2>Pièces jointes</h2><ul class="fonctions">{% for p in c.pieces.all %}<li><a href="{% url 'courrier:piece' c.pk p.pk %}">{{ p.nom }}</a></li>{% endfor %}</ul>{% endif %}
@@ -29,8 +31,17 @@
     </div>
   {% endfor %}
   {% for u in transmettre %}
-    <form method="post" action="{% url 'courrier:action' c.pk %}" class="encadre">{% csrf_token %}<input type="hidden" name="action" value="transmettre"><input type="hidden" name="unite" value="{{ u.cle }}">
-      <button type="submit" class="bouton bouton--secondaire" data-confirmer="Transmettre ce communiqué à tous les membres de la paroisse ?">Transmettre aux membres de {{ u.libelle }}</button></form>
+    <form method="post" action="{% url 'courrier:action' c.pk %}" class="encadre">{% csrf_token %}
+      <input type="hidden" name="action" value="transmettre_cibles"><input type="hidden" name="unite" value="{{ u.cle }}">
+      <h2>Transmettre à des membres de {{ u.libelle }}</h2>
+      <p class="aide">Seuls les membres visibles dans le périmètre de ce bureau peuvent être choisis. Le courrier et ses pièces jointes ne seront accessibles qu’aux personnes sélectionnées.</p>
+      {% include "courrier/_recherche_transfert.html" with unite=u %}
+      <button type="submit" class="bouton bouton--secondaire">Transmettre aux membres choisis</button>
+    </form>
+    {% if c.communique and u.niveau == "paroisse" %}
+      <form method="post" action="{% url 'courrier:action' c.pk %}" class="encadre">{% csrf_token %}<input type="hidden" name="action" value="transmettre"><input type="hidden" name="unite" value="{{ u.cle }}">
+        <button type="submit" class="bouton bouton--secondaire" data-confirmer="Transmettre ce communiqué à tous les membres de la paroisse ?">Transmettre le communiqué à tous les membres</button></form>
+    {% endif %}
   {% endfor %}
 
   {% if qualite and c.etat == "a_signer" %}

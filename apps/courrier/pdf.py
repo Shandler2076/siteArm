@@ -305,7 +305,7 @@ def _qr(courrier, cote) -> Image:
     return Image(tampon, cote, cote)
 
 
-def _bloc_signature(courrier, st) -> list:
+def _bloc_signature(courrier, st, marge=MARGE) -> list:
     if courrier.qualite == "po":
         qualite = f"P.O. le {courrier.fonction_signataire}"
     elif courrier.fonction_signataire:
@@ -330,7 +330,7 @@ def _bloc_signature(courrier, st) -> list:
         droite.append(Spacer(1, 18 * mm))
         droite.append(Paragraph("<i>(en attente de signature)</i>", st["signature"]))
         gauche = [Paragraph("<b>PROJET — non signé, non envoyé.</b>", st["petit"])]
-    largeur = A4[0] - 2 * MARGE
+    largeur = A4[0] - 2 * marge
     t = Table([[gauche, droite]], colWidths=[largeur * 0.45, largeur * 0.55])
     t.setStyle(
         TableStyle(
@@ -344,8 +344,167 @@ def _bloc_signature(courrier, st) -> list:
     return [Spacer(1, 8 * mm), KeepTogether(t)]
 
 
-def _contenu(courrier, st, avec_membres=True, membre=None) -> list:
-    largeur = A4[0] - 2 * MARGE
+def _champ_modele(libelle, valeur, st):
+    if not valeur:
+        return []
+    return [
+        Paragraph(f"<b>{escape(libelle)}</b>", st["gauche"]),
+        *_paragraphes(valeur, st["texte"]),
+    ]
+
+
+def _pieces(courrier, st):
+    pieces = list(courrier.pieces.all()) if courrier.pk else []
+    if not pieces:
+        return []
+    return [
+        Spacer(1, 4 * mm),
+        Paragraph(
+            "<b>Pièces jointes :</b> " + escape(", ".join(p.nom for p in pieces)),
+            st["petit"],
+        ),
+    ]
+
+
+def _signatures_compte_rendu(courrier, st, largeur, marge):
+    gauche = [
+        Paragraph("<b>Secrétaire de séance</b>", st["signature"]),
+        Spacer(1, 18 * mm),
+        Paragraph(escape(courrier.secretaire_seance), st["signature"]),
+    ]
+    droite = [
+        Paragraph("<b>Présidence de séance</b>", st["signature"]),
+        Spacer(1, 18 * mm),
+        Paragraph(escape(courrier.president_seance), st["signature"]),
+    ]
+    t = Table([[gauche, droite]], colWidths=[largeur / 2, largeur / 2])
+    t.setStyle(
+        TableStyle(
+            [
+                *SANS_MARGE,
+                ("VALIGN", (0, 0), (-1, -1), "BOTTOM"),
+            ]
+        )
+    )
+    return [Spacer(1, 8 * mm), KeepTogether(t), *_bloc_signature(courrier, st, marge)]
+
+
+def _contenu_modele(courrier, st, marge):
+    largeur = A4[0] - 2 * marge
+    nombre = courrier.numero or "Projet — numéro attribué à la signature"
+    date_lieu = f"{escape(courrier.lieu)}, le {_date_fr(courrier)}"
+    gauche = [
+        Paragraph(escape(nombre), st["petit"]),
+        Paragraph(f"<b>{escape(courrier.expediteur_libelle)}</b>", st["gauche"]),
+    ]
+    droite = Paragraph(date_lieu, st["droite"])
+    haut = Table([[gauche, droite]], colWidths=[largeur * 0.6, largeur * 0.4])
+    haut.setStyle(TableStyle([*SANS_MARGE, ("VALIGN", (0, 0), (-1, -1), "TOP")]))
+    flux = [haut, Spacer(1, 6 * mm)]
+
+    if courrier.forme == "lettre_personnelle":
+        expediteur = Table(
+            [[Paragraph(escape(courrier.adresse_expediteur).replace("\n", "<br/>"), st["droite"])]],
+            colWidths=[largeur],
+        )
+        flux += [expediteur, Spacer(1, 4 * mm)]
+        flux += _champ_modele("Références", courrier.references, st)
+        flux += [Paragraph(escape(courrier.adresse).replace("\n", "<br/>"), st["gauche"])]
+        flux += [
+            Spacer(1, 4 * mm),
+            Paragraph(f"<b>Objet :</b> {escape(courrier.objet)}", st["gauche"]),
+        ]
+        flux += [Spacer(1, 5 * mm), Paragraph(escape(courrier.formule_appel), st["gauche"])]
+        flux += _paragraphes(courrier.introduction, st["texte"])
+        flux += _paragraphes(courrier.developpement, st["texte"])
+        flux += _paragraphes(courrier.conclusion, st["texte"])
+        flux += _pieces(courrier, st)
+        flux += _bloc_signature(courrier, st, marge)
+        return flux
+
+    if courrier.forme == "lettre_services":
+        flux += _champ_modele("Références", courrier.references, st)
+        adresse = escape(courrier.adresse or "").replace("\n", "<br/>")
+        flux += [
+            Paragraph(adresse, st["gauche"]),
+            Spacer(1, 4 * mm),
+            Paragraph(f"<b>Objet :</b> {escape(courrier.objet)}", st["gauche"]),
+            Spacer(1, 5 * mm),
+        ]
+        flux += _paragraphes(courrier.texte, st["texte"])
+        flux += _pieces(courrier, st)
+        flux += _bloc_signature(courrier, st, marge)
+        return flux
+
+    if courrier.forme == "note_service":
+        flux += [
+            Paragraph("NOTE DE SERVICE", st["titre"]),
+            Paragraph(escape(courrier.adresse).replace("\n", "<br/>"), st["gauche"]),
+            Spacer(1, 4 * mm),
+            Paragraph(f"<b>Objet :</b> {escape(courrier.objet)}", st["gauche"]),
+            Spacer(1, 5 * mm),
+            Paragraph("<b>Directive</b>", st["gauche"]),
+            *_paragraphes(courrier.directive, st["texte"]),
+            Paragraph(
+                f"Date d’effet : {formats.date_format(courrier.date_effet, 'j F Y')}",
+                st["gauche"],
+            ),
+        ]
+        flux += _paragraphes(courrier.texte, st["texte"])
+        flux += _pieces(courrier, st)
+        flux += _bloc_signature(courrier, st, marge)
+        if courrier.ampliations:
+            flux += [Spacer(1, 5 * mm), Paragraph("<b>Ampliations</b>", st["gauche"])]
+            flux += _paragraphes(courrier.ampliations, st["petit"])
+        return flux
+
+    if courrier.forme == "compte_rendu":
+        flux += [
+            Paragraph("COMPTE RENDU DE RÉUNION", st["titre"]),
+            Paragraph(f"<b>Objet :</b> {escape(courrier.objet)}", st["gauche"]),
+            Spacer(1, 4 * mm),
+        ]
+        elements = (
+            ("Date", formats.date_format(courrier.date_reunion, "j F Y")),
+            ("Heure de début", courrier.heure_debut),
+            ("Lieu", courrier.lieu_reunion),
+            ("Présidence", courrier.president_seance),
+        )
+        meta = Table(
+            [
+                [
+                    Paragraph(f"<b>{escape(libelle)} :</b>", st["gauche"]),
+                    Paragraph(escape(valeur), st["gauche"]),
+                ]
+                for libelle, valeur in elements
+            ],
+            colWidths=[35 * mm, largeur - 35 * mm],
+        )
+        meta.setStyle(TableStyle([*SANS_MARGE, ("VALIGN", (0, 0), (-1, -1), "TOP")]))
+        flux.append(meta)
+        for libelle, valeur in (
+            ("Présents", courrier.presents),
+            ("Absents", courrier.absents),
+            ("Ordre du jour", courrier.ordre_du_jour),
+            ("Décisions", courrier.decisions),
+            ("Heure de levée", courrier.heure_levee),
+        ):
+            flux += [Spacer(1, 3 * mm), Paragraph(f"<b>{libelle}</b>", st["gauche"])]
+            flux += _paragraphes(valeur, st["texte"])
+        flux += [
+            Spacer(1, 4 * mm),
+            Paragraph(f"Fait à {escape(courrier.lieu)}, le {_date_fr(courrier)}", st["droite"]),
+        ]
+        flux += _signatures_compte_rendu(courrier, st, largeur, marge)
+        return flux
+
+    return []
+
+
+def _contenu(courrier, st, avec_membres=True, membre=None, marge=MARGE) -> list:
+    if courrier.forme != "standard":
+        return _contenu_modele(courrier, st, marge)
+    largeur = A4[0] - 2 * marge
     numero = courrier.numero or "Projet — numéro attribué à la signature"
     gauche = [
         Paragraph(escape(numero), st["petit"]),
@@ -396,15 +555,7 @@ def _contenu(courrier, st, avec_membres=True, membre=None) -> list:
             except (OSError, ValueError):
                 flux.append(Paragraph("<i>Image du courrier illisible.</i>", st["texte"]))
     flux += _bloc_signature(courrier, st)
-    pieces = list(courrier.pieces.all()) if courrier.pk else []  # aperçu : rien d'enregistré
-    if pieces:
-        flux.append(Spacer(1, 4 * mm))
-        flux.append(
-            Paragraph(
-                "<b>Pièces jointes :</b> " + escape(", ".join(p.nom for p in pieces)),
-                st["petit"],
-            )
-        )
+    flux += _pieces(courrier, st)
     directs = (
         list(services.destinataires_directs(courrier)[:2000])
         if avec_membres and courrier.pk
@@ -428,10 +579,11 @@ def _construire(courrier, st, avec_membres, membre) -> tuple[bytes, int]:
         title=f"{courrier.titre or courrier.get_nature_display()} — {courrier.objet}",
         author=courrier.expediteur_libelle,
     )
+    marge = 20 * mm if courrier.forme != "standard" else MARGE
     cadre = Frame(
-        MARGE,
+        marge,
         20 * mm,
-        larg - 2 * MARGE,
+        larg - 2 * marge,
         haut - 20 * mm - 8 * mm - HAUT_BANDEAU - 8 * mm,
         leftPadding=0,
         rightPadding=0,
@@ -442,7 +594,9 @@ def _construire(courrier, st, avec_membres, membre) -> tuple[bytes, int]:
         _pied(c, larg, d.page)
 
     doc.addPageTemplates([PageTemplate(id="courrier", frames=[cadre], onPage=page)])
-    doc.build(_contenu(courrier, st, avec_membres=avec_membres, membre=membre))
+    doc.build(
+        _contenu(courrier, st, avec_membres=avec_membres, membre=membre, marge=marge)
+    )
     return tampon.getvalue(), doc.page
 
 

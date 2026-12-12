@@ -1,0 +1,40 @@
+<label class="champ champ--requis"><span>Type de document</span>
+  <select name="forme" id="forme-document">
+    {% for valeur, libelle in formes %}<option value="{{ valeur }}" {% if valeur == forme_choisie %}selected{% endif %}>{{ libelle }}</option>{% endfor %}
+  </select>
+</label>
+<fieldset class="champs-forme" data-forme="lettre_services">
+  <legend>Lettre entre services administratifs</legend>
+  <label class="champ"><span>Références</span><input name="references" maxlength="250" value="{% if d %}{{ d.references|default:'' }}{% elif v %}{{ v.references }}{% endif %}" placeholder="Ex. Réf. : BNC/2026/12"></label>
+</fieldset>
+<fieldset class="champs-forme" data-forme="lettre_personnelle">
+  <legend>Lettre à forme personnelle</legend>
+  <label class="champ champ--requis"><span>Coordonnées de l’expéditeur</span><textarea name="adresse_expediteur" rows="3">{% if d %}{{ d.adresse_expediteur|default:'' }}{% elif v %}{{ v.adresse_expediteur }}{% endif %}</textarea></label>
+  <label class="champ champ--requis"><span>Formule d’appel</span><input name="formule_appel" maxlength="250" value="{% if d %}{{ d.formule_appel|default:'' }}{% elif v %}{{ v.formule_appel }}{% endif %}"></label>
+  <label class="champ champ--requis"><span>Introduction</span><textarea name="introduction" rows="3">{% if d %}{{ d.introduction|default:'' }}{% elif v %}{{ v.introduction }}{% endif %}</textarea></label>
+  <label class="champ champ--requis"><span>Développement</span><textarea name="developpement" rows="5">{% if d %}{{ d.developpement|default:'' }}{% elif v %}{{ v.developpement }}{% endif %}</textarea></label>
+  <label class="champ champ--requis"><span>Conclusion</span><textarea name="conclusion" rows="3">{% if d %}{{ d.conclusion|default:'' }}{% elif v %}{{ v.conclusion }}{% endif %}</textarea></label>
+</fieldset>
+<fieldset class="champs-forme" data-forme="note_service">
+  <legend>Note de service</legend>
+  <label class="champ champ--requis"><span>Directive</span><textarea name="directive" rows="5">{% if d %}{{ d.directive|default:'' }}{% elif v %}{{ v.directive }}{% endif %}</textarea></label>
+  <label class="champ champ--requis"><span>Date d’effet</span><input type="date" name="date_effet" value="{% if d %}{{ d.date_effet|default:'' }}{% elif v and v.date_effet %}{{ v.date_effet|date:'Y-m-d' }}{% endif %}"></label>
+  <label class="champ"><span>Ampliations</span><textarea name="ampliations" rows="3">{% if d %}{{ d.ampliations|default:'' }}{% elif v %}{{ v.ampliations }}{% endif %}</textarea></label>
+</fieldset>
+<fieldset class="champs-forme" data-forme="compte_rendu">
+  <legend>Compte rendu de réunion</legend>
+  <div class="date-heure">
+    <label class="champ champ--requis"><span>Date de la réunion</span><input type="date" name="date_reunion" value="{% if d %}{{ d.date_reunion|default:'' }}{% elif v and v.date_reunion %}{{ v.date_reunion|date:'Y-m-d' }}{% endif %}"></label>
+    <label class="champ champ--requis"><span>Heure de début</span><input name="heure_debut" maxlength="30" value="{% if d %}{{ d.heure_debut|default:'' }}{% elif v %}{{ v.heure_debut }}{% endif %}"></label>
+  </div>
+  <label class="champ champ--requis"><span>Lieu</span><input name="lieu_reunion" maxlength="150" value="{% if d %}{{ d.lieu_reunion|default:'' }}{% elif v %}{{ v.lieu_reunion }}{% endif %}"></label>
+  <div class="date-heure">
+    <label class="champ champ--requis"><span>Présidence de séance</span><input name="president_seance" maxlength="250" value="{% if d %}{{ d.president_seance|default:'' }}{% elif v %}{{ v.president_seance }}{% endif %}"></label>
+    <label class="champ champ--requis"><span>Secrétaire de séance</span><input name="secretaire_seance" maxlength="250" value="{% if d %}{{ d.secretaire_seance|default:'' }}{% elif v %}{{ v.secretaire_seance }}{% endif %}"></label>
+  </div>
+  <label class="champ"><span>Présents</span><textarea name="presents" rows="3">{% if d %}{{ d.presents|default:'' }}{% elif v %}{{ v.presents }}{% endif %}</textarea></label>
+  <label class="champ"><span>Absents</span><textarea name="absents" rows="2">{% if d %}{{ d.absents|default:'' }}{% elif v %}{{ v.absents }}{% endif %}</textarea></label>
+  <label class="champ champ--requis"><span>Ordre du jour</span><textarea name="ordre_du_jour" rows="3">{% if d %}{{ d.ordre_du_jour|default:'' }}{% elif v %}{{ v.ordre_du_jour }}{% endif %}</textarea></label>
+  <label class="champ champ--requis"><span>Décisions</span><textarea name="decisions" rows="4">{% if d %}{{ d.decisions|default:'' }}{% elif v %}{{ v.decisions }}{% endif %}</textarea></label>
+  <label class="champ champ--requis"><span>Heure de levée</span><input name="heure_levee" maxlength="30" value="{% if d %}{{ d.heure_levee|default:'' }}{% elif v %}{{ v.heure_levee }}{% endif %}"></label>
+</fieldset>
