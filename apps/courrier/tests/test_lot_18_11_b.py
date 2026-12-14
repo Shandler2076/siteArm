@@ -163,14 +163,16 @@ def test_apercu_signale_les_erreurs(bn):
 
 # --- Formulaire ---------------------------------------------------------------------------------
 def test_formulaire_recherche_de_bureau_et_ordre(bn):
-    html = _html(_client(bn["sn"]).get("/courrier/national/nouveau/"))
+    html = _html(_client(bn["sn"]).get("/courrier/national/nouveau/?type=lettre-services"))
     assert 'id="liste-bureaux"' not in html  # plus de longue liste à cocher
     assert 'id="recherche-bureau"' in html and "donnees-bureaux" in html
-    # Police en haut ; langue et adresse juste au-dessus du texte, puis le clavier.
-    police, langue = html.index('name="police"'), html.index('name="langue"')
-    adresse, texte = html.index('name="adresse"'), html.index('name="texte"')
+    # La langue précède les paramètres de présentation et le clavier goun.
+    langue = html.index('<input type="radio" name="langue"')
+    police = html.index('<select name="police"')
+    adresse = html.index('<textarea name="adresse"')
+    texte = html.index('<textarea name="texte"')
     clavier = html.index('class="clavier"')
-    assert police < langue < adresse < texte < clavier
+    assert langue < adresse < police < texte < clavier
     assert 'value="autre"' in html and "Aperçu" in html
     assert 'data-format="gras"' in html and 'data-format="souligne"' in html
     assert 'data-format="italique"' in html

@@ -538,6 +538,20 @@ h2 { color: var(--bordeaux); font-weight: 700; }
 @media (max-width: 520px) { .galerie { grid-template-columns: 1fr 1fr; } .galerie figure:last-child { grid-column: 1 / -1; } .galerie figure:last-child img { aspect-ratio: 4 / 3; } }
 a.bouton { text-decoration: none; text-align: center; }
 
+/* Nouveau courrier : sélection lisible des types et navigation entre étapes. */
+.types-courrier { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 16px 0; }
+.type-courrier { display: grid; gap: 6px; min-height: 100px; padding: 14px; border: 2px solid var(--bordure-forte);
+  border-radius: 12px; background: var(--carte); color: var(--texte); font: inherit; text-align: left; cursor: pointer; }
+.type-courrier strong { color: var(--marine-texte); font-family: var(--titre); }
+.type-courrier:hover, .type-courrier--actif { border-color: var(--or-fonce); background: var(--surface-legere); }
+.type-courrier:focus-visible { outline: 3px solid var(--or-fonce); outline-offset: 2px; }
+.etapes-courrier [aria-current="step"] { border: 2px solid var(--or-fonce); background: var(--surface-legere); color: var(--texte); }
+.navigation-courrier { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 20px; }
+.bouton--vert { background: #217A3D; }
+.bouton--vert:hover { background: #175E2E; }
+.clavier[hidden] { display: none; }
+@media (max-width: 520px) { .navigation-courrier { grid-template-columns: 1fr; } }
+
 /* Menu : une entrée par bureau dans chaque rubrique (19/11/2026) */
 .menu__bureau > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between;
   align-items: center; padding: 8px 10px; border-radius: 8px; color: var(--marine); font-weight: 700; font-size: .92rem; }
@@ -986,6 +1000,32 @@ a.bouton { text-decoration: none; text-align: center; }
 :root[data-theme="contraste"] .selecteur-theme select option {
   color: #000000;
   background: #FFFFFF;
+}
+:root[data-theme="sombre"] .bouton,
+:root[data-theme="sombre"] .bouton--secondaire {
+  border: 2px solid var(--bordure-forte);
+}
+:root[data-theme="sombre"] :focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 3px;
+}
+:root[data-theme="sombre"] .etapes-courrier [aria-current="step"] {
+  border-color: var(--or);
+  background-color: var(--surface-legere);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] .bouton,
+  :root[data-theme="auto"] .bouton--secondaire {
+    border: 2px solid var(--bordure-forte);
+  }
+  :root[data-theme="auto"] :focus-visible {
+    outline: 3px solid var(--or);
+    outline-offset: 3px;
+  }
+  :root[data-theme="auto"] .etapes-courrier [aria-current="step"] {
+    border-color: var(--or);
+    background-color: var(--surface-legere);
+  }
 }
 
 @media (prefers-contrast: more) {

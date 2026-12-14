@@ -46,6 +46,68 @@ NIVEAUX = [
     (Niveau.PAROISSE, "Tous les bureaux d'unité paroissiale"),
 ]
 
+TYPES_DOCUMENT = (
+    {
+        "cle": "courrier",
+        "libelle": "Courrier",
+        "description": "Lettre administrative standard.",
+        "nature": Nature.LETTRE,
+        "forme": FormeDocument.STANDARD,
+        "numero": True,
+    },
+    {
+        "cle": "lettre-services",
+        "libelle": "Lettre entre services administratifs",
+        "description": "Correspondance entre bureaux, avec références.",
+        "nature": Nature.LETTRE,
+        "forme": FormeDocument.LETTRE_SERVICES,
+        "numero": True,
+    },
+    {
+        "cle": "lettre-personnelle",
+        "libelle": "Lettre à forme personnelle",
+        "description": "Lettre personnelle avec expéditeur et formule d’appel.",
+        "nature": Nature.LETTRE,
+        "forme": FormeDocument.LETTRE_PERSONNELLE,
+        "numero": False,
+    },
+    {
+        "cle": "communique",
+        "libelle": "Communiqué",
+        "description": "Information diffusée aux bureaux ou aux membres.",
+        "nature": Nature.COMMUNIQUE,
+        "forme": FormeDocument.STANDARD,
+        "numero": True,
+    },
+    {
+        "cle": "note-service",
+        "libelle": "Note de service",
+        "description": "Directive officielle avec sa date d’effet.",
+        "nature": Nature.AUTRE,
+        "forme": FormeDocument.NOTE_SERVICE,
+        "numero": True,
+        "titre": "NOTE DE SERVICE",
+    },
+    {
+        "cle": "compte-rendu",
+        "libelle": "Compte rendu de réunion",
+        "description": "Réunion, participants, ordre du jour et décisions.",
+        "nature": Nature.AUTRE,
+        "forme": FormeDocument.COMPTE_RENDU,
+        "numero": True,
+        "titre": "COMPTE RENDU DE RÉUNION",
+    },
+    {
+        "cle": "autre",
+        "libelle": "Autre document",
+        "description": "Décision, lettre de recommandation ou autre document.",
+        "nature": Nature.AUTRE,
+        "forme": FormeDocument.STANDARD,
+        "numero": True,
+    },
+)
+TYPES_DOCUMENT_PAR_CLE = {type_document["cle"]: type_document for type_document in TYPES_DOCUMENT}
+
 
 def _unite(request, cle):
     """Bureau dont le compte tient le courrier ; sinon 404 (même pour le BN)."""
@@ -133,6 +195,9 @@ def _entiers(valeurs) -> list[int]:
 
 def _donnees_formulaire(request, unite) -> dict:
     """Champs du formulaire « Nouveau courrier » (mêmes pour la préparation et l'aperçu)."""
+    champs_document = {
+        champ: request.POST.get(champ, "") for champ in services.CHAMPS_DOCUMENT
+    }
     return {
         "nature": request.POST.get("nature", ""),
         "forme": request.POST.get("forme", FormeDocument.STANDARD),
@@ -146,9 +211,8 @@ def _donnees_formulaire(request, unite) -> dict:
         "police": request.POST.get("police", ""),
         "taille": request.POST.get("taille", 12),
         "une_page": bool(request.POST.get("une_page")),
-        "champs_document": {
-            champ: request.POST.get(champ, "") for champ in services.CHAMPS_DOCUMENT
-        },
+        **champs_document,
+        "champs_document": champs_document,
         "bureaux": request.POST.getlist("bureaux"),
         "niveaux": request.POST.getlist("niveaux"),
         "membres": request.POST.getlist("membres"),
@@ -160,34 +224,102 @@ def nouveau(request, cle):
     unite = _unite(request, cle)
     annee = timezone.localdate().year
     proposes = services.bureaux_proposes(unite)
-    donnees = request.POST if request.method == "POST" else {}
+    donnees = _donnees_formulaire(request, unite)
+    type_id = ""
+    etape = "types"
     membres = []
     if request.method == "POST":
-        champs = _donnees_formulaire(request, unite)
-        membres = list(
-            membres_visibles(unite)
-            .filter(pk__in=_entiers(champs["membres"]))
-            .exclude(statut__in=services.SORTIS)
-        )
-        try:
-            c = services.preparer(
-                unite=unite,
-                fichier=request.FILES.get("fichier"),
-                pieces=request.FILES.getlist("pieces"),
-                par=request.user,
-                **champs,
-            )
-        except services.CourrierRefuse as e:
-            messages.error(request, str(e))
+        type_id = request.POST.get("nouveau_type") or request.POST.get("type_document", "")
+        type_document = TYPES_DOCUMENT_PAR_CLE.get(type_id)
+        if type_document is None and not request.POST.get("action_etape"):
+            # Compatibilité avec les formulaires déjà ouverts avant cette refonte.
+            nature = request.POST.get("nature", Nature.LETTRE)
+            forme = request.POST.get("forme", FormeDocument.STANDARD)
+            formes_document = {
+                FormeDocument.LETTRE_SERVICES: (Nature.LETTRE, "lettre-services"),
+                FormeDocument.LETTRE_PERSONNELLE: (Nature.LETTRE, "lettre-personnelle"),
+                FormeDocument.NOTE_SERVICE: (Nature.AUTRE, "note-service"),
+                FormeDocument.COMPTE_RENDU: (Nature.AUTRE, "compte-rendu"),
+            }
+            if forme in formes_document and nature == formes_document[forme][0]:
+                type_id = formes_document[forme][1]
+            elif forme == FormeDocument.STANDARD:
+                type_id = {
+                    Nature.LETTRE: "courrier",
+                    Nature.COMMUNIQUE: "communique",
+                    Nature.AUTRE: "autre",
+                }.get(nature, "")
+            else:
+                type_id = ""
+            type_document = TYPES_DOCUMENT_PAR_CLE.get(type_id)
+
+        if type_document is None:
+            messages.error(request, "Choisissez un type de document valide.")
         else:
-            messages.success(request, "Courrier préparé : il attend la signature.")
-            return redirect("courrier:detail", c.pk)
-    choisis = set(request.POST.getlist("bureaux")) if donnees else set()
+            donnees["nature"] = type_document["nature"]
+            donnees["forme"] = type_document["forme"]
+            if request.POST.get("nouveau_type"):
+                titre_predefini = {
+                    type_def["titre"]
+                    for type_def in TYPES_DOCUMENT
+                    if type_def.get("titre")
+                }
+                if donnees["titre"] in titre_predefini or not donnees["titre"]:
+                    donnees["titre"] = type_document.get("titre", "")
+            etape = request.POST.get("action_etape")
+            if request.POST.get("nouveau_type"):
+                etape = "parametres"
+            elif not etape:
+                etape = "preparer"
+            if etape not in {"types", "parametres", "redaction", "preparer"}:
+                etape = "parametres"
+            if etape == "preparer":
+                membres = list(
+                    membres_visibles(unite)
+                    .filter(pk__in=_entiers(donnees["membres"]))
+                    .exclude(statut__in=services.SORTIS)
+                )
+                try:
+                    c = services.preparer(
+                        unite=unite,
+                        fichier=request.FILES.get("fichier"),
+                        pieces=request.FILES.getlist("pieces"),
+                        par=request.user,
+                        **donnees,
+                    )
+                except services.CourrierRefuse as e:
+                    messages.error(request, str(e))
+                    etape = "redaction"
+                else:
+                    messages.success(request, "Courrier préparé : il attend la signature.")
+                    return redirect("courrier:detail", c.pk)
+    elif request.GET.get("type") in TYPES_DOCUMENT_PAR_CLE:
+        type_id = request.GET["type"]
+        type_document = TYPES_DOCUMENT_PAR_CLE[type_id]
+        donnees["nature"] = type_document["nature"]
+        donnees["forme"] = type_document["forme"]
+        donnees["titre"] = type_document.get("titre", "")
+        etape = "parametres"
+
+    type_document = TYPES_DOCUMENT_PAR_CLE.get(type_id)
+    if type_document:
+        donnees["nature"] = type_document["nature"]
+        donnees["forme"] = type_document["forme"]
+    membres = list(
+        membres_visibles(unite)
+        .filter(pk__in=_entiers(donnees["membres"]))
+        .exclude(statut__in=services.SORTIS)
+    ) if donnees["membres"] else []
+    choisis = set(donnees["bureaux"])
     return render(
         request,
         "courrier/nouveau.html",
         {
             "unite": unite,
+            "etape": etape,
+            "type_id": type_id,
+            "type_document": type_document,
+            "types_document": TYPES_DOCUMENT,
             "bureaux_proposes": [{"cle": u.cle, "libelle": _libelle_choix(u)} for u in proposes],
             "bureaux_choisis": [
                 {"cle": u.cle, "libelle": _libelle_choix(u)} for u in proposes if u.cle in choisis
@@ -198,12 +330,8 @@ def nouveau(request, cle):
             ),
             "lieu": services.lieu_par_defaut(unite),
             "d": donnees,
-            "forme_choisie": (
-                request.POST.get("forme", FormeDocument.STANDARD)
-                if donnees
-                else FormeDocument.STANDARD
-            ),
-            "niveaux_choisis": set(request.POST.getlist("niveaux")) if donnees else set(),
+            "forme_choisie": donnees["forme"],
+            "niveaux_choisis": set(donnees["niveaux"]),
             "membres_choisis": membres,
             "clavier": _clavier(),
             "Nature": Nature,
