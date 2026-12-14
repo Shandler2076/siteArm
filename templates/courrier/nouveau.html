@@ -3,81 +3,111 @@
 {% block contenu %}
 <section class="carte">
   <h1>Nouveau courrier</h1>
-  <p class="aide">Vous préparez le courrier ; il ne part qu'après la signature du {% if unite.niveau == "national" %}Président (ou du Secrétaire national « pour ordre »){% else %}Chef du bureau (ou du Secrétaire « pour ordre »){% endif %}. Le site ajoute l'en-tête, le numéro d'ordre, la date et la signature.</p>
-  <form method="post" enctype="multipart/form-data" id="form-courrier">{% csrf_token %}
-    <fieldset class="choix-ligne"><legend>Nature</legend>
-      <label><input type="radio" name="nature" value="lettre" {% if d.nature != "communique" and d.nature != "autre" %}checked{% endif %}> Courrier</label>
-      <label><input type="radio" name="nature" value="communique" {% if d.nature == "communique" %}checked{% endif %}> Communiqué</label>
-      <label><input type="radio" name="nature" value="autre" {% if d.nature == "autre" %}checked{% endif %}> Autre (décision, lettre de recommandation…)</label>
-    </fieldset>
-    {% include "courrier/_modeles.html" %}
-    <label class="champ" id="champ-titre"><span>Titre du document</span><input name="titre" maxlength="120" value="{{ d.titre|default:'' }}" placeholder="Ex. DÉCISION, LETTRE DE RECOMMANDATION"></label>
-    <div class="date-heure">
-      <p class="champ"><span>Numéro d'ordre</span><strong>{{ apercu_numero }}</strong>
-        <small class="aide">Attribué automatiquement ; définitif à la signature (le suivant du bureau ce jour-là).</small></p>
+  <p class="aide">Vous préparez le courrier ; il ne part qu'après la signature du {% if unite.niveau == "national" %}Président (ou du Secrétaire national « pour ordre »){% else %}Chef du bureau (ou du Secrétaire « pour ordre »){% endif %}. Le site ajoute l'en-tête, le numéro d'ordre lorsqu'il s'applique, la date et la signature.</p>
+  <form method="post" enctype="multipart/form-data" id="form-courrier" novalidate>{% csrf_token %}
+    <ol class="etapes etapes-courrier" aria-label="Étapes de rédaction">
+      <li data-etape-indicateur="types" {% if etape == "types" %}aria-current="step"{% endif %}>Type de document</li>
+      <li data-etape-indicateur="parametres" {% if etape == "parametres" %}aria-current="step"{% endif %}>Paramètres</li>
+      <li data-etape-indicateur="redaction" {% if etape == "redaction" %}aria-current="step"{% endif %}>Langue et rédaction</li>
+    </ol>
+
+    <section data-etape="types" {% if etape != "types" %}hidden{% endif %}>
+      <h2>Choisissez le type de document</h2>
+      <p class="aide">Les paramètres propres au document s’afficheront à l’étape suivante.</p>
+      <div class="types-courrier">
+        {% for type in types_document %}
+          <button type="submit" name="nouveau_type" value="{{ type.cle }}" class="type-courrier{% if type.cle == type_id %} type-courrier--actif{% endif %}">
+            <strong>{{ type.libelle }}</strong>
+            <span>{{ type.description }}</span>
+          </button>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section data-etape="parametres" {% if etape != "parametres" %}hidden{% endif %}>
+      <h2>Paramètres — {{ type_document.libelle }}</h2>
+      <input type="hidden" name="type_document" value="{{ type_id }}">
+      <input type="hidden" name="nature" value="{{ d.nature }}">
+
+      {% if type_document.numero %}
+        <p class="champ"><span>Numéro d'ordre</span><strong>{{ apercu_numero }}</strong>
+          <small class="aide">Indicatif ; attribué définitivement à la signature.</small></p>
+      {% endif %}
       <label class="champ champ--requis"><span>Lieu</span><input name="lieu" maxlength="100" required value="{{ d.lieu|default:lieu }}"></label>
-    </div>
 
-    <h2>Destinataires</h2>
-    {% if niveaux %}<fieldset class="choix-ligne"><legend>Niveaux entiers</legend>
-      {% for v, lib in niveaux %}<label><input type="checkbox" name="niveaux" value="{{ v }}" {% if v in niveaux_choisis %}checked{% endif %}> {{ lib }}</label>{% endfor %}
-    </fieldset>{% endif %}
-    {% if bureaux_proposes %}{% include "courrier/_bureaux.html" %}{% endif %}
-    {% include "courrier/_recherche_membres.html" %}
-    <p class="aide">Dans un bureau, seul le responsable (Chef, Secrétaire ; au national, le Président et le Secrétaire national) reçoit le courrier. Un membre ne reçoit que ce qui lui est adressé.</p>
+      {% if type_id == "autre" %}
+        <label class="champ champ--requis"><span>Titre du document</span><input name="titre" maxlength="120" required value="{{ d.titre|default:'' }}" placeholder="Ex. DÉCISION, LETTRE DE RECOMMANDATION"></label>
+      {% else %}
+        <input type="hidden" name="titre" value="{{ d.titre|default:'' }}">
+      {% endif %}
+      {% include "courrier/_modeles.html" with d=d %}
 
-    <h2>Présentation</h2>
-    {% include "courrier/_mise_en_forme.html" with v=d %}
+      <h2>Destinataires</h2>
+      {% if niveaux %}<fieldset class="choix-ligne"><legend>Niveaux entiers</legend>
+        {% for v, lib in niveaux %}<label><input type="checkbox" name="niveaux" value="{{ v }}" {% if v in niveaux_choisis %}checked{% endif %}> {{ lib }}</label>{% endfor %}
+      </fieldset>{% endif %}
+      {% if bureaux_proposes %}{% include "courrier/_bureaux.html" %}{% endif %}
+      {% include "courrier/_recherche_membres.html" %}
+      <p class="aide">Dans un bureau, seul le responsable (Chef, Secrétaire ; au national, le Président et le Secrétaire national) reçoit le courrier. Un membre ne reçoit que ce qui lui est adressé.</p>
 
-    <h2>Contenu</h2>
-    <fieldset class="choix-ligne"><legend>Façon</legend>
-      <label><input type="radio" name="mode" value="redige" {% if d.mode != "importe" %}checked{% endif %}> Rédiger sur le site</label>
-      <label><input type="radio" name="mode" value="importe" {% if d.mode == "importe" %}checked{% endif %}> Importer un courrier déjà rédigé (photo, scan ou PDF)</label>
-    </fieldset>
-    <label class="champ" id="champ-fichier"><span>Courrier importé (PDF, JPEG ou PNG, 10 Mo au plus)</span><input type="file" name="fichier" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></label>
-    {% include "courrier/_langue_adresse.html" with v=d %}
-    <label class="champ champ--requis"><span>Objet</span><input name="objet" maxlength="250" required value="{{ d.objet|default:'' }}" data-clavier></label>
-    {% include "courrier/_outils_texte.html" %}
-    <label class="champ"><span>Texte</span><textarea name="texte" rows="14" data-clavier>{{ d.texte|default:'' }}</textarea>
-      <small class="aide">Laissez une ligne vide entre deux paragraphes. Pour un courrier importé, le texte est facultatif (mot d'accompagnement).</small></label>
-    {% include "courrier/_clavier.html" %}
-    <label class="champ"><span>Pièces jointes (5 au plus : PDF, JPEG ou PNG)</span><input type="file" name="pieces" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></label>
-    <button type="submit" class="bouton">Préparer le courrier (envoi après signature)</button>
-    {% include "courrier/_apercu_boutons.html" %}
+      <div class="navigation-courrier">
+        <button type="button" data-retour-etape="types" class="bouton bouton--secondaire">Retour au choix du type</button>
+        <noscript><button type="submit" name="action_etape" value="types" class="bouton bouton--secondaire">Retour au choix du type</button></noscript>
+        <button type="submit" name="action_etape" value="redaction" class="bouton bouton--vert">Commencer la rédaction</button>
+      </div>
+    </section>
+
+    <section data-etape="redaction" {% if etape != "redaction" %}hidden{% endif %}>
+      <h2>Langue et rédaction — {{ type_document.libelle }}</h2>
+      <p class="aide">Choisissez la langue de rédaction. Le clavier goun s’affiche automatiquement si vous choisissez le goun.</p>
+      {% include "courrier/_langue_adresse.html" with v=d %}
+      {% include "courrier/_mise_en_forme.html" with v=d %}
+
+      <h2>Contenu</h2>
+      <fieldset class="choix-ligne"><legend>Façon</legend>
+        <label><input type="radio" name="mode" value="redige" {% if d.mode != "importe" %}checked{% endif %}> Rédiger sur le site</label>
+        <label><input type="radio" name="mode" value="importe" {% if d.mode == "importe" %}checked{% endif %}> Importer un courrier déjà rédigé (photo, scan ou PDF)</label>
+      </fieldset>
+      <label class="champ" id="champ-fichier"><span>Courrier importé (PDF, JPEG ou PNG, 10 Mo au plus)</span><input type="file" name="fichier" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></label>
+      <label class="champ champ--requis"><span>Objet</span><input name="objet" maxlength="250" required value="{{ d.objet|default:'' }}" data-clavier></label>
+      {% include "courrier/_outils_texte.html" %}
+      <label class="champ"><span>Texte</span><textarea name="texte" rows="14" data-clavier>{{ d.texte|default:'' }}</textarea>
+        <small class="aide">Laissez une ligne vide entre deux paragraphes. Pour un courrier importé, le texte est facultatif (mot d'accompagnement).</small></label>
+      {% include "courrier/_clavier.html" %}
+      <label class="champ"><span>Pièces jointes (5 au plus : PDF, JPEG ou PNG)</span><input type="file" name="pieces" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></label>
+
+      <div class="navigation-courrier">
+        <button type="button" data-retour-etape="parametres" class="bouton bouton--secondaire">Retour aux paramètres</button>
+        <noscript><button type="submit" name="action_etape" value="parametres" class="bouton bouton--secondaire">Retour aux paramètres</button></noscript>
+        <button type="submit" name="action_etape" value="preparer" class="bouton">Préparer le courrier (envoi après signature)</button>
+      </div>
+      {% include "courrier/_apercu_boutons.html" %}
+    </section>
   </form>
 </section>
 <script nonce="{{ request.csp_nonce }}">
   (function () {
     var f = document.getElementById('form-courrier'), champ = document.getElementById('champ-fichier');
-    var titre = document.getElementById('champ-titre');
-    var forme = document.getElementById('forme-document');
     function maj() {
-      champ.hidden = f.querySelector('input[name="mode"]:checked').value !== 'importe';
-      var type = forme.value;
-      titre.hidden = f.querySelector('input[name="nature"]:checked').value !== 'autre' ||
-        type === 'note_service' || type === 'compte_rendu';
-      f.querySelectorAll('.champs-forme').forEach(function (g) { g.hidden = g.dataset.forme !== type; });
+      var mode = f.querySelector('input[name="mode"]:checked');
+      if (champ && mode) champ.hidden = mode.value !== 'importe';
     }
-    function majNature() {
-      var nature = f.querySelector('input[name="nature"]:checked').value;
-      if (nature === 'communique' ||
-          (nature === 'lettre' && (forme.value === 'note_service' || forme.value === 'compte_rendu')) ||
-          (nature === 'autre' && (forme.value === 'lettre_services' || forme.value === 'lettre_personnelle'))) {
-        forme.value = 'standard';
-      }
-      maj();
-    }
-    forme.addEventListener('change', function () {
-      if (forme.value === 'lettre_services' || forme.value === 'lettre_personnelle') {
-        f.querySelector('input[name="nature"][value="lettre"]').checked = true;
-      } else if (forme.value === 'note_service' || forme.value === 'compte_rendu') {
-        f.querySelector('input[name="nature"][value="autre"]').checked = true;
-        f.querySelector('input[name="titre"]').value = forme.value === 'note_service' ? 'NOTE DE SERVICE' : 'COMPTE RENDU DE RÉUNION';
-      }
-      maj();
-    });
     f.querySelectorAll('input[name="mode"]').forEach(function (r) { r.addEventListener('change', maj); });
-    f.querySelectorAll('input[name="nature"]').forEach(function (r) { r.addEventListener('change', majNature); });
+    f.querySelectorAll('[data-retour-etape]').forEach(function (bouton) {
+      bouton.addEventListener('click', function () {
+        var etape = bouton.dataset.retourEtape;
+        f.querySelectorAll('[data-etape]').forEach(function (panneau) {
+          panneau.hidden = panneau.dataset.etape !== etape;
+        });
+        f.querySelectorAll('[data-etape-indicateur]').forEach(function (indicateur) {
+          if (indicateur.dataset.etapeIndicateur === etape) {
+            indicateur.setAttribute('aria-current', 'step');
+          } else {
+            indicateur.removeAttribute('aria-current');
+          }
+        });
+      });
+    });
     maj();
   })();
 </script>

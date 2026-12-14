@@ -31,24 +31,23 @@ signez, et plus du tout après la fin de votre mandat. Chaque dépôt est inscri
 
 Menu « Courrier » → **Nouveau courrier**.
 
-1. **Nature** : courrier, communiqué (titre « COMMUNIQUÉ »), ou **autre** (décision, lettre de
-   recommandation…) : écrivez alors le titre du document (ex. « DÉCISION »).
-   Choisissez aussi un **type de document** : courrier/communiqué standard, lettre entre services,
-   lettre à forme personnelle, note de service ou compte rendu de réunion. Chaque type affiche ses
-   champs : références; coordonnées, formule d'appel et sections pour la lettre personnelle;
-   directive, date d'effet et ampliations pour la note; date, horaires, lieu, présidence, présents,
-   absents, ordre du jour, décisions et levée pour le compte rendu.
-2. **Numéro d'ordre** : rien à saisir. Le site l'attribue automatiquement à la signature (le suivant
-   de votre bureau, 001 chaque année) : deux courriers ne peuvent jamais avoir le même numéro. La
-   date imprimée est celle de la signature.
-3. **Lieu** (Porto-Novo au national) et **objet**.
-4. **Destinataires** : tapez le nom d'un bureau (région, circuit, paroisse) dans « Rechercher un
+1. Sur la page de sélection, cliquez sur le **type de document** : courrier, lettre entre services,
+   lettre à forme personnelle, communiqué, note de service, compte rendu de réunion ou autre document.
+2. Dans **Paramètres**, renseignez les champs propres au type : références; coordonnées, formule
+   d'appel et sections pour la lettre personnelle; directive, date d'effet et ampliations pour la note;
+   date, horaires, lieu, présidence, présents, absents, ordre du jour, décisions et levée pour le compte
+   rendu. Le **numéro d'ordre** est indiqué sauf pour la lettre à forme personnelle; il reste indicatif
+   jusqu'à la signature, qui attribue le numéro définitif (le suivant de votre bureau, 001 chaque année).
+   Choisissez aussi le **lieu** (Porto-Novo au national) et les **destinataires** : tapez le nom d'un
+   bureau (région, circuit, paroisse) dans « Rechercher un
    bureau » et touchez-le (répétez pour en ajouter d'autres ; ✕ pour en retirer) ; cochez des
    niveaux entiers (tous les bureaux de région, de circuit, de paroisse), et/ou ajoutez des membres
    (recherche par nom ou matricule).
    Un bureau local écrit au Bureau national ou aux bureaux placés en dessous de lui.
-5. **Présentation** :
-   - **langue** : français ou goun (le clavier goun n'apparaît qu'en goun) ;
+3. Cliquez sur **Commencer la rédaction**. À l'étape suivante, choisissez la **langue** (français ou
+   goun) : le clavier goun n'apparaît que lorsque le goun est choisi. Le bouton de retour permet de
+   revenir aux paramètres ou au choix du type sans perdre les saisies.
+4. **Présentation et contenu** :
    - **ligne d'adresse** (sur deux lignes) : en français, laissez vide et le site écrit « À », puis
      à la ligne « Monsieur le … » ou le grade et le nom (« Au » / « À la » pour un membre) ; en
      goun, « Hlan » seul en haut : écrivez à la ligne le destinataire (une personne, un bureau, une
@@ -56,13 +55,13 @@ Menu « Courrier » → **Nouveau courrier**.
    - **police** (Charis SIL, Gentium Plus, Liberation Serif, Liberation Sans, Noto Serif) et
      **taille** (10 à 13 points) : le texte s'affiche aussitôt dans la police choisie ;
    - **Tenir sur une page** : le site resserre le texte (jusqu'à 9 points).
-6. **Contenu** : rédigez le texte (une ligne vide entre deux paragraphes), **ou** importez un
+5. **Contenu** : rédigez le texte (une ligne vide entre deux paragraphes), **ou** importez un
    courrier déjà écrit (photo, scan ou PDF, 10 Mo au plus). Pour mettre des mots **en gras**, *en
    italique* ou soulignés : sélectionnez-les, puis touchez **G**, **I** ou **S** (G puis I pour le
    gras italique).
    Avant de préparer : **Aperçu** montre le courrier mis en page (ou **Aperçu en PDF**).
-7. **Pièces jointes** : 5 au plus (PDF, JPEG, PNG).
-8. **Préparer le courrier** : il attend la signature ; le signataire est prévenu. Ouvrez **Voir le
+6. **Pièces jointes** : 5 au plus (PDF, JPEG, PNG).
+7. **Préparer le courrier** : il attend la signature ; le signataire est prévenu. Ouvrez **Voir le
    projet en PDF** pour le voir exactement comme il sera imprimé.
 
 Tous les types gardent l'en-tête et les marques de l'Église. Les règles de date, d'objet, de texte

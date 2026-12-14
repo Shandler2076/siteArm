@@ -260,9 +260,9 @@ def test_compte_rendu_presente_les_informations_et_les_deux_signataires(bn):
 def test_formulaire_nouveau_propose_les_modeles_normes(bn):
     html = unescape(_client(bn["sn"]).get("/courrier/national/nouveau/").content.decode())
     for valeur in (
-        "lettre_services",
-        "lettre_personnelle",
-        "note_service",
-        "compte_rendu",
+        "lettre-services",
+        "lettre-personnelle",
+        "note-service",
+        "compte-rendu",
     ):
-        assert f'value="{valeur}"' in html
+        assert f'name="nouveau_type" value="{valeur}"' in html

@@ -48,21 +48,28 @@ def envoye(bn):
 
 def test_parcours_complet_par_les_pages(bn):
     sn = _client(bn["sn"])
-    r = sn.get("/courrier/national/nouveau/")
-    assert r.status_code == 200 and "001-2026/CCOSECS-CNC/AS/BNC/SN" in _html(r)
+    url = "/courrier/national/nouveau/"
+    r = sn.get(url)
+    assert r.status_code == 200 and "Choisissez le type de document" in _html(r)
+    assert "001-2026/CCOSECS-CNC/AS/BNC/SN" not in _html(r)
+
+    r = sn.post(url, {"nouveau_type": "courrier"})
+    assert "001-2026/CCOSECS-CNC/AS/BNC/SN" in _html(r)
+    assert "Commencer la rédaction" in _html(r)
+
+    donnees = {
+        "type_document": "courrier",
+        "mode": "redige",
+        "lieu": "Porto-Novo",
+        "objet": "Réunion du bureau",
+        "texte": "Texte du courrier.",
+        "bureaux": [f"paroisse-{bn['P1'].pk}"],
+        "membres": [str(bn["m4"].pk)],
+    }
+    r = sn.post(url, donnees | {"action_etape": "redaction"})
+    assert "Langue de rédaction" in _html(r)
     assert "Clavier goun" in _html(r)
-    r = sn.post(
-        "/courrier/national/nouveau/",
-        {
-            "nature": "lettre",
-            "mode": "redige",
-            "lieu": "Porto-Novo",
-            "objet": "Réunion du bureau",
-            "texte": "Texte du courrier.",
-            "bureaux": [f"paroisse-{bn['P1'].pk}"],
-            "membres": [str(bn["m4"].pk)],
-        },
-    )
+    r = sn.post(url, donnees | {"action_etape": "preparer"})
     c = Courrier.objects.get()
     assert r.status_code == 302 and c.destinataires.count() == 2
     pres = _client(bn["president"])
@@ -83,6 +90,59 @@ def test_parcours_complet_par_les_pages(bn):
     # Le membre désigné le voit dans « Mes courriers » ; l'expéditeur voit le suivi.
     assert "Réunion du bureau" in _html(_client(bn["m4"]).get("/courrier/moi/"))
     assert "Suivi des destinataires" in _html(sn.get(f"/courrier/c/{c.pk}/"))
+
+
+def test_nouveau_courrier_selection_personnelle_et_retour_conservent_les_saisies(bn):
+    sn = _client(bn["sn"])
+    url = "/courrier/national/nouveau/"
+    r = sn.post(url, {"nouveau_type": "lettre-personnelle"})
+    contenu = _html(r)
+    assert "Coordonnées de l’expéditeur" in contenu
+    assert "Numéro d'ordre" not in contenu
+    assert "Commencer la rédaction" in contenu
+
+    donnees = {
+        "type_document": "lettre-personnelle",
+        "action_etape": "redaction",
+        "lieu": "Porto-Novo",
+        "adresse_expediteur": "Adresse conservée",
+        "formule_appel": "Chers amis",
+        "introduction": "Introduction conservée",
+        "developpement": "Développement conservé",
+        "conclusion": "Conclusion conservée",
+        "objet": "Objet conservé",
+        "texte": "Texte conservé",
+        "langue": "gun",
+    }
+    redaction = _html(sn.post(url, donnees))
+    assert "Clavier goun" in redaction
+    assert "Objet conservé" in redaction and "Texte conservé" in redaction
+    assert 'name="langue" value="gun" checked' in redaction
+
+    retour = _html(sn.post(url, donnees | {"action_etape": "parametres"}))
+    assert "Adresse conservée" in retour
+    assert "Introduction conservée" in retour
+    assert "Objet conservé" in retour
+
+
+def test_erreur_de_preparation_garde_le_brouillon(bn):
+    sn = _client(bn["sn"])
+    r = sn.post(
+        "/courrier/national/nouveau/",
+        {
+            "type_document": "courrier",
+            "action_etape": "preparer",
+            "lieu": "Porto-Novo",
+            "objet": "",
+            "texte": "Brouillon à conserver après erreur",
+            "bureaux": [f"paroisse-{bn['P1'].pk}"],
+        },
+    )
+    contenu = _html(r)
+    assert r.status_code == 200 and "L'objet du courrier est obligatoire." in contenu
+    assert "Brouillon à conserver après erreur" in contenu
+    assert 'data-etape="redaction" hidden' not in contenu
+    assert not Courrier.objects.exists()
 
 
 def test_page_detail_programme_et_annule_un_envoi(bn):
