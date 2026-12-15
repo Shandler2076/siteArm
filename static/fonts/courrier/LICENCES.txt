@@ -10,3 +10,20 @@ Chaque famille : normal, gras, italique et gras italique (italique ajouté le 18
 Copies obtenues : Charis SIL, Gentium Plus et Noto Serif depuis les paquets Google Fonts
 (@expo-google-fonts) ; Liberation depuis la distribution Debian (fonts-liberation2).
 Texte de la licence : https://openfontlicense.org/open-font-license-official-text/
+
+Ajouts du 15/12/2026 (« plus de polices, comme dans Word ») — toutes sous licence SIL Open Font
+License 1.1 (OFL), copies obtenues depuis le dépôt Google Fonts (github.com/google/fonts) :
+
+- Andika : SIL International (2004-2022) — OFL 1.1.
+- Lato : Łukasz Dziedzic / tyPoland (2010-2014), nom réservé « Lato » — OFL 1.1.
+- Carlito (mêmes largeurs que Calibri) : The Carlito Project Authors (2013) — OFL 1.1.
+- Caladea (mêmes largeurs que Cambria) : The Caladea Project Authors (2012) — OFL 1.1.
+- Crimson Text : The Crimson Text Project Authors (2010) — OFL 1.1.
+- IBM Plex Serif : IBM Corp. (2017), nom réservé « Plex » — OFL 1.1.
+- PT Serif, PT Sans : ParaType Ltd. (2010) — OFL 1.1.
+- Cousine (mêmes largeurs que Courier New) : The Cousine Project Authors — OFL 1.1.
+- Courier Prime : The Courier Prime Project Authors (2015) — OFL 1.1.
+- Comic Neue : The Comic Neue Project Authors (2014) — OFL 1.1.
+
+Polices proposées en goun (lettres ẹ ọ ṣ et tons bien posés, vérifié dans un PDF le 15/12/2026) :
+Charis SIL, Gentium Plus, Noto Serif, Andika, Lato. Les autres : français seulement.

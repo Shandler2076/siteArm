@@ -68,9 +68,24 @@ class Police(models.TextChoices):
     CHARIS = "charis", "Charis SIL (lettres goun et tons)"
     GENTIUM = "gentium", "Gentium Plus"
     NOTO_SERIF = "noto_serif", "Noto Serif"
+    # 15/12/2026 : plus de choix, « comme dans Word » (polices libres, licence OFL).
+    ANDIKA = "andika", "Andika (très lisible ; goun)"
+    LATO = "lato", "Lato (moderne ; goun)"
+    CARLITO = "carlito", "Carlito (type Calibri)"
+    CALADEA = "caladea", "Caladea (type Cambria)"
+    CRIMSON_TEXT = "crimson_text", "Crimson Text (classique)"
+    IBM_PLEX_SERIF = "ibm_plex_serif", "IBM Plex Serif"
+    PT_SERIF = "pt_serif", "PT Serif"
+    PT_SANS = "pt_sans", "PT Sans"
+    COUSINE = "cousine", "Cousine (type Courier New)"
+    COURIER_PRIME = "courier_prime", "Courier Prime (machine à écrire)"
+    COMIC_NEUE = "comic_neue", "Comic Neue (manuscrite)"
 
 
 POLICE_PAR_LANGUE = {Langue.FRANCAIS: Police.LIBERATION_SERIF, Langue.GOUN: Police.CHARIS}
+# Polices qui posent correctement ẹ ọ ṣ et les tons (vérifié dans un vrai PDF, 15/12/2026) :
+# seules proposées en goun. Les autres (dont Liberation, aux tons décalés) : français seulement.
+POLICES_GOUN = (Police.CHARIS, Police.GENTIUM, Police.NOTO_SERIF, Police.ANDIKA, Police.LATO)
 TAILLES = (10, 11, 12, 13)
 TAILLE_MIN_UNE_PAGE = 9
 

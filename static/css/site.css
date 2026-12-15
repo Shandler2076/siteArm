@@ -412,6 +412,29 @@ ul.pointage li { padding: 10px 0; border-bottom: 1px solid #DDE3EE; }
 @font-face { font-family: "CourrierCharis"; font-style: italic; src: url("../fonts/courrier/CharisSIL-Italic.ttf"); font-display: swap; }
 @font-face { font-family: "CourrierGentium"; font-style: italic; src: url("../fonts/courrier/GentiumPlus-Italic.ttf"); font-display: swap; }
 @font-face { font-family: "CourrierNotoSerif"; font-style: italic; src: url("../fonts/courrier/NotoSerif-Italic.ttf"); font-display: swap; }
+/* Polices ajoutées le 15/12/2026 (aperçu à l'écran ; mêmes fichiers que le PDF). */
+@font-face { font-family: "CourrierAndika"; src: url("../fonts/courrier/Andika-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierAndika"; font-style: italic; src: url("../fonts/courrier/Andika-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierLato"; src: url("../fonts/courrier/Lato-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierLato"; font-style: italic; src: url("../fonts/courrier/Lato-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierCarlito"; src: url("../fonts/courrier/Carlito-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierCarlito"; font-style: italic; src: url("../fonts/courrier/Carlito-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierCaladea"; src: url("../fonts/courrier/Caladea-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierCaladea"; font-style: italic; src: url("../fonts/courrier/Caladea-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierCrimsonText"; src: url("../fonts/courrier/CrimsonText-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierCrimsonText"; font-style: italic; src: url("../fonts/courrier/CrimsonText-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierIBMPlexSerif"; src: url("../fonts/courrier/IBMPlexSerif-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierIBMPlexSerif"; font-style: italic; src: url("../fonts/courrier/IBMPlexSerif-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierPTSerif"; src: url("../fonts/courrier/PTSerif-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierPTSerif"; font-style: italic; src: url("../fonts/courrier/PTSerif-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierPTSans"; src: url("../fonts/courrier/PTSans-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierPTSans"; font-style: italic; src: url("../fonts/courrier/PTSans-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierCousine"; src: url("../fonts/courrier/Cousine-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierCousine"; font-style: italic; src: url("../fonts/courrier/Cousine-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierCourierPrime"; src: url("../fonts/courrier/CourierPrime-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierCourierPrime"; font-style: italic; src: url("../fonts/courrier/CourierPrime-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierComicNeue"; src: url("../fonts/courrier/ComicNeue-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierComicNeue"; font-style: italic; src: url("../fonts/courrier/ComicNeue-Italic.ttf"); font-display: swap; }
 .demande-correction { margin-top: 12px; }
 .demande-correction summary, details.encadre > summary { cursor: pointer; font-weight: 700; color: var(--marine); }
 details.encadre > summary.bouton { display: inline-block; width: auto; }

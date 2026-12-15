@@ -74,6 +74,72 @@ FICHIERS_POLICES = {  # (normal, gras, italique, gras italique)
         "NotoSerif-Italic",
         "NotoSerif-BoldItalic",
     ),
+    "andika": (
+        "Andika-Regular",
+        "Andika-Bold",
+        "Andika-Italic",
+        "Andika-BoldItalic",
+    ),
+    "lato": (
+        "Lato-Regular",
+        "Lato-Bold",
+        "Lato-Italic",
+        "Lato-BoldItalic",
+    ),
+    "carlito": (
+        "Carlito-Regular",
+        "Carlito-Bold",
+        "Carlito-Italic",
+        "Carlito-BoldItalic",
+    ),
+    "caladea": (
+        "Caladea-Regular",
+        "Caladea-Bold",
+        "Caladea-Italic",
+        "Caladea-BoldItalic",
+    ),
+    "crimson_text": (
+        "CrimsonText-Regular",
+        "CrimsonText-Bold",
+        "CrimsonText-Italic",
+        "CrimsonText-BoldItalic",
+    ),
+    "ibm_plex_serif": (
+        "IBMPlexSerif-Regular",
+        "IBMPlexSerif-Bold",
+        "IBMPlexSerif-Italic",
+        "IBMPlexSerif-BoldItalic",
+    ),
+    "pt_serif": (
+        "PTSerif-Regular",
+        "PTSerif-Bold",
+        "PTSerif-Italic",
+        "PTSerif-BoldItalic",
+    ),
+    "pt_sans": (
+        "PTSans-Regular",
+        "PTSans-Bold",
+        "PTSans-Italic",
+        "PTSans-BoldItalic",
+    ),
+    "cousine": (
+        "Cousine-Regular",
+        "Cousine-Bold",
+        "Cousine-Italic",
+        "Cousine-BoldItalic",
+    ),
+    "courier_prime": (
+        "CourierPrime-Regular",
+        "CourierPrime-Bold",
+        "CourierPrime-Italic",
+        "CourierPrime-BoldItalic",
+    ),
+    "comic_neue": (
+        "ComicNeue-Regular",
+        "ComicNeue-Bold",
+        "ComicNeue-Italic",
+        "ComicNeue-BoldItalic",
+    ),
 }
 _polices_courrier: set[str] = set()
 

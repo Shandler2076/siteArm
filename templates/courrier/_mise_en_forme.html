@@ -1,7 +1,7 @@
 {# Police, taille, « Tenir sur une page » (décisions du 18/11/2026). Variable : v. #}
 <div class="date-heure">
   <label class="champ"><span>Police</span><select name="police" id="choix-police">
-    {% for val, lib in polices %}<option value="{{ val }}" {% if v.police == val %}selected{% endif %}>{{ lib }}</option>{% endfor %}</select></label>
+    {% for val, lib in polices %}<option value="{{ val }}"{% if val in polices_goun %} data-goun{% endif %} {% if v.police == val %}selected{% endif %}>{{ lib }}</option>{% endfor %}</select></label>
   <label class="champ"><span>Taille du texte</span><select name="taille" id="choix-taille">
     {% for t in tailles %}<option value="{{ t }}" {% if v.taille|stringformat:"s" == t|stringformat:"s" or not v.taille and t == 12 %}selected{% endif %}>{{ t }} points</option>{% endfor %}</select></label>
 </div>
