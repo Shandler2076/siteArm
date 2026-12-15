@@ -1,9 +1,9 @@
 """Menu principal (refonte du 15/12/2026, plan validé par le mainteneur).
 
 « ⌂ Ma page » en tête, un bloc « À faire » (seulement ce qui attend), puis six rubriques par
-tâche, chacune avec une icône : Membres, Argent, Courrier, Événements, Administration, Mon espace
-(en dernier pour les responsables). Une rubrique d'un seul lien devient un lien direct. Quand on a
-plusieurs bureaux, chaque rubrique a une entrée par bureau (décision du 19/11/2026).
+tâche, chacune avec une icône : Membres, Cotisations, Courrier, Événements, Administration,
+Mon espace (en dernier pour les responsables). Une rubrique d'un seul lien devient un lien
+direct. Quand on a plusieurs bureaux, chaque rubrique a une entrée par bureau (19/11/2026).
 Chaque fonction n'apparaît qu'une fois dans les rubriques. La rubrique de la page ouverte est
 marquée « active », y compris sur ses sous-pages : le lien dont l'adresse est le plus long
 préfixe de la page gagne. Une seule rubrique ouverte : celle de la page en cours.
@@ -236,7 +236,8 @@ def construire_menu(request) -> list[Groupe]:
     if blocs or grades:
         groupes.append(Groupe("Membres", membres, icone="membres"))
 
-    # 2. Argent : cotisations mensuelles et trésorerie, par bureau ; puis les pages nationales.
+    # 2. Cotisations (« Argent » jugé trop familier, 15/12/2026) : cotisations mensuelles et
+    # trésorerie, par bureau ; puis les pages nationales.
     blocs = {}
     for u in unites_cotisations(user):
         bloc = blocs.setdefault(u.cle, (nom_bureau(u), []))[1]
@@ -254,7 +255,7 @@ def construire_menu(request) -> list[Groupe]:
         apres.append(Lien("Reversements mensuels", reverse("tresorerie:bn_reversements")))
     argent = _par_bureau(list(blocs.values()), apres=apres)
     if argent:
-        groupes.append(Groupe("Argent", argent, icone="argent"))
+        groupes.append(Groupe("Cotisations", argent, icone="cotisations"))
 
     # 3. Courrier : l'essentiel par bureau ; « En correction » et « Abandonnés » s'il y en a.
     blocs = []
@@ -343,8 +344,19 @@ def construire_menu(request) -> list[Groupe]:
             Lien("Registre des courriers", reverse("courrier:bn_registre")),
             Lien("Clavier goun", reverse("courrier:bn_clavier")),
         ]
+    publications = []
+    if user.has_perm("publications.publier"):
+        publications = [
+            Lien("Photos de l'accueil", reverse("publications:gestion_photos")),
+            Lien(
+                "Informations",
+                reverse("publications:gestion_informations"),
+                prefixes=("/publications/informations/",),
+            ),
+        ]
     administration = (
         avec_section(bureaux, "Bureaux et droits")
+        + avec_section(publications, "Publications")
         + avec_section(controle, "Contrôle")
         + avec_section(reglages, "Réglages")
     )

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titre %}{{ info.titre }} — Armée du Salut du Bénin{% endblock %}
+{% block contenu %}
+<article class="carte information-detail">
+  <p><a href="{% url 'publications:informations' %}">← Toutes les informations</a></p>
+  <p class="information__date">{{ info.date_publication|date:"l d F Y" }}{% if info.date_fin %} · jusqu'au {{ info.date_fin|date:"d/m/Y" }}{% endif %}</p>
+  <h1>{{ info.titre }}</h1>
+  {% if info.image %}<img class="information__image" src="{% url 'publications:information_image' info.pk %}" alt="">{% endif %}
+  <div class="information__texte">{{ texte|safe }}</div>
+  {% if info.document %}<p><a class="bouton bouton--secondaire" href="{% url 'publications:information_document' info.pk %}">Ouvrir le document (PDF)</a></p>{% endif %}
+</article>
+{% endblock %}

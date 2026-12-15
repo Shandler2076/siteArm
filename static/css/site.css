@@ -412,6 +412,29 @@ ul.pointage li { padding: 10px 0; border-bottom: 1px solid #DDE3EE; }
 @font-face { font-family: "CourrierCharis"; font-style: italic; src: url("../fonts/courrier/CharisSIL-Italic.ttf"); font-display: swap; }
 @font-face { font-family: "CourrierGentium"; font-style: italic; src: url("../fonts/courrier/GentiumPlus-Italic.ttf"); font-display: swap; }
 @font-face { font-family: "CourrierNotoSerif"; font-style: italic; src: url("../fonts/courrier/NotoSerif-Italic.ttf"); font-display: swap; }
+/* Polices ajoutées le 15/12/2026 (aperçu à l'écran ; mêmes fichiers que le PDF). */
+@font-face { font-family: "CourrierAndika"; src: url("../fonts/courrier/Andika-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierAndika"; font-style: italic; src: url("../fonts/courrier/Andika-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierLato"; src: url("../fonts/courrier/Lato-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierLato"; font-style: italic; src: url("../fonts/courrier/Lato-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierCarlito"; src: url("../fonts/courrier/Carlito-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierCarlito"; font-style: italic; src: url("../fonts/courrier/Carlito-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierCaladea"; src: url("../fonts/courrier/Caladea-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierCaladea"; font-style: italic; src: url("../fonts/courrier/Caladea-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierCrimsonText"; src: url("../fonts/courrier/CrimsonText-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierCrimsonText"; font-style: italic; src: url("../fonts/courrier/CrimsonText-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierIBMPlexSerif"; src: url("../fonts/courrier/IBMPlexSerif-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierIBMPlexSerif"; font-style: italic; src: url("../fonts/courrier/IBMPlexSerif-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierPTSerif"; src: url("../fonts/courrier/PTSerif-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierPTSerif"; font-style: italic; src: url("../fonts/courrier/PTSerif-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierPTSans"; src: url("../fonts/courrier/PTSans-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierPTSans"; font-style: italic; src: url("../fonts/courrier/PTSans-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierCousine"; src: url("../fonts/courrier/Cousine-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierCousine"; font-style: italic; src: url("../fonts/courrier/Cousine-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierCourierPrime"; src: url("../fonts/courrier/CourierPrime-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierCourierPrime"; font-style: italic; src: url("../fonts/courrier/CourierPrime-Italic.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierComicNeue"; src: url("../fonts/courrier/ComicNeue-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "CourrierComicNeue"; font-style: italic; src: url("../fonts/courrier/ComicNeue-Italic.ttf"); font-display: swap; }
 .demande-correction { margin-top: 12px; }
 .demande-correction summary, details.encadre > summary { cursor: pointer; font-weight: 700; color: var(--marine); }
 details.encadre > summary.bouton { display: inline-block; width: auto; }
@@ -1167,3 +1190,25 @@ a.bouton { text-decoration: none; text-align: center; }
 .parametres__theme label { font-weight: 600; }
 .parametres__theme select { padding: 10px 12px; font-size: 1rem; border: 1px solid var(--bordure-forte);
   border-radius: 8px; background: var(--champ, #fff); color: var(--texte); }
+/* Publications (15/12/2026) : informations en bas de l'accueil, gestion des photos. */
+.informations__liste { max-height: 560px; overflow-y: auto; display: grid; gap: 12px; padding-right: 4px;
+  scroll-snap-type: y proximity; }
+.information { padding: 14px 16px; border: 1px solid var(--bordure); border-left: 5px solid var(--or);
+  border-radius: 12px; background: var(--carte); scroll-snap-align: start; }
+.information--epinglee { border-left-color: var(--bordeaux); background: var(--surface-legere); }
+.information h3 { margin: 2px 0 6px; font-size: 1.1rem; }
+.information h3 a { color: var(--marine-texte); text-decoration: none; }
+.information h3 a:hover { text-decoration: underline; }
+.information p { margin: 4px 0; }
+.information__date { color: var(--gris); font-size: .85rem; margin: 0; }
+.information__epingle { color: var(--bordeaux); font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+.information-detail h1 { margin-top: 4px; }
+.information__image { display: block; max-width: 100%; height: auto; border-radius: 12px; margin: 12px 0; }
+.information__texte p { max-width: 70ch; }
+.photos-accueil { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.photo-accueil { padding: 10px; border: 1px solid var(--bordure); border-radius: 12px; background: var(--carte); }
+.photo-accueil img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
+.photo-accueil--masquee img { opacity: .4; filter: grayscale(1); }
+.photo-accueil__ligne { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.photo-accueil__ligne .champ { flex: 1 1 90px; }
+.pagination { display: flex; gap: 14px; justify-content: center; align-items: center; }

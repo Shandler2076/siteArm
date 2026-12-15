@@ -7,8 +7,20 @@
   <p>{{ ev.debut|date:"l d/m/Y à H:i" }}{% if ev.lieu %} · {{ ev.lieu }}{% endif %}</p>
   {% if national %}
     <p><strong>Bureau National de Commandement</strong> · {{ avis.get_etat_display }} · {{ avis.nombre_demande }} membre(s) demandé(s)</p>
+    {% if avis.etat == "ouvert" %}
+    <form method="post" class="carte carte--interne date-limite-avis">{% csrf_token %}
+      <input type="hidden" name="action" value="date_limite">
+      <p><strong>Date limite d'envoi des listes :</strong> {% if avis.date_limite %}{{ avis.date_limite|date:"d/m/Y à H:i" }}{% else %}aucune{% endif %}</p>
+      <div class="date-heure">
+        <label class="champ"><span>Nouvelle date</span><input type="date" name="date_limite_date" required value="{{ avis.date_limite|date:'Y-m-d' }}"></label>
+        <label class="champ"><span>Heure</span><input type="time" name="date_limite_heure" value="{{ avis.date_limite|date:'H:i'|default:'23:59' }}"></label>
+      </div>
+      <button class="bouton bouton--secondaire" type="submit">Enregistrer la date limite</button>
+    </form>
+    {% endif %}
   {% else %}
     <p><strong>{{ unite.libelle }}</strong> · {{ noeud.get_etat_display }} · quota reçu : {{ noeud.quota|default:"non transmis" }}</p>
+    {% if avis.date_limite %}<p>Date limite d'envoi des listes : <strong>{{ avis.date_limite|date:"d/m/Y à H:i" }}</strong>{% if date_limite_depassee %} — <em>dépassée</em>{% endif %}</p>{% endif %}
     {% if noeud.motif_retour %}<p class="message message--error">À corriger : {{ noeud.motif_retour }}</p>{% endif %}
   {% endif %}
 
@@ -43,6 +55,13 @@
     </table></div>
     {% endif %}
 
+    {% if non_transmises %}
+      <div class="encadre avis-en-retard">
+        <p><strong>Pas encore transmis</strong> ({{ non_transmises|length }}) :
+          {% for e in non_transmises %}{{ e.unite.libelle }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+        <p class="aide">Vous pouvez centraliser sans les attendre : ils sont prévenus. {% if avis.date_limite %}Jusqu'à la date limite ({{ avis.date_limite|date:"d/m/Y à H:i" }}), {% else %}Tant que l'avis reste ouvert, {% endif %}une unité en retard peut encore envoyer sa liste : votre bureau sera alors rouvert pour centraliser de nouveau.</p>
+      </div>
+    {% endif %}
     {% if pret_centraliser %}
       <h2>Centraliser les membres transmis</h2>
       <form method="post" class="carte carte--interne">
@@ -57,7 +76,7 @@
         <button class="bouton" type="submit">Centraliser et transmettre</button>
       </form>
     {% elif enfants %}
-      <p class="aide">La centralisation est disponible après transmission de toutes les unités enfants.</p>
+      <p class="aide">Aucune unité n'a encore transmis sa liste : la centralisation sera possible dès la première.</p>
     {% endif %}
   {% endif %}
 

@@ -32,6 +32,7 @@ from apps.bureaux.perimetre import (
 from apps.comptes.models import Compte
 from apps.courrier.models import (
     POLICE_PAR_LANGUE,
+    POLICES_GOUN,
     TAILLES,
     Courrier,
     Destinataire,
@@ -525,6 +526,11 @@ def _presentation(langue, police, taille, une_page) -> dict:
     police = police or POLICE_PAR_LANGUE[langue]
     if police not in Police.values:
         raise CourrierRefuse("Police inconnue.")
+    if langue == Langue.GOUN and police not in POLICES_GOUN:
+        raise CourrierRefuse(
+            "Cette police ne pose pas correctement les lettres et les tons du goun : "
+            "choisissez Charis SIL, Gentium Plus, Noto Serif, Andika ou Lato."
+        )
     try:
         taille = int(taille or 12)
     except (TypeError, ValueError):

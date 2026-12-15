@@ -1,6 +1,6 @@
 """Menu principal (refonte du 15/12/2026, plan validé par le mainteneur) :
 - « ⌂ Ma page » en tête ; un bloc « À faire » (seulement ce qui attend, avec son nombre) ;
-- six rubriques par tâche, chacune avec une icône : Membres, Argent, Courrier, Événements,
+- six rubriques par tâche, chacune avec une icône : Membres, Cotisations, Courrier, Événements,
   Administration, Mon espace (en dernier pour les responsables) ; puis « Paramètres » (thème,
   mot de passe, double vérification) ;
 - une rubrique d'un seul lien devient un lien direct ; une seule rubrique ouverte à la fois ;
@@ -50,7 +50,7 @@ def test_menu_bn_six_rubriques_au_plus_sans_doublon(compte_technique):
     menu = _menu(compte_technique)
     # Compte technique : ni fiche membre (pas de « Mon espace »), ni bureau de courrier (le
     # registre et le clavier goun sont dans Administration).
-    assert _titres(menu) == ["Membres", "Argent", "Événements", "Administration", "Paramètres"]
+    assert _titres(menu) == ["Membres", "Cotisations", "Événements", "Administration", "Paramètres"]
     assert all(g.icone for g in menu)
     adresses = [(lien.url, lien.libelle) for g in menu for lien in _tous(g)]
     assert len(adresses) == len(set(adresses))
@@ -90,7 +90,7 @@ def test_rubrique_active_sur_sous_page(compte_technique, monde):
     menu = _menu(compte_technique, "/membres/bn/enregistrer/")
     assert _actifs(menu) == [("Membres", "Enregistrer un membre")]
     menu = _menu(compte_technique, "/cotisations/national/parts/")
-    assert _actifs(menu) == [("Argent", "Parts reçues")]
+    assert _actifs(menu) == [("Cotisations", "Parts reçues")]
 
 
 def test_eligibles_distingues_des_listes(compte_technique, monde):
@@ -112,7 +112,7 @@ def test_menu_bureau_paroisse(monde):
     menu = _menu(monde["sec_p1"].compte)
     titres = _titres(menu)
     assert titres[0] == "Membres" and titres[-2:] == ["Mon espace", "Paramètres"]
-    assert "Argent" in titres and "Courrier" in titres and "Administration" not in titres
+    assert "Cotisations" in titres and "Courrier" in titres and "Administration" not in titres
     # « Vérifier un membre » d'abord (décision du 19/11/2026), listes et grades réunis.
     assert _libelles(_groupe(menu, "Membres")) == [
         "Vérifier un membre",

@@ -52,6 +52,12 @@ AVIS_ELIGIBILITE_MODIFIEE = "avis_eligibilite_modifiee"
 AVIS_REPARTITION_MODIFIEE = "avis_repartition_modifiee"
 AVIS_CLOTURE = "avis_cloture"
 AVIS_REOUVERTURE = "avis_reouverture"
+AVIS_DATE_LIMITE = "avis_date_limite"
+PHOTO_ACCUEIL_AJOUTEE = "photo_accueil_ajoutee"
+PHOTO_ACCUEIL_MODIFIEE = "photo_accueil_modifiee"
+PHOTO_ACCUEIL_SUPPRIMEE = "photo_accueil_supprimee"
+INFORMATION_PUBLIEE = "information_publiee"
+INFORMATION_MODIFIEE = "information_modifiee"
 VERSEMENT_MOBILE_MONEY = "versement_mobile_money"
 COTISATION_SPECIALE = "cotisation_speciale"
 CONTRIBUTION = "contribution"
@@ -176,6 +182,12 @@ LIBELLES = {
     AVIS_REPARTITION_MODIFIEE: "Répartition des membres modifiée",
     AVIS_CLOTURE: "Répartition définitive clôturée",
     AVIS_REOUVERTURE: "Répartition rouverte par le BNC",
+    AVIS_DATE_LIMITE: "Date limite de l'avis modifiée",
+    PHOTO_ACCUEIL_AJOUTEE: "Photo de l'accueil publiée",
+    PHOTO_ACCUEIL_MODIFIEE: "Photo de l'accueil modifiée",
+    PHOTO_ACCUEIL_SUPPRIMEE: "Photo de l'accueil retirée",
+    INFORMATION_PUBLIEE: "Information publiée",
+    INFORMATION_MODIFIEE: "Information modifiée",
 }
 
 

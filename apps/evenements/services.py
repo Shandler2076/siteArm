@@ -47,6 +47,7 @@ ACTIONS = {
     "repartition": "avis_repartition_modifiee",
     "cloture": "avis_cloture",
     "reouverture": "avis_reouverture",
+    "date_limite": "avis_date_limite",
 }
 
 
@@ -94,6 +95,7 @@ def creer_evenement(
     validite_heures: int = 24,
     avec_avis_membres: bool = False,
     nombre_membres_demandes: int | None = None,
+    date_limite_avis=None,
 ) -> Evenement:
     """Crée l'événement. Les sections ne sont créées que si l'option « sections » est choisie
     (par défaut : dès qu'une section est donnée)."""
@@ -124,7 +126,9 @@ def creer_evenement(
         if avec_sections:
             ajouter_sessions(ev, sessions)
         if avec_avis_membres:
-            creer_avis(ev, nombre_demande=nombre_membres_demandes, par=par)
+            creer_avis(
+                ev, nombre_demande=nombre_membres_demandes, date_limite=date_limite_avis, par=par
+            )
         _journal(par, "creation", evenement=ev.pk, nom=ev.nom)
     return ev
 
@@ -545,7 +549,88 @@ def _enfants(avis: AvisEvenement, parent: Unite | None):
     )
 
 
-def creer_avis(evenement: Evenement, *, nombre_demande: int, par) -> AvisEvenement:
+def _date_limite_depassee(avis: AvisEvenement) -> bool:
+    return bool(avis.date_limite and timezone.now() > avis.date_limite)
+
+
+def _refuser_si_hors_delai(avis: AvisEvenement) -> None:
+    if _date_limite_depassee(avis):
+        quand = timezone.localtime(avis.date_limite)
+        raise EvenementRefuse(
+            f"La date limite d'envoi des listes est dépassée ({quand:%d/%m/%Y à %H:%M})."
+        )
+
+
+def _transmise(enfant: UniteAvis, parent: Unite | None) -> bool:
+    """L'unité enfant a-t-elle transmis sa liste au niveau `parent` ?"""
+    if parent is not None and parent.niveau == Niveau.CIRCUIT:
+        return enfant.etat == EtatUniteAvis.SOUMISE
+    return enfant.etat == EtatUniteAvis.CENTRALISEE
+
+
+def unites_non_transmises(avis: AvisEvenement, parent: Unite | None) -> list[UniteAvis]:
+    """Unités enfants qui n'ont pas (encore) transmis : elles ne bloquent plus (15/12/2026)."""
+    return [e for e in _enfants(avis, parent) if not _transmise(e, parent)]
+
+
+def _unite_parente(unite: Unite) -> Unite | None:
+    if unite.niveau == Niveau.PAROISSE:
+        return Unite(Niveau.CIRCUIT, unite.objet.circuit)
+    if unite.niveau == Niveau.CIRCUIT:
+        return Unite(Niveau.REGION, unite.objet.region)
+    return None  # au-dessus d'une région : le Bureau National de Commandement
+
+
+def _rouvrir_au_dessus(avis: AvisEvenement, unite: Unite, origine: str) -> list[str]:
+    """Une liste arrive après la centralisation du niveau supérieur : on le rouvre (et, en
+    remontant, ceux qui avaient déjà centralisé) pour qu'il centralise de nouveau."""
+    from apps.notifications.services import notifier_unite
+
+    rouverts = []
+    parent = _unite_parente(unite)
+    while parent is not None:
+        noeud = _noeud_unite(avis, parent)
+        if noeud.etat != EtatUniteAvis.CENTRALISEE:
+            break
+        noeud.etat = EtatUniteAvis.COLLECTE
+        noeud.centralise_par = None
+        noeud.date_centralisation = None
+        noeud.save(update_fields=["etat", "centralise_par", "date_centralisation"])
+        rouverts.append(parent.cle)
+        message = (
+            f"Avis des membres « {avis.evenement.nom} » : une liste est arrivée de {origine} "
+            "après votre centralisation. Centralisez de nouveau pour l'inclure."
+        )
+        lien = f"/evenements/avis/{avis.pk}/{parent.cle}/"
+        transaction.on_commit(lambda u=parent, m=message, li=lien: notifier_unite(u, m, li))
+        parent = _unite_parente(parent)
+    return rouverts
+
+
+def changer_date_limite_avis(avis: AvisEvenement, date_limite, *, par) -> AvisEvenement:
+    """Le BNC repousse ou avance la date limite d'envoi des listes (15/12/2026)."""
+    if not peut_gerer_avis_evenement(par):
+        raise PermissionDenied
+    if date_limite is None:
+        raise EvenementRefuse("Indiquez la nouvelle date limite.")
+    with transaction.atomic():
+        avis = AvisEvenement.objects.select_for_update().select_related("evenement").get(pk=avis.pk)
+        _verifier_avis(avis)
+        avis.date_limite = date_limite
+        avis.save(update_fields=["date_limite"])
+        _journal(
+            par,
+            "date_limite",
+            evenement=avis.evenement_id,
+            nom=avis.evenement.nom,
+            date_limite=f"{timezone.localtime(date_limite):%d/%m/%Y à %H:%M}",
+        )
+    return avis
+
+
+def creer_avis(
+    evenement: Evenement, *, nombre_demande: int, par, date_limite=None
+) -> AvisEvenement:
     """Ouvre le recensement et fige les unités actives concernées à cette date."""
     if not evenement.avec_avis_membres:
         raise EvenementRefuse("Cochez l'option « Avis des membres » à la création.")
@@ -567,6 +652,7 @@ def creer_avis(evenement: Evenement, *, nombre_demande: int, par) -> AvisEveneme
         avis = AvisEvenement.objects.create(
             evenement=evenement,
             nombre_demande=nombre_demande,
+            date_limite=date_limite,
             cree_par=par,
         )
         UniteAvis.objects.bulk_create(
@@ -645,6 +731,7 @@ def soumettre_candidats(avis: AvisEvenement, paroisse, membres, *, par) -> list[
     with transaction.atomic():
         avis = AvisEvenement.objects.select_for_update().select_related("evenement").get(pk=avis.pk)
         _verifier_avis(avis)
+        _refuser_si_hors_delai(avis)
         noeud = _noeud_unite(avis, unite)
         if (
             noeud.etat not in (EtatUniteAvis.COLLECTE, EtatUniteAvis.RETOURNEE)
@@ -686,12 +773,14 @@ def soumettre_candidats(avis: AvisEvenement, paroisse, membres, *, par) -> list[
             timezone.now(),
         )
         noeud.save(update_fields=["etat", "soumis_par", "date_soumission"])
+        rouverts = _rouvrir_au_dessus(avis, unite, unite.libelle)
         _journal(
             par,
             "candidats",
             evenement=avis.evenement_id,
             unite=unite.cle,
             nombre=len(resultats),
+            rouverts=rouverts,
         )
     return resultats
 
@@ -744,17 +833,7 @@ def candidats_a_centraliser_avis(
 ) -> list[CandidatureAvis]:
     if not peut_gerer_avis_evenement(par, unite):
         raise PermissionDenied
-    if unite is None:
-        enfants = _enfants(avis, None)
-    else:
-        enfants = _enfants(avis, unite)
-    etat_attendu = (
-        EtatUniteAvis.SOUMISE
-        if unite and unite.niveau == Niveau.CIRCUIT
-        else EtatUniteAvis.CENTRALISEE
-    )
-    if any(enfant.etat != etat_attendu for enfant in enfants):
-        return []
+    # 15/12/2026 : ce qui est arrivé, sans attendre les unités en retard.
     return list(
         _candidatures_a_centraliser(avis, unite)
         .select_related("membre")
@@ -787,15 +866,18 @@ def centraliser_avis(
                 else (SelectionAvis.Niveau.REGION, noeud.cle)
             )
             quota = noeud.quota
-        etat_attendu = (
-            EtatUniteAvis.SOUMISE
-            if unite and unite.niveau == Niveau.CIRCUIT
-            else EtatUniteAvis.CENTRALISEE
-            if unite and unite.niveau == Niveau.REGION
-            else EtatUniteAvis.CENTRALISEE
-        )
-        if any(enfant.etat != etat_attendu for enfant in enfants):
-            raise EvenementRefuse("Toutes les unités enfants doivent avoir transmis leur étape.")
+        # 15/12/2026 : on centralise avec ce qui est arrivé ; les unités en retard peuvent
+        # encore envoyer jusqu'à la date limite (le niveau sera alors rouvert).
+        transmises = [e for e in enfants if _transmise(e, unite)]
+        if not transmises:
+            raise EvenementRefuse("Aucune unité n'a encore transmis sa liste : rien à centraliser.")
+        if unite is not None:
+            deja_transmis = SelectionAvis.objects.filter(
+                avis=avis, niveau=palier, unite_cle=cle
+            ).exists()
+            if not deja_transmis:
+                _refuser_si_hors_delai(avis)  # un niveau en retard ne transmet plus après
+        non_transmises = [e for e in enfants if not _transmise(e, unite)]
         pool = list(_candidatures_a_centraliser(avis, unite).select_related("membre"))
         pool_par_id = {c.membre_id: c for c in pool}
         ids = [m.pk if hasattr(m, "pk") else int(m) for m in membres_retenus]
@@ -816,11 +898,13 @@ def centraliser_avis(
                 unite_cle=cle,
                 defaults={"retenue": candidature.membre_id in retenus, "modifie_par": par},
             )
+        rouverts = []
         if noeud:
             noeud.etat = EtatUniteAvis.CENTRALISEE
             noeud.centralise_par = par
             noeud.date_centralisation = timezone.now()
             noeud.save(update_fields=["etat", "centralise_par", "date_centralisation"])
+            rouverts = _rouvrir_au_dessus(avis, unite, unite.libelle)
         else:
             avis.etat = EtatAvis.CONSOLIDE
             avis.save(update_fields=["etat"])
@@ -841,8 +925,29 @@ def centraliser_avis(
             nom=avis.evenement.nom,
             unite=cle,
             nombre=len(ids),
+            non_transmises=[e.cle for e in non_transmises],
+            rouverts=rouverts,
         )
+        if non_transmises and avis.etat == EtatAvis.OUVERT:
+            _prevenir_non_transmises(avis, non_transmises)
     return [pool_par_id[i] for i in ids]
+
+
+def _prevenir_non_transmises(avis: AvisEvenement, enfants: list[UniteAvis]) -> None:
+    from apps.notifications.services import notifier_unite
+
+    if avis.date_limite:
+        quand = timezone.localtime(avis.date_limite)
+        suite = f"Vous pouvez encore l'envoyer jusqu'au {quand:%d/%m/%Y à %H:%M}."
+    else:
+        suite = "Vous pouvez encore l'envoyer tant que l'avis reste ouvert."
+    message = (
+        f"Avis des membres « {avis.evenement.nom} » : votre niveau supérieur a centralisé sans "
+        f"votre liste. {suite}"
+    )
+    for enfant in enfants:
+        lien = f"/evenements/avis/{avis.pk}/{enfant.cle}/"
+        transaction.on_commit(lambda u=enfant.unite, li=lien: notifier_unite(u, message, li))
 
 
 def renvoyer_avis_unite(

@@ -14,9 +14,9 @@ informations de l'événement ni les convocations.
    vous-même les sections, une par ligne (ex. Section Mer, Section Culte, Section Fruits).
 4. **« Générer une autorisation pour les convoqués »** : le gros bouton. Une fois coché, réglez le
    début et la durée de validité de l'autorisation (6 h à 7 jours).
-5. Si le rassemblement a besoin de volontaires, cochez **« Avis des membres »** et indiquez le
-   nombre total demandé. Cet avis est distinct de la convocation : il ne convoque personne et
-   n'envoie pas de notification aux membres.
+5. Si le rassemblement a besoin de volontaires, cochez **« Avis des membres »**, indiquez le
+   nombre total demandé et la **date limite d'envoi des listes** (obligatoire). Cet avis est
+   distinct de la convocation : il ne convoque personne et n'envoie pas de notification aux membres.
 
 ## Avis des membres : quotas et propositions
 1. Depuis la fiche de l'événement, ouvrez **Avis des membres**. Le BNC répartit le quota reçu entre
@@ -29,7 +29,14 @@ informations de l'événement ni les convocations.
    circuit.
 4. Le circuit, puis la région, cochent les membres qu'ils retiennent et choisissent
    **Centraliser et transmettre**. Ils peuvent renvoyer une étape avec un motif de correction.
-5. Le BNC centralise les régions pour obtenir la liste générale, triée par région puis par ordre
+5. **Personne n'attend les retardataires** (décision du 15/12/2026). Un circuit, une région ou le
+   BNC peut centraliser dès qu'au moins une unité a transmis : la page indique celles qui n'ont
+   **pas encore transmis**, et elles sont prévenues. Jusqu'à la **date limite**, une unité en retard
+   peut encore envoyer sa liste : le bureau au-dessus est alors rouvert (et, en remontant, ceux
+   qui avaient déjà centralisé) pour centraliser de nouveau en l'incluant. Après la date limite,
+   une unité qui n'a jamais transmis ne peut plus le faire. Le BNC peut changer la date limite en
+   haut de sa page de l'avis.
+6. Le BNC centralise les régions pour obtenir la liste générale, triée par région puis par ordre
    alphabétique. Il peut aussi **Compléter** la liste avec un membre de son choix. Les propositions
    ne créent pas de convocations : celles-ci restent une action séparée du BNC.
 

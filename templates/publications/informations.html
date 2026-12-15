@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titre %}Informations — Armée du Salut du Bénin{% endblock %}
+{% block contenu %}
+<section class="carte informations">
+  <h1>Informations</h1>
+  <p class="aide">L'actualité publiée par le Bureau National de Commandement.</p>
+  {% for info in page %}{% include "publications/_information_carte.html" %}
+  {% empty %}<p>Aucune information pour le moment.</p>{% endfor %}
+  {% if page.has_other_pages %}<p class="pagination">
+    {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">← Plus récentes</a>{% endif %}
+    Page {{ page.number }} sur {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Plus anciennes →</a>{% endif %}</p>{% endif %}
+</section>
+{% endblock %}

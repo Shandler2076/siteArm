@@ -413,13 +413,16 @@ CREATEURS_COTISATIONS_SPECIALES = (
     "Trésorier national",
     "Trésorier national adjoint",
 )
-DROITS_DIRECTION = frozenset({"bureaux.installer", "mouvements.sanctionner", "membres.enregistrer"})
+DROITS_DIRECTION = frozenset(
+    {"bureaux.installer", "mouvements.sanctionner", "membres.enregistrer", "publications.publier"}
+)
 # Cases de « Fonctions et droits » (fonctions nationales) → permissions.
 DROITS_PAR_CASE = {
     "droit_gerer": frozenset({"membres.gerer_membres", "membres.voir_cip"}),
     "droit_evenements": frozenset({"evenements.gerer"}),
     "droit_grades": frozenset({"grades.gerer"}),
     "droit_journal": frozenset({"journal.voir"}),
+    "droit_publications": frozenset({"publications.publier"}),
 }
 
 

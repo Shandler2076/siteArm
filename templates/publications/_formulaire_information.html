@@ -1,0 +1,9 @@
+<label class="champ champ--requis"><span>Titre</span><input name="titre" maxlength="200" required value="{{ v.titre|default:'' }}"></label>
+{% include "publications/_outils.html" %}
+<label class="champ champ--requis"><span>Texte</span><textarea name="texte" rows="10" required>{{ v.texte|default:'' }}</textarea></label>
+<div class="date-heure">
+  <label class="champ"><span>Visible jusqu'au (facultatif)</span><input type="date" name="date_fin" value="{{ v.date_fin|date:'Y-m-d'|default:'' }}"></label>
+  <label class="option-ligne"><input type="checkbox" name="epinglee"{% if v.epinglee %} checked{% endif %}> Épingler « À la une » (reste en tête)</label>
+</div>
+<label class="champ"><span>Image (facultatif, JPEG ou PNG)</span><input type="file" name="image" accept=".jpg,.jpeg,.png,image/jpeg,image/png"></label>
+<label class="champ"><span>Document à télécharger (facultatif, PDF)</span><input type="file" name="document" accept=".pdf,application/pdf"></label>

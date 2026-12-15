@@ -22,16 +22,17 @@
   {% endif %}
 </section>
 
+{# Photos publiées par le Bureau National de Commandement (15/12/2026) : ordre et visibilité #}
+{# choisis dans Administration → Photos de l'accueil. #}
+{% if photos %}
 <figure class="vitrine-photo">
-  <div class="diaporama" aria-label="Photos de la fête annuelle">
-    <img src="{% static 'img/photos/fete-groupe.jpg' %}" width="1080" height="783" alt="Des membres de l'Armée du Salut en tenue blanche à liseré bleu, souriants, lors de la fête annuelle">
-    <img src="{% static 'img/photos/fete-equipe-1.jpg' %}" loading="lazy" width="1600" height="1066" alt="Un groupe de membres en tenue, accroupis et debout, pendant la fête annuelle">
-    <img src="{% static 'img/photos/fete-trois.jpg' %}" loading="lazy" width="1152" height="1600" alt="Trois sœurs en tenue et un enfant portant le calot des Chérubins">
-    <img src="{% static 'img/photos/tenues-dehors.jpg' %}" loading="lazy" width="1200" height="1600" alt="Des membres en tenue blanche dans la cour d'une paroisse">
+  <div class="diaporama" aria-label="Photos de l'Armée du Salut">
+    {% for p in photos %}<img src="{% url 'publications:photo' p.pk %}"{% if not forloop.first %} loading="lazy"{% endif %} alt="{{ p.legende }}" data-legende="{{ p.credit|default:p.legende }}">{% endfor %}
     <div class="diaporama__points"></div>
   </div>
-  <figcaption>1<sup>re</sup> édition de la fête annuelle de l'Armée du Salut — Région Toffin (photo JFK Photographie)</figcaption>
+  <figcaption>{{ photos.0.credit|default:photos.0.legende }}</figcaption>
 </figure>
+{% endif %}
 
 {# Mission et organisation côte à côte sur grand écran (15/12/2026). #}
 <div class="vitrine-grille">
@@ -72,6 +73,20 @@
   <p class="aide">Il n'y a pas d'inscription en ligne : l'enregistrement se fait auprès de votre paroisse,
     qui transmet au Bureau National de Commandement. Mot de passe oublié ? Adressez-vous au bureau de votre paroisse.</p>
   <a class="bouton" href="{% url 'connexion' %}">Se connecter</a>
+</section>
+
+{# Espace « Informations » (15/12/2026) : l'actualité publiée par le Bureau National de #}
+{# Commandement, visible de tous, tout en bas de l'accueil. #}
+<section class="carte vitrine-bloc informations" id="informations">
+  <h2>Informations</h2>
+  {% if informations %}
+  <div class="informations__liste">
+    {% for info in informations %}{% include "publications/_information_carte.html" %}{% endfor %}
+  </div>
+  {% if autres_informations %}<p><a class="bouton bouton--secondaire" href="{% url 'publications:informations' %}">Toutes les informations</a></p>{% endif %}
+  {% else %}
+  <p class="aide">Aucune information pour le moment.</p>
+  {% endif %}
 </section>
 
 {% endblock %}

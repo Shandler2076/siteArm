@@ -37,5 +37,6 @@ urlpatterns = [
     path("tresorerie/", include("apps.tresorerie.urls")),
     path("courrier/", include("apps.courrier.urls")),
     path("securite/", include("apps.securite.urls")),
+    path("", include("apps.publications.urls")),
     path("", include("apps.comptes.urls")),
 ]

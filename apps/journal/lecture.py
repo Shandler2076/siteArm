@@ -343,11 +343,29 @@ def lire(entrees) -> list[Ligne]:
         if a == j.AVIS_QUOTA_REPARTI:
             return f"A réparti le quota de l'avis entre {d.get('nombre_unites')} unité(s)."
         if a == j.AVIS_CANDIDATS_SOUMIS:
-            return f"A transmis {d.get('nombre')} membre(s) volontaire(s) pour l'avis."
+            texte = f"A transmis {d.get('nombre')} membre(s) volontaire(s) pour l'avis."
+            if d.get("rouverts"):
+                texte += " Envoi en retard : le niveau supérieur a été rouvert."
+            return texte
         if a == j.AVIS_CENTRALISE:
-            return (
+            texte = (
                 f"A centralisé {d.get('nombre')} membre(s) pour l'avis de « {d.get('nom', '')} »."
             )
+            if d.get("non_transmises"):
+                texte += f" Sans {len(d['non_transmises'])} unité(s) qui n'avaient pas transmis."
+            return texte
+        if a == j.PHOTO_ACCUEIL_AJOUTEE:
+            return f"A publié une photo sur l'accueil : « {d.get('legende', '')} »."
+        if a == j.PHOTO_ACCUEIL_MODIFIEE:
+            return f"A modifié la photo de l'accueil « {d.get('legende', '')} »."
+        if a == j.PHOTO_ACCUEIL_SUPPRIMEE:
+            return f"A retiré la photo de l'accueil « {d.get('legende', '')} »."
+        if a == j.INFORMATION_PUBLIEE:
+            return f"A publié l'information « {d.get('titre', '')} »."
+        if a == j.INFORMATION_MODIFIEE:
+            return f"A modifié l'information « {d.get('titre', '')} »."
+        if a == j.AVIS_DATE_LIMITE:
+            return f"A fixé la date limite d'envoi des listes de l'avis au {d.get('date_limite')}."
         if a == j.AVIS_COMPLETE:
             return f"A ajouté {m} à la liste consolidée de l'avis."
         if a == j.AVIS_UNITE_RENVOYEE:

@@ -70,7 +70,7 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
   des lignes par `apps/membres/forms.py::valider_futur_membre` (mêmes règles que l'individuel).
 - Menu : `apps/bureaux/menu.py::construire_menu` (refonte du 15/12/2026, guide 01) : « Ma page »,
   recherche « Aller à… », « À faire » (`menu.a_faire`, compteurs > 0), six rubriques avec icônes
-  SVG (`static/img/icones.svg`, `composants/icone.html`) : Membres, Argent, Courrier, Événements,
+  SVG (`static/img/icones.svg`, `composants/icone.html`) : Membres, Cotisations, Courrier, Événements,
   Administration, Mon espace ; rubrique d'un lien = lien direct (`Groupe.direct`) ; une seule
   ouverte à la fois et recherche (`site.js::menuFluide`) ; « Paramètres » en dernier (`/parametres/`,
   `comptes/views.py::parametres` : thème, mot de passe, double vérification ; le sélecteur de
@@ -109,7 +109,9 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
   `ReglagesClavier` : ẹ ọ ṣ + tons ; mots `MotClavier` : liste BN, lexique goun 6 481 mots
   `courrier/data/lexique_gun.json`, mots appris ; `proposer_mots` via `/courrier/mots/?debut=`).
   Numéro automatique à la signature ; langue fr/goun ; ligne d'adresse (« À Monsieur le … » / « Hlan … ») ;
-  5 polices `static/fonts/courrier/` (normal, gras, italique, gras italique) + taille + « une page » ;
+  16 polices libres `static/fonts/courrier/` (normal, gras, italique, gras italique ; 15/12/2026) ; en
+  goun seulement `models.POLICES_GOUN` (Charis, Gentium, Noto Serif, Andika, Lato : tons bien posés),
+  refus dans `services._presentation` ; + taille + « une page » ;
   mise en forme `services.mise_en_forme` (***gras italique***, **gras**, *italique*, __souligné__) ;
   aperçu sans enregistrement (`services.apercu`, `/courrier/<cle>/apercu/`) ; nature « autre » + titre ; états : à signer → en correction
   (`mettre_en_correction`, `soumettre_a_la_signature`) → envoyé ; abandonné (`reprendre`, `supprimer`,
@@ -134,6 +136,12 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
   l'année d'intégration (`cotisations/regles.py::debut_cotisations`), pas depuis l'inscription.
   Événements : « passés » = tenus (convocations envoyées) ; « non aboutis » à part. Menu : lien
   « Accueil » (`/site/`) et « Ma page » dans Mon espace ; bouton « Voir » sur tout mot de passe (`static/js/site.js`).
+- Publications (15/12/2026, `apps/publications`, `services.py` SEUL point d'écriture) : photos du
+  diaporama de l'accueil (`PhotoAccueil`, stockage privé servi par `accueil/photos/<pk>/`, accord
+  attesté obligatoire, image nettoyée : EXIF retiré, 1920 px) et espace « Informations » en bas de
+  l'accueil (`Information`, épinglée, date de fin, image, PDF) ; droit `publications.publier` :
+  Président et Secrétaire national d'office, sinon case `droit_publications` ; menu Administration
+  → Publications ; guide 15.
 - Catégories : exclusives ; pas de signalement « catégorie » ; `statuts.admettre_comme_actif`
   (sympathisant → actif, BNC) et `corriger_categorie` (BN).
 

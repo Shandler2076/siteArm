@@ -54,6 +54,17 @@ class EvenementForm(forms.Form):
         min_value=1,
         max_value=100000,
     )
+    # 15/12/2026 : on centralise sans attendre ; une unité en retard envoie jusqu'à cette date.
+    date_limite_avis_date = forms.DateField(
+        label="Date limite d'envoi des listes",
+        widget=_DATE,
+        required=False,
+        input_formats=FORMATS_DATE,
+        help_text="Jusqu'à cette date, une unité en retard peut encore envoyer sa liste.",
+    )
+    date_limite_avis_heure = forms.TimeField(
+        label="Heure limite", widget=_HEURE, required=False, initial=datetime.time(23, 59)
+    )
     sessions = forms.CharField(
         label="Sections (une par ligne)",
         required=False,
@@ -97,6 +108,8 @@ class EvenementForm(forms.Form):
         if deja_cree:
             self.fields["avec_avis_membres"].disabled = True
             self.fields["nombre_membres_demandes"].disabled = True
+            self.fields["date_limite_avis_date"].disabled = True  # se change sur la page de l'avis
+            self.fields["date_limite_avis_heure"].disabled = True
 
     @staticmethod
     def initial_depuis(ev) -> dict:
@@ -151,6 +164,18 @@ class EvenementForm(forms.Form):
                 "nombre_membres_demandes",
                 "Indiquez le nombre total de membres demandé pour cet avis.",
             )
+        d["date_limite_avis"] = (
+            _combiner(d.get("date_limite_avis_date"), d.get("date_limite_avis_heure"))
+            if d.get("date_limite_avis_date")
+            else None
+        )
+        if d.get("avec_avis_membres") and not self.deja_cree:
+            if d["date_limite_avis"] is None:
+                self.add_error(
+                    "date_limite_avis_date", "Indiquez la date limite d'envoi des listes."
+                )
+            elif d["date_limite_avis"] < timezone.now():
+                self.add_error("date_limite_avis_date", "La date limite est déjà passée.")
         return d
 
     def liste_sessions(self) -> list[str]:

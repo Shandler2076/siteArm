@@ -160,7 +160,7 @@ def envoyes(request, cle):
 
 
 def _presentation_contexte() -> dict:
-    from apps.courrier.models import POLICE_PAR_LANGUE
+    from apps.courrier.models import POLICE_PAR_LANGUE, POLICES_GOUN
 
     return {
         "langues": Langue.choices,
@@ -168,6 +168,8 @@ def _presentation_contexte() -> dict:
         "tailles": TAILLES,
         "formes": FormeDocument.choices,
         "police_par_langue": {k: v for k, v in POLICE_PAR_LANGUE.items()},
+        "polices_goun": [str(p) for p in POLICES_GOUN],
+        "familles_apercu": FAMILLES_APERCU,
     }
 
 
@@ -374,6 +376,17 @@ FAMILLES_APERCU = {
     "charis": "CourrierCharis",
     "gentium": "CourrierGentium",
     "noto_serif": "CourrierNotoSerif",
+    "andika": "CourrierAndika",
+    "lato": "CourrierLato",
+    "carlito": "CourrierCarlito",
+    "caladea": "CourrierCaladea",
+    "crimson_text": "CourrierCrimsonText",
+    "ibm_plex_serif": "CourrierIBMPlexSerif",
+    "pt_serif": "CourrierPTSerif",
+    "pt_sans": "CourrierPTSans",
+    "cousine": "CourrierCousine",
+    "courier_prime": "CourrierCourierPrime",
+    "comic_neue": "CourrierComicNeue",
 }
 
 

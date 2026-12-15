@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titre %}Modifier une information — Armée du Salut{% endblock %}
+{% block contenu %}
+<section class="carte">
+  <p><a href="{% url 'publications:gestion_informations' %}">← Informations</a> · <a href="{% url 'publications:information' info.pk %}">Voir la page publique</a></p>
+  <h1>Modifier l'information</h1>
+  <form method="post" enctype="multipart/form-data" class="carte carte--interne">{% csrf_token %}
+    {% include "publications/_formulaire_information.html" with v=info %}
+    {% if info.image %}<label class="option-ligne"><input type="checkbox" name="retirer_image"> Retirer l'image actuelle</label>{% endif %}
+    {% if info.document %}<label class="option-ligne"><input type="checkbox" name="retirer_document"> Retirer le document actuel</label>{% endif %}
+    <label class="option-ligne"><input type="checkbox" name="visible"{% if info.visible %} checked{% endif %}> Visible sur la page d'accueil</label>
+    <button class="bouton" type="submit">Enregistrer</button>
+  </form>
+</section>
+{% endblock %}
