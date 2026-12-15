@@ -1,5 +1,6 @@
 """Pages du Bureau National de Commandement : événements, convocations, pointage, exports."""
 
+import datetime
 import io
 
 from django.contrib import messages
@@ -25,7 +26,6 @@ from apps.evenements.models import (
     CandidatureAvis,
     Convocation,
     EtatAvis,
-    EtatUniteAvis,
     Evenement,
     Presence,
     RegleSectionAvis,
@@ -40,6 +40,7 @@ from apps.evenements.services import (
     annuler_evenement,
     candidats_a_centraliser_avis,
     centraliser_avis,
+    changer_date_limite_avis,
     cloturer_repartition_avis,
     completer_avis_bn,
     configurer_regle_section,
@@ -56,6 +57,7 @@ from apps.evenements.services import (
     soumettre_candidats,
     statistiques_repartition_avis,
     unites_enfants_avis,
+    unites_non_transmises,
 )
 from apps.listes.filtres import FiltreListeForm, membres_filtres
 
@@ -116,6 +118,7 @@ def _champs(d, *, creation=False) -> dict:
     }
     if creation:
         champs["nombre_membres_demandes"] = d["nombre_membres_demandes"]
+        champs["date_limite_avis"] = d["date_limite_avis"]
     return champs
 
 
@@ -762,6 +765,24 @@ def _avis_unite(request, pk, cle, *, repartition=False):
                         )
                         affecter_membre_avis(avis, candidature.membre, session, par=request.user)
                 messages.success(request, "La répartition provisoire a été enregistrée.")
+            elif action == "date_limite" and national:
+                from apps.evenements.forms import FORMATS_DATE
+
+                limite = None
+                for fmt in FORMATS_DATE:
+                    try:
+                        jour = datetime.datetime.strptime(
+                            request.POST.get("date_limite_date", ""), fmt
+                        ).date()
+                    except ValueError:
+                        continue
+                    heure = datetime.datetime.strptime(
+                        request.POST.get("date_limite_heure") or "23:59", "%H:%M"
+                    ).time()
+                    limite = timezone.make_aware(datetime.datetime.combine(jour, heure))
+                    break
+                changer_date_limite_avis(avis, limite, par=request.user)
+                messages.success(request, "La date limite d'envoi des listes est enregistrée.")
             elif action == "cloturer" and national:
                 cloturer_repartition_avis(avis, par=request.user)
                 messages.success(request, "Les listes définitives ont été clôturées.")
@@ -868,18 +889,12 @@ def _avis_unite(request, pk, cle, *, repartition=False):
     peut_gerer_quotas = national or (
         unite is not None and unite.niveau in (Niveau.REGION, Niveau.CIRCUIT)
     )
-    pret_centraliser = bool(
-        (national or (unite is not None and unite.niveau in (Niveau.REGION, Niveau.CIRCUIT)))
-        and all(
-            enfant.etat
-            == (
-                EtatUniteAvis.SOUMISE
-                if unite is not None and unite.niveau == Niveau.CIRCUIT
-                else EtatUniteAvis.CENTRALISEE
-            )
-            for enfant in enfants
-        )
+    # 15/12/2026 : on centralise avec ce qui est arrivé, sans attendre les unités en retard.
+    centralise_ici = national or (
+        unite is not None and unite.niveau in (Niveau.REGION, Niveau.CIRCUIT)
     )
+    non_transmises = unites_non_transmises(avis, unite) if centralise_ici else []
+    pret_centraliser = bool(centralise_ici and len(non_transmises) < len(enfants))
 
     return render(
         request,
@@ -894,6 +909,8 @@ def _avis_unite(request, pk, cle, *, repartition=False):
             "enfants": enfants,
             "peut_gerer_quotas": peut_gerer_quotas,
             "pret_centraliser": pret_centraliser,
+            "non_transmises": non_transmises,
+            "date_limite_depassee": bool(avis.date_limite and timezone.now() > avis.date_limite),
             "pool": pool,
             "candidats_paroisse": candidats_paroisse,
             "formulaire": formulaire,

@@ -52,6 +52,7 @@ AVIS_ELIGIBILITE_MODIFIEE = "avis_eligibilite_modifiee"
 AVIS_REPARTITION_MODIFIEE = "avis_repartition_modifiee"
 AVIS_CLOTURE = "avis_cloture"
 AVIS_REOUVERTURE = "avis_reouverture"
+AVIS_DATE_LIMITE = "avis_date_limite"
 VERSEMENT_MOBILE_MONEY = "versement_mobile_money"
 COTISATION_SPECIALE = "cotisation_speciale"
 CONTRIBUTION = "contribution"
@@ -176,6 +177,7 @@ LIBELLES = {
     AVIS_REPARTITION_MODIFIEE: "Répartition des membres modifiée",
     AVIS_CLOTURE: "Répartition définitive clôturée",
     AVIS_REOUVERTURE: "Répartition rouverte par le BNC",
+    AVIS_DATE_LIMITE: "Date limite de l'avis modifiée",
 }
 
 

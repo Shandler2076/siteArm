@@ -67,9 +67,14 @@ def test_avis_optionnel_et_quota_obligatoire(monde, client_technique):
     assert r.status_code == 200 and "nombre total de membres demandé" in _html(r)
     assert not Evenement.objects.exists()
 
+    # Date limite d'envoi des listes obligatoire (décision du 15/12/2026).
+    avis = {**base, "avec_avis_membres": "on", "nombre_membres_demandes": "2"}
+    r = client_technique.post("/evenements/nouveau/", avis)
+    assert r.status_code == 200 and "date limite d'envoi des listes" in _html(r)
+    assert not Evenement.objects.exists()
     r = client_technique.post(
         "/evenements/nouveau/",
-        {**base, "avec_avis_membres": "on", "nombre_membres_demandes": "2"},
+        {**avis, "date_limite_avis_date": "2027-01-10", "date_limite_avis_heure": "18:00"},
     )
     ev = Evenement.objects.get()
     assert r.status_code == 302 and ev.avec_avis_membres

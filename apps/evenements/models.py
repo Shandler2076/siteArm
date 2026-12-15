@@ -298,6 +298,9 @@ class AvisEvenement(models.Model):
     cree_par = _compte("créé par")
     date_creation = models.DateTimeField("créé le", auto_now_add=True)
     date_cloture = models.DateTimeField("clôturé le", null=True, blank=True)
+    # 15/12/2026 : on centralise sans attendre toutes les unités ; une unité en retard peut
+    # encore envoyer jusqu'à cette date (vide : jusqu'à la consolidation par le BNC).
+    date_limite = models.DateTimeField("date limite d'envoi des listes", null=True, blank=True)
     cloture_par = _compte("clôturé par")
 
     class Meta:
