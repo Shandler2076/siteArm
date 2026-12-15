@@ -1,5 +1,5 @@
 # Versions exactes, testées ensemble (sécurité : une mise à jour se fait exprès, après les tests).
-Django==5.2.19
+Django==5.2.20
 dj-database-url==3.1.2
 psycopg[binary]==3.3.9
 django-axes==9.0.0

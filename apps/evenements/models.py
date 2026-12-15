@@ -315,11 +315,15 @@ class UniteAvis(models.Model):
     """État de recensement et quota d'une région, d'un circuit ou d'une paroisse."""
 
     avis = models.ForeignKey(AvisEvenement, on_delete=models.PROTECT, related_name="unites")
-    niveau = models.CharField("niveau", max_length=10, choices=[
-        ("region", "Bureau Régional de Coordination"),
-        ("circuit", "Section de Circuit"),
-        ("paroisse", "Unité paroissiale"),
-    ])
+    niveau = models.CharField(
+        "niveau",
+        max_length=10,
+        choices=[
+            ("region", "Bureau Régional de Coordination"),
+            ("circuit", "Section de Circuit"),
+            ("paroisse", "Unité paroissiale"),
+        ],
+    )
     region = models.ForeignKey(
         "organisation.Region",
         on_delete=models.PROTECT,
@@ -482,9 +486,7 @@ class SelectionAvis(models.Model):
 class RegleSectionAvis(models.Model):
     """Critères d'affectation paramétrés pour une section d'un événement."""
 
-    session = models.OneToOneField(
-        Session, on_delete=models.PROTECT, related_name="regle_avis"
-    )
+    session = models.OneToOneField(Session, on_delete=models.PROTECT, related_name="regle_avis")
     age_minimum = models.PositiveSmallIntegerField("âge minimum", null=True, blank=True)
     age_maximum = models.PositiveSmallIntegerField("âge maximum", null=True, blank=True)
     sexes_autorises = models.JSONField("sexes autorisés", default=list, blank=True)

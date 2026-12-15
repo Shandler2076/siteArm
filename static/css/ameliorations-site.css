@@ -1,0 +1,111 @@
+/* ============================================================
+   Améliorations de l'accueil — à charger APRÈS site.css
+   (ajoutez un <link> sous celui de site.css, ou collez ce bloc à la fin de site.css)
+
+   Inspiré des PRINCIPES du DSFR (échelle de 8 px, grille, focus visible,
+   navigation claire, contrastes), sans reprendre l'identité de l'État.
+   ============================================================ */
+
+/* 1. Échelle d'espacement : multiples de 8 px (plus quelques demi-pas) */
+:root {
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 16px;
+  --s-4: 24px;
+  --s-5: 32px;
+  --s-6: 48px;
+  --s-7: 64px;
+  --largeur-max: 1120px;
+}
+
+/* 2. Accessibilité : lien d'évitement et focus clavier toujours visible */
+.lien-evitement {
+  position: absolute; left: var(--s-3); top: -100px; z-index: 100;
+  padding: var(--s-2) var(--s-3); border-radius: 8px;
+  background: var(--or); color: var(--marine); font-weight: 700; text-decoration: none;
+}
+.lien-evitement:focus { top: var(--s-2); }
+
+:focus-visible { outline: 3px solid var(--marine-texte); outline-offset: 2px; }
+.entete :focus-visible, .pied :focus-visible, .vitrine-hero :focus-visible { outline-color: var(--or); }
+
+/* 3. En-tête avec navigation principale */
+.entete { flex-wrap: wrap; row-gap: var(--s-2); }
+.entete__marque a { color: inherit; text-decoration: none; }
+.entete__nav { flex: 1 1 auto; }
+.entete__nav ul {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: var(--s-1) var(--s-4); list-style: none; margin: 0; padding: 0;
+}
+.entete__nav a {
+  display: inline-block; padding: var(--s-2) var(--s-1);
+  color: #fff; font-weight: 600; text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+.entete__nav a:hover,
+.entete__nav a[aria-current="page"] { border-bottom-color: var(--or); }
+@media (max-width: 720px) {
+  .entete__nav { order: 5; flex: 1 0 100%; }
+  .entete__nav ul { justify-content: flex-start; gap: var(--s-1) var(--s-3); }
+}
+
+/* 4. Page d'accueil : contenu plus large et espacement régulier */
+.page--vitrine { max-width: var(--largeur-max); padding: var(--s-4) var(--s-3) var(--s-6); }
+.vitrine-bloc { margin: 0 0 var(--s-4); }
+.carte > :first-child { margin-top: 0; }
+.carte > :last-child { margin-bottom: 0; }
+.vitrine-bloc p { max-width: 68ch; }
+
+/* Bandeau d'accueil */
+.vitrine-hero { padding: var(--s-6) var(--s-4); }
+.vitrine-hero h1 { font-size: clamp(1.9rem, 5vw, 3rem); line-height: 1.15; }
+.vitrine-surtitre { font-size: clamp(.85rem, 1.6vw, 1rem); }
+/* Bouton principal lisible sur fond marine (le bordeaux se confondait avec le fond) */
+.vitrine-cta { background: #fff; color: var(--marine); box-shadow: inset 0 -4px 0 var(--or); }
+.vitrine-cta:hover { background: var(--fond); color: var(--marine); }
+
+/* Mission et organisation côte à côte sur grand écran */
+.vitrine-grille { display: grid; gap: 0 var(--s-4); }
+@media (min-width: 900px) {
+  .vitrine-grille { grid-template-columns: 3fr 2fr; align-items: start; }
+}
+
+/* Liste de la mission : puces dorées plutôt que puces par défaut */
+.vitrine-points { list-style: none; padding: 0; }
+.vitrine-points li { position: relative; padding-left: var(--s-4); margin: var(--s-2) 0; }
+.vitrine-points li::before {
+  content: ""; position: absolute; left: 0; top: .55em;
+  width: 10px; height: 10px; border-radius: 50%; background: var(--or-fonce);
+}
+
+/* Boutons dans les cartes : pas pleine largeur sur ordinateur */
+.vitrine-bloc .bouton { width: auto; min-width: 240px; }
+@media (max-width: 520px) { .vitrine-bloc .bouton { width: 100%; } }
+
+/* Diaporama : plus panoramique sur grand écran, visages mieux cadrés */
+.diaporama img { object-position: center 30%; }
+@media (min-width: 900px) {
+  .diaporama { aspect-ratio: 16 / 9; max-height: 560px; }
+}
+
+/* 5. Vrai pied de page (en dehors de <main>) */
+.pied {
+  margin-top: var(--s-6); padding: var(--s-5) var(--s-3);
+  background: var(--marine); color: #fff; border-top: 6px solid var(--or);
+}
+.pied__contenu {
+  max-width: var(--largeur-max); margin: 0 auto; display: grid; gap: var(--s-4);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.pied p { margin: 0 0 var(--s-2); }
+.pied a { color: #fff; }
+.pied ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.pied__devise { color: var(--or); font-weight: 700; letter-spacing: .08em; }
+
+/* 6. Contrastes : ces couleurs étaient autour de 2,5 à 3,6:1 (minimum RGAA : 4,5:1 pour le texte) */
+.etat-doublon td:nth-child(2) strong { color: #8A4B00; }
+.case--non_du { color: #6B7585; }
+.option-bouton--orange:has(input:checked) { background: #A84A0A; }
+.bouton--avis { background: #A84A0A; border-color: #A84A0A; }
+.bouton--avis:hover { background: #8C3C07; }
+.verification__etat--attente { background: #8A5A00; }

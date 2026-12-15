@@ -226,9 +226,10 @@
   /* Le mode choisi reste local au navigateur; le mode automatique est appliqué par le CSS
      selon les préférences système afin de suivre leurs changements sans recharger la page. */
   function initialiserTheme() {
-    var conteneur = document.querySelector(".selecteur-theme");
+    // Dans l'en-tête (visiteurs) ou dans la page « Paramètres » (membres connectés).
     var selecteur = document.getElementById("theme-selection");
-    if (!conteneur || !selecteur) return;
+    if (!selecteur) return;
+    var conteneur = selecteur.closest(".selecteur-theme") || selecteur.parentNode;
     var themes = ["auto", "clair", "sombre", "contraste", "sepia"];
     var theme = document.documentElement.dataset.theme || "clair";
     selecteur.value = themes.indexOf(theme) !== -1 ? theme : "clair";
@@ -357,8 +358,66 @@
     }
   });
 
+  /* Menu (refonte du 15/12/2026) : une seule rubrique ouverte à la fois, et une recherche
+     « Aller à… » qui ne garde que les pages dont le nom correspond (accents ignorés). */
+  function menuFluide(menu) {
+    var groupes = Array.prototype.slice.call(menu.querySelectorAll(".menu__groupe"));
+    groupes.forEach(function (g) {
+      g.addEventListener("toggle", function () {
+        if (!g.open || menu.classList.contains("menu--recherche")) return;
+        groupes.forEach(function (autre) { if (autre !== g) autre.open = false; });
+      });
+    });
+    var champ = menu.querySelector("[data-recherche-menu]");
+    var aucun = menu.querySelector(".menu__aucun");
+    if (!champ) return;
+    var ouverts = null;  // état des rubriques avant la recherche, rétabli quand on efface
+    var liens = Array.prototype.slice.call(menu.querySelectorAll(".menu__groupe a, a.menu__direct"));
+    function filtrer() {
+      var mots = sansAccents(champ.value.trim()).split(/\s+/).filter(Boolean);
+      var details = Array.prototype.slice.call(menu.querySelectorAll("details"));
+      if (!mots.length) {
+        menu.classList.remove("menu--recherche");
+        liens.forEach(function (a) { (a.closest("li") || a).hidden = false; });
+        details.forEach(function (d, i) { d.hidden = false; if (ouverts) d.open = ouverts[i]; });
+        ouverts = null;
+        if (aucun) aucun.hidden = true;
+        return;
+      }
+      if (!ouverts) ouverts = details.map(function (d) { return d.open; });
+      menu.classList.add("menu--recherche");
+      var trouves = 0;
+      liens.forEach(function (a) {
+        var groupe = a.closest(".menu__groupe");
+        var titre = groupe ? groupe.querySelector("summary").textContent : "";
+        var texte = sansAccents(a.textContent + " " + titre);
+        var garde = mots.every(function (m) { return texte.indexOf(m) !== -1; });
+        (a.closest("li") || a).hidden = !garde;
+        if (garde) trouves += 1;
+      });
+      details.forEach(function (d) {
+        var visible = d.querySelector("li:not([hidden]) > a");
+        d.hidden = !visible;
+        d.open = !!visible;
+      });
+      if (aucun) aucun.hidden = trouves > 0;
+    }
+    champ.addEventListener("input", filtrer);
+    champ.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        var premier = liens.filter(function (a) { return !(a.closest("li") || a).hidden; })[0];
+        if (premier && champ.value.trim()) window.location.href = premier.href;
+      } else if (e.key === "Escape") {
+        champ.value = "";
+        filtrer();
+      }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initialiserTheme();
+    document.querySelectorAll("#menu").forEach(menuFluide);
     document.querySelectorAll(".tuile__valeur, .vitrine-chiffres strong, .stat .nombre, .resultat__nombre").forEach(compter);
     document.querySelectorAll(".diaporama").forEach(diaporama);
     document.querySelectorAll('input[type="password"]').forEach(voirMotDePasse);

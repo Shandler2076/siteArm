@@ -940,9 +940,10 @@ def _appliquer_modifications(
 
 def _actualiser_membres_destinataires(c, unite, membres, par):
     souhaites = _membres_selectionnes(unite, membres)
-    if not souhaites and not c.destinataires.filter(
-        type=TypeDestinataire.BUREAU, actif=True
-    ).exists():
+    if (
+        not souhaites
+        and not c.destinataires.filter(type=TypeDestinataire.BUREAU, actif=True).exists()
+    ):
         raise CourrierRefuse("Choisissez au moins un destinataire (bureau ou membre).")
     existants = list(
         c.destinataires.filter(
@@ -1354,7 +1355,12 @@ def executer_envois_programmes() -> int:
     )
     envoyes = 0
     for pk in ids:
-        c = Courrier.objects.select_for_update().select_related("prepare_par").filter(pk=pk).first()
+        c = (
+            Courrier.objects.select_for_update(of=("self",))
+            .select_related("prepare_par")
+            .filter(pk=pk)
+            .first()
+        )
         if c is None or c.date_envoi is not None or c.date_envoi_programmee is None:
             continue
         if c.etat == Etat.ENVOYE:
@@ -1390,14 +1396,13 @@ def executer_envois_programmes() -> int:
                         dict.fromkeys([c.prepare_par, *signataires_courrier(unite)])
                     )
                     message = (
-                        f"Envoi différé impossible : « {c.objet} » "
-                        "— ajoutez une signature active."
+                        f"Envoi différé impossible : « {c.objet} » — ajoutez une signature active."
                     )
                     lien = f"/courrier/c/{c.pk}/"
                     transaction.on_commit(
-                        lambda comptes=comptes_avertis,
-                        message=message,
-                        lien=lien: notifier(comptes, message, lien)
+                        lambda comptes=comptes_avertis, message=message, lien=lien: notifier(
+                            comptes, message, lien
+                        )
                     )
             continue
 
@@ -1530,9 +1535,7 @@ def transmettre_aux_membres(courrier: Courrier, unite: Unite, *, par, membres=No
         if not (c.communique and unite.niveau == Niveau.PAROISSE):
             raise CourrierRefuse("Choisissez les membres auxquels transmettre ce courrier.")
         selection = list(
-            membres_visibles(unite)
-            .exclude(statut__in=SORTIS)
-            .select_related("compte")
+            membres_visibles(unite).exclude(statut__in=SORTIS).select_related("compte")
         )
         action, type_message = journal.COURRIER_TRANSMIS, "communiqué"
     else:

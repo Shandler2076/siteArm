@@ -68,8 +68,15 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
 - PDF : ReportLab + polices DejaVu embarquées (`static/fonts/`) ; `dessiner_fiche` pour les PDF multi-fiches.
 - Lots Excel (`apps/lots`) : AUCUNE création de membre avant `valider_lot` (tout ou rien) ; validation
   des lignes par `apps/membres/forms.py::valider_futur_membre` (mêmes règles que l'individuel).
-- Menu : `apps/bureaux/menu.py::construire_menu` (groupes thématiques repliables, rubrique active
-  par plus long préfixe d'adresse) ; toute nouvelle page du menu y est ajoutée.
+- Menu : `apps/bureaux/menu.py::construire_menu` (refonte du 15/12/2026, guide 01) : « Ma page »,
+  recherche « Aller à… », « À faire » (`menu.a_faire`, compteurs > 0), six rubriques avec icônes
+  SVG (`static/img/icones.svg`, `composants/icone.html`) : Membres, Argent, Courrier, Événements,
+  Administration, Mon espace ; rubrique d'un lien = lien direct (`Groupe.direct`) ; une seule
+  ouverte à la fois et recherche (`site.js::menuFluide`) ; « Paramètres » en dernier (`/parametres/`,
+  `comptes/views.py::parametres` : thème, mot de passe, double vérification ; le sélecteur de
+  thème de l'en-tête n'est plus que pour les visiteurs) ; filigrane = `logo-armee-du-salut-filigrane.png`
+  (fond transparent, sans carré sur les thèmes sombres) ; par bureau à l'intérieur ; rubrique
+  active par plus long préfixe d'adresse ; toute nouvelle page du menu y est ajoutée.
 - Paroisse actuelle à l'inscription : `enregistrer_membre(paroisse_actuelle=...)` (affectée dès
   l'inscription sur le site ; lots : colonne facultative). Bienvenue au nouveau membre sans mot de passe.
 - Notifications : liens par `notifications/services.py::resoudre_lien` (« membre:<matricule> » selon

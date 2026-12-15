@@ -10,9 +10,7 @@ RACINE = Path(__file__).resolve().parents[2]
 
 def _charger_reglages(**variables):
     env = {
-        k: v
-        for k, v in os.environ.items()
-        if not k.startswith("DJANGO_") and k != "DATABASE_URL"
+        k: v for k, v in os.environ.items() if not k.startswith("DJANGO_") and k != "DATABASE_URL"
     }
     env.update(
         DJANGO_SECRET_KEY="cle-de-test",

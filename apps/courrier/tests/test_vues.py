@@ -196,10 +196,7 @@ def test_export_docx_garde_le_perimetre_du_pdf(envoye, bn):
     document = Document(io.BytesIO(r.content))
     textes = [p.text for p in document.paragraphs]
     textes.extend(
-        cell.text
-        for table in document.tables
-        for ligne in table.rows
-        for cell in ligne.cells
+        cell.text for table in document.tables for ligne in table.rows for cell in ligne.cells
     )
     textes.extend(p.text for p in document.sections[0].header.paragraphs)
     textes = " ".join(textes)
@@ -416,12 +413,8 @@ def test_correction_affiche_et_enregistre_les_membres_destinataires(bn):
             "membres": [str(bn["m2"].pk)],
         },
     )
-    assert not Destinataire.objects.filter(
-        courrier=c, membre=bn["m1"], actif=True
-    ).exists()
-    assert Destinataire.objects.filter(
-        courrier=c, membre=bn["m2"], actif=True
-    ).exists()
+    assert not Destinataire.objects.filter(courrier=c, membre=bn["m1"], actif=True).exists()
+    assert Destinataire.objects.filter(courrier=c, membre=bn["m2"], actif=True).exists()
 
 
 def test_pages_bn_reservees(bn, envoye, client_technique):

@@ -157,11 +157,14 @@ def test_page_repartition_utilise_cases_et_refuse_plusieurs_sections(
         content_type="application/x-www-form-urlencoded",
     )
     assert retour.status_code == 302
-    assert list(
-        AffectationSectionAvis.objects.filter(avis=avis_consolide)
-        .order_by("candidature_id")
-        .values_list("candidature_id", "session_id")
-    ) == affectations_initiales
+    assert (
+        list(
+            AffectationSectionAvis.objects.filter(avis=avis_consolide)
+            .order_by("candidature_id")
+            .values_list("candidature_id", "session_id")
+        )
+        == affectations_initiales
+    )
 
     client_technique.post(
         url,

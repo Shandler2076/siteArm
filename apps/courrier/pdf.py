@@ -594,9 +594,7 @@ def _construire(courrier, st, avec_membres, membre) -> tuple[bytes, int]:
         _pied(c, larg, d.page)
 
     doc.addPageTemplates([PageTemplate(id="courrier", frames=[cadre], onPage=page)])
-    doc.build(
-        _contenu(courrier, st, avec_membres=avec_membres, membre=membre, marge=marge)
-    )
+    doc.build(_contenu(courrier, st, avec_membres=avec_membres, membre=membre, marge=marge))
     return tampon.getvalue(), doc.page
 
 

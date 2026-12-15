@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 {% block titre %}Armée du Salut du Bénin — Ọmọ Ogun Igbala{% endblock %}
+{% block classe_page %} page--vitrine{% endblock %}
 {% block contenu %}
 <section class="vitrine-hero">
   <div class="vitrine-logos">
@@ -32,7 +33,9 @@
   <figcaption>1<sup>re</sup> édition de la fête annuelle de l'Armée du Salut — Région Toffin (photo JFK Photographie)</figcaption>
 </figure>
 
-<section class="carte vitrine-bloc">
+{# Mission et organisation côte à côte sur grand écran (15/12/2026). #}
+<div class="vitrine-grille">
+<section class="carte vitrine-bloc" id="mission">
   <h2>Notre mission</h2>
   <p>Instituée par le Fondateur de l'Ordre Sacré Éternel des Chérubins et Séraphins, le Révérend
     Prophète Suprême Moses Orimolade Tunolase, le 26 novembre 1926 au Nigéria, l'Armée du Salut
@@ -49,7 +52,7 @@
   <p class="aide">Photos de la fête annuelle — Région Toffin (JFK Photographie), publiées avec l'accord des personnes photographiées.</p>
 </section>
 
-<section class="carte vitrine-bloc">
+<section class="carte vitrine-bloc" id="organisation">
   <h2>Notre organisation</h2>
   <p>Sous l'autorité du <strong>Bureau National de Commandement</strong>, le mouvement est organisé en
     régions, sections de circuit et unités paroissiales.</p>
@@ -59,8 +62,9 @@
     <div><strong>{{ chiffres.paroisses }}</strong><span>paroisses</span></div>
   </div>
 </section>
+</div>
 
-<section class="carte vitrine-bloc">
+<section class="carte vitrine-bloc" id="espace-membres">
   <h2>L'espace des membres</h2>
   <p>Chaque membre enregistré par le Bureau National de Commandement reçoit un <strong>matricule</strong> et un accès
     personnel. Il y retrouve sa fiche, son parcours et ses fonctions ; les bureaux y suivent les
@@ -70,9 +74,22 @@
   <a class="bouton" href="{% url 'connexion' %}">Se connecter</a>
 </section>
 
-<footer class="vitrine-pied">
-  Armée du Salut du Bénin — Bureau National de Commandement<br>
-  <span>« Foi – Amour – Justice »</span><br>
-  <a href="{% url 'protection_donnees' %}">Protection de vos données</a>
+{% endblock %}
+
+{# Vrai pied de page, hors du <main> (15/12/2026). Mentions légales, Accessibilité et Contact : #}
+{# liens retirés tant que ces pages ne sont pas écrites par le Bureau National de Commandement. #}
+{% block pied %}
+<footer class="pied">
+  <div class="pied__contenu">
+    <div>
+      <p><strong>Armée du Salut du Bénin</strong><br>Bureau National de Commandement</p>
+      <p class="pied__devise">FOI – AMOUR – JUSTICE</p>
+    </div>
+    <nav aria-label="Informations légales">
+      <ul>
+        <li><a href="{% url 'protection_donnees' %}">Protection de vos données</a></li>
+      </ul>
+    </nav>
+  </div>
 </footer>
 {% endblock %}

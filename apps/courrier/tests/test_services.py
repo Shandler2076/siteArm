@@ -431,9 +431,7 @@ def test_bureau_transmet_a_un_membre_choisi_dans_son_perimetre(bn):
     _signer(bn["president"].compte)
     c = s.valider(c, par=bn["president"].compte)
 
-    assert s.transmettre_aux_membres(
-        c, circuit, membres=[bn["m1"]], par=bn["chef"].compte
-    ) == 1
+    assert s.transmettre_aux_membres(c, circuit, membres=[bn["m1"]], par=bn["chef"].compte) == 1
     assert Destinataire.objects.filter(
         courrier=c, membre=bn["m1"], transmis_par=circuit.cle, actif=True
     ).exists()

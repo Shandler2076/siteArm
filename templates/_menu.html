@@ -3,21 +3,41 @@
     <strong>{{ user.nom_affiche|default:user.identifiant }}</strong>
     {% for f in mes_fonctions %}<span>{{ f }}</span>{% empty %}<span>{% if user.membre %}Membre simple{% else %}Compte technique{% endif %}</span>{% endfor %}
   </div>
-  <a class="menu__accueil" href="{% url 'accueil_du_site' %}">⌂ Accueil</a>
+  {# Refonte du 15/12/2026 : Ma page, recherche, « À faire », six rubriques avec icônes. #}
+  <a class="menu__accueil{% if page_accueil %} actif{% endif %}" href="{% url 'accueil' %}"{% if page_accueil %} aria-current="page"{% endif %}>{% include "composants/icone.html" with nom="accueil" %}<span>Ma page</span></a>
+  <div class="menu__recherche" role="search">
+    {% include "composants/icone.html" with nom="recherche" %}
+    <input type="search" id="menu-recherche" placeholder="Aller à…" autocomplete="off" aria-label="Chercher une page dans le menu" data-recherche-menu>
+  </div>
+  <p class="menu__aucun" hidden>Aucune page ne correspond.</p>
+  {% if menu_a_faire %}
+  <div class="menu__a-faire">
+    <p class="menu__a-faire-titre">{% include "composants/icone.html" with nom="a-faire" %}<span>À faire</span></p>
+    <ul>{% for l in menu_a_faire %}<li><a href="{{ l.url }}">{{ l.libelle }} <span class="menu__nombre">{{ l.compteur }}</span></a></li>{% endfor %}</ul>
+  </div>
+  {% endif %}
   {% for groupe in menu %}
+  {% if groupe.direct %}{% with lien=groupe.liens.0 %}
+  <a class="menu__direct{% if lien.actif %} actif{% endif %}" href="{{ lien.url }}"{% if lien.actif %} aria-current="page"{% endif %}>{% include "composants/icone.html" with nom=groupe.icone %}<span>{{ lien.libelle }}</span>{% if lien.compteur %} <span class="menu__nombre">{{ lien.compteur }}</span>{% endif %}</a>
+  {% endwith %}{% else %}
   <details class="menu__groupe"{% if groupe.ouvert %} open{% endif %}>
-    <summary class="menu__titre">{{ groupe.titre }}</summary>
+    <summary class="menu__titre">{% include "composants/icone.html" with nom=groupe.icone %}<span>{{ groupe.titre }}</span></summary>
     <ul>
       {% for lien in groupe.liens %}{% if lien.sous_groupe %}<li>
         <details class="menu__bureau"{% if lien.ouvert %} open{% endif %}>
           <summary>{{ lien.titre }}</summary>
-          <ul>{% for l in lien.liens %}<li><a href="{{ l.url }}"{% if l.actif %} class="actif" aria-current="page"{% endif %}>{{ l.libelle }}{% if l.compteur %} ({{ l.compteur }}){% endif %}</a></li>{% endfor %}</ul>
+          <ul>{% for l in lien.liens %}{% ifchanged l.section %}{% if l.section %}<li class="menu__section">{{ l.section }}</li>{% endif %}{% endifchanged %}<li><a href="{{ l.url }}"{% if l.actif %} class="actif" aria-current="page"{% endif %}>{{ l.libelle }}{% if l.compteur %} <span class="menu__nombre">{{ l.compteur }}</span>{% endif %}</a></li>{% endfor %}</ul>
         </details></li>
-      {% else %}<li><a href="{{ lien.url }}"{% if lien.actif %} class="actif" aria-current="page"{% endif %}>{{ lien.libelle }}{% if lien.compteur %} ({{ lien.compteur }}){% endif %}</a></li>
+      {% else %}{% ifchanged lien.section %}{% if lien.section %}<li class="menu__section">{{ lien.section }}</li>{% endif %}{% endifchanged %}<li><a href="{{ lien.url }}"{% if lien.actif %} class="actif" aria-current="page"{% endif %}>{{ lien.libelle }}{% if lien.compteur %} <span class="menu__nombre">{{ lien.compteur }}</span>{% endif %}</a></li>
       {% endif %}{% endfor %}
     </ul>
   </details>
+  {% endif %}
   {% endfor %}
+  <div class="menu__bas">
+    <a href="{% url 'protection_donnees' %}">{% include "composants/icone.html" with nom="protection" %}<span>Protection de vos données</span></a>
+    <a href="{% url 'accueil_du_site' %}">{% include "composants/icone.html" with nom="site-public" %}<span>Voir le site public</span></a>
+  </div>
 </nav>
 <script nonce="{{ request.csp_nonce }}">
   /* Place le menu sur la rubrique active, au lieu de le laisser tout en haut. */
