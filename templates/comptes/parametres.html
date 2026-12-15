@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titre %}Paramètres — Armée du Salut{% endblock %}
+{% block contenu %}
+<section class="carte parametres">
+  <h1>Paramètres</h1>
+  <p class="aide">Vos réglages personnels pour utiliser le site.</p>
+
+  <h2>Thème du site</h2>
+  <div class="parametres__theme">
+    <label for="theme-selection">Apparence des pages</label>
+    <select id="theme-selection">
+      <option value="clair" selected>Clair</option>
+      <option value="auto">Automatique (comme votre appareil)</option>
+      <option value="sombre">Sombre</option>
+      <option value="contraste">Contraste élevé</option>
+      <option value="sepia">Sépia</option>
+    </select>
+  </div>
+  <p class="aide">Le changement est immédiat. Il est enregistré sur cet appareil : sur un autre
+    téléphone ou ordinateur, choisissez-le de nouveau.</p>
+
+  <h2>Mot de passe</h2>
+  <p>Changez votre mot de passe dès que vous pensez qu'une autre personne a pu le voir.</p>
+  <p><a class="bouton bouton--secondaire" href="{% url 'changer_mot_de_passe' %}">Changer mon mot de passe</a></p>
+
+  {% if double_verification is not None %}
+  <h2>Double vérification</h2>
+  {% if double_verification %}
+  <p>✓ <strong>Activée</strong> le {{ double_verification.date_activation|date:"d/m/Y" }}. À chaque
+    connexion, le site vous demande aussi le code à six chiffres de votre application
+    d'authentification.</p>
+  {% else %}
+  <p>Elle n'est <strong>pas encore activée</strong> : elle vous sera demandée à votre prochaine
+    connexion, car votre compte a les pouvoirs du Bureau National de Commandement.</p>
+  {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

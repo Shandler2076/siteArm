@@ -356,6 +356,11 @@ def construire_menu(request) -> list[Groupe]:
     if espace:
         groupes.append(Groupe("Mon espace", espace, icone="mon-espace", ouvert=not groupes))
 
+    # 7. Paramètres (15/12/2026) : thème du site, mot de passe, double vérification.
+    groupes.append(
+        Groupe("Paramètres", [Lien("Paramètres", reverse("parametres"))], icone="parametres")
+    )
+
     _marquer_actif(groupes, request.path, request.GET, getattr(request, "rubrique_menu", None))
     return groupes
 

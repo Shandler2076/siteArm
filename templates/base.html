@@ -45,7 +45,7 @@
     </div>
   </div>
   {% endif %}
-  <div class="filigrane" aria-hidden="true" style="background-image: url('{% static 'img/logo-armee-du-salut.png' %}')"></div>
+  <div class="filigrane" aria-hidden="true" style="background-image: url('{% static 'img/logo-armee-du-salut-filigrane.png' %}')"></div>
   {% if site_demo %}<div class="bandeau-essai">Site d'essai — données fictives uniquement. N'enregistrez aucun vrai membre.</div>{% endif %}
   <header class="entete">
     {% if afficher_menu %}<button type="button" class="bouton-menu" aria-controls="menu" aria-expanded="false" data-action="menu">☰ <span>Menu</span></button>{% endif %}
@@ -62,6 +62,7 @@
       </ul>
     </nav>
     {% endif %}
+    {% if not user.is_authenticated %}{# Une fois connecté : rubrique « Paramètres » (15/12/2026). #}
     <div class="selecteur-theme" hidden>
       <label for="theme-selection">Thème du site</label>
       <select id="theme-selection">
@@ -72,6 +73,7 @@
         <option value="sepia">Sépia</option>
       </select>
     </div>
+    {% endif %}
     {% if user.is_authenticated %}
       <div class="entete__actions">
         <a class="cloche" href="{% url 'notifications:liste' %}" aria-label="Notifications">🔔{% if notifications_non_lues %}<span class="cloche__nombre">{{ notifications_non_lues }}</span>{% endif %}</a>

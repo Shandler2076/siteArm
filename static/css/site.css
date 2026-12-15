@@ -1161,3 +1161,9 @@ a.bouton { text-decoration: none; text-align: center; }
   :root[data-theme="auto"] .menu__titre .icone,
   :root[data-theme="auto"] .menu__direct .icone { color: var(--or); }
 }
+/* Page « Paramètres » (15/12/2026). */
+.parametres h2 { margin-top: 26px; }
+.parametres__theme { display: grid; gap: 6px; max-width: 360px; }
+.parametres__theme label { font-weight: 600; }
+.parametres__theme select { padding: 10px 12px; font-size: 1rem; border: 1px solid var(--bordure-forte);
+  border-radius: 8px; background: var(--champ, #fff); color: var(--texte); }

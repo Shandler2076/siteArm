@@ -1,7 +1,8 @@
 """Menu principal (refonte du 15/12/2026, plan validé par le mainteneur) :
 - « ⌂ Ma page » en tête ; un bloc « À faire » (seulement ce qui attend, avec son nombre) ;
 - six rubriques par tâche, chacune avec une icône : Membres, Argent, Courrier, Événements,
-  Administration, Mon espace (en dernier pour les responsables) ;
+  Administration, Mon espace (en dernier pour les responsables) ; puis « Paramètres » (thème,
+  mot de passe, double vérification) ;
 - une rubrique d'un seul lien devient un lien direct ; une seule rubrique ouverte à la fois ;
 - « En correction » et « Abandonnés » seulement s'il y a des courriers ;
 - Notifications hors du menu (la cloche suffit) ; Protection des données et site public en bas ;
@@ -49,7 +50,7 @@ def test_menu_bn_six_rubriques_au_plus_sans_doublon(compte_technique):
     menu = _menu(compte_technique)
     # Compte technique : ni fiche membre (pas de « Mon espace »), ni bureau de courrier (le
     # registre et le clavier goun sont dans Administration).
-    assert _titres(menu) == ["Membres", "Argent", "Événements", "Administration"]
+    assert _titres(menu) == ["Membres", "Argent", "Événements", "Administration", "Paramètres"]
     assert all(g.icone for g in menu)
     adresses = [(lien.url, lien.libelle) for g in menu for lien in _tous(g)]
     assert len(adresses) == len(set(adresses))
@@ -110,7 +111,7 @@ def test_ma_page_hors_des_rubriques(compte_technique):
 def test_menu_bureau_paroisse(monde):
     menu = _menu(monde["sec_p1"].compte)
     titres = _titres(menu)
-    assert titres[0] == "Membres" and titres[-1] == "Mon espace"
+    assert titres[0] == "Membres" and titres[-2:] == ["Mon espace", "Paramètres"]
     assert "Argent" in titres and "Courrier" in titres and "Administration" not in titres
     # « Vérifier un membre » d'abord (décision du 19/11/2026), listes et grades réunis.
     assert _libelles(_groupe(menu, "Membres")) == [
@@ -135,8 +136,8 @@ def test_etats_du_courrier_seulement_s_il_y_en_a(monde, monkeypatch):
 
 def test_menu_membre_simple(monde):
     menu = _menu(monde["m1"].compte)
-    assert _titres(menu) == ["Mon espace"]
-    assert menu[0].ouvert  # seule rubrique : ouverte d'office
+    assert _titres(menu) == ["Mon espace", "Paramètres"]
+    assert menu[0].ouvert  # seule vraie rubrique : ouverte d'office
     assert _libelles(menu[0]) == [
         "Ma fiche et mon parcours",
         "Ma photo",

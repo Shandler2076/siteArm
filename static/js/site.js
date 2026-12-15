@@ -226,9 +226,10 @@
   /* Le mode choisi reste local au navigateur; le mode automatique est appliqué par le CSS
      selon les préférences système afin de suivre leurs changements sans recharger la page. */
   function initialiserTheme() {
-    var conteneur = document.querySelector(".selecteur-theme");
+    // Dans l'en-tête (visiteurs) ou dans la page « Paramètres » (membres connectés).
     var selecteur = document.getElementById("theme-selection");
-    if (!conteneur || !selecteur) return;
+    if (!selecteur) return;
+    var conteneur = selecteur.closest(".selecteur-theme") || selecteur.parentNode;
     var themes = ["auto", "clair", "sombre", "contraste", "sepia"];
     var theme = document.documentElement.dataset.theme || "clair";
     selecteur.value = themes.indexOf(theme) !== -1 ? theme : "clair";

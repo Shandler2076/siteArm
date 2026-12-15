@@ -29,7 +29,11 @@ De haut en bas :
 | **Administration** (BN) | Bureaux et droits (actions à valider, installer un bureau, bureaux en place, fonctions et droits, mandats à corriger ou à échéance, déléguer une validation — guide 14), journal, réglages (cotisations, numéros des trésoriers, registre des courriers, clavier goun) |
 | **Mon espace** | Ma fiche et mon parcours, ma photo, mes coordonnées, mes cotisations, payer (mobile money), mes événements, mes courriers |
 
-5. **En bas** : « Protection de vos données » et « Voir le site public » (la page d'accueil du
+5. **Paramètres** (engrenage) : le **thème du site** (clair, automatique, sombre, contraste
+   élevé, sépia ; retenu sur l'appareil utilisé), le **changement de mot de passe**, et l'état de
+   la **double vérification** pour les comptes concernés. Les visiteurs non connectés choisissent
+   le thème dans l'en-tête.
+6. **En bas** : « Protection de vos données » et « Voir le site public » (la page d'accueil du
    site, qui indique « Vous êtes connecté »).
 
 Les **notifications** sont sous la **cloche** 🔔 de l'en-tête.

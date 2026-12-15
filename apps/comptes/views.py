@@ -1,9 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth import views as auth_views
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.urls import reverse_lazy
 
 from apps.comptes.forms import FormulaireConnexion
+from apps.securite.services import doit_verifier
 
 
 class Connexion(auth_views.LoginView):
@@ -75,3 +77,16 @@ def protection_donnees(request):
         "protection_donnees.html",
         {"contact": getattr(settings, "CONTACT_DONNEES", "")},
     )
+
+
+@login_required
+def parametres(request):
+    """Paramètres personnels (15/12/2026) : thème du site, mot de passe, double vérification."""
+    double_verification = None
+    if doit_verifier(request.user):
+        from apps.securite.models import DoubleVerification
+
+        double_verification = (
+            DoubleVerification.objects.filter(compte=request.user, active=True).first() or False
+        )
+    return render(request, "comptes/parametres.html", {"double_verification": double_verification})
