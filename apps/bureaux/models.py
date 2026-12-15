@@ -30,6 +30,9 @@ class Fonction(models.Model):
     droit_evenements = models.BooleanField("événements nationaux", default=False)
     droit_grades = models.BooleanField("grades", default=False)
     droit_journal = models.BooleanField("journal", default=False)
+    # 15/12/2026 : photos de l'accueil et informations publiques (Président et Secrétaire
+    # national d'office ; d'autres fonctions nationales par cette case).
+    droit_publications = models.BooleanField("publications", default=False)
     duree_mandat_annees = models.PositiveSmallIntegerField("durée du mandat (années)", default=2)
     membre_du_bureau = models.BooleanField("membre du bureau", default=True)
     ordre = models.PositiveSmallIntegerField("ordre", default=0)

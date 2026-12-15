@@ -12,6 +12,7 @@ Pour : Président, Vice-président, Secrétaire national. Décisions du maintene
 | Préparer les reversements et enregistrer les envois | Trésorier national (son adjoint seulement si le poste est vacant) |
 | Valider les reversements | Président ou Secrétaire national (ou un délégué du Président) |
 | Gestion des membres, événements, grades, journal | Selon les cases de « Fonctions et droits » |
+| Publications (photos de l'accueil, informations — guide 15) | Président et Secrétaire national d'office ; les autres selon la case « Publications » |
 
 Les pouvoirs de la première ligne sont **inscrits dans le site** : aucune case ne peut les donner
 à une autre fonction.

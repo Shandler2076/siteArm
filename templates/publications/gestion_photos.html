@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titre %}Photos de l'accueil — Armée du Salut{% endblock %}
+{% block contenu %}
+<section class="carte">
+  <h1>Photos de l'accueil</h1>
+  <p class="aide">Ces photos défilent sur la page d'accueil, visible de tous. Le site les réduit à une taille raisonnable et retire les données cachées (position GPS, appareil, date).</p>
+
+  <form method="post" enctype="multipart/form-data" class="carte carte--interne">{% csrf_token %}
+    <input type="hidden" name="action" value="ajouter">
+    <h2>Ajouter une photo</h2>
+    <label class="champ champ--requis"><span>Photo (JPEG ou PNG)</span><input type="file" name="fichier" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required></label>
+    <label class="champ champ--requis"><span>Légende (décrit la photo)</span><input name="legende" maxlength="200" required placeholder="Ex. Membres en tenue lors de la fête annuelle"></label>
+    <label class="champ"><span>Crédit photo (affiché sous le diaporama)</span><input name="credit" maxlength="120" placeholder="Ex. Fête annuelle 2026 — Région Toffin (photo JFK Photographie)"></label>
+    <label class="option-ligne"><input type="checkbox" name="accord" required> J'atteste avoir l'accord des personnes photographiées (protection des données).</label>
+    <button class="bouton" type="submit">Publier la photo</button>
+  </form>
+
+  <h2>Photos publiées · {{ photos|length }}</h2>
+  <div class="photos-accueil">
+    {% for p in photos %}
+    <form method="post" class="photo-accueil{% if not p.visible %} photo-accueil--masquee{% endif %}">{% csrf_token %}
+      <input type="hidden" name="photo" value="{{ p.pk }}">
+      <img src="{% url 'publications:photo' p.pk %}" alt="{{ p.legende }}" loading="lazy">
+      <label class="champ"><span>Légende</span><input name="legende" maxlength="200" value="{{ p.legende }}"></label>
+      <label class="champ"><span>Crédit</span><input name="credit" maxlength="120" value="{{ p.credit }}"></label>
+      <div class="photo-accueil__ligne">
+        <label class="champ"><span>Ordre</span><input name="ordre" type="number" min="0" value="{{ p.ordre }}"></label>
+        <label class="option-ligne"><input type="checkbox" name="visible"{% if p.visible %} checked{% endif %}> Visible</label>
+      </div>
+      <div class="photo-accueil__ligne">
+        <button class="bouton" type="submit" name="action" value="modifier">Enregistrer</button>
+        <button class="bouton bouton--discret" type="submit" name="action" value="supprimer" data-confirmer="Retirer définitivement cette photo ?">Retirer</button>
+      </div>
+    </form>
+    {% empty %}<p>Aucune photo publiée.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

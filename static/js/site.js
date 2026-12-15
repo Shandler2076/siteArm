@@ -320,10 +320,13 @@
       points.appendChild(b);
       return b;
     });
+    var legende = bloc.closest("figure") && bloc.closest("figure").querySelector("figcaption");
     function montrer(n) {
       images[i].classList.remove("visible"); boutons[i].classList.remove("actif");
       i = n;
       images[i].classList.add("visible"); boutons[i].classList.add("actif");
+      // La légende suit la photo affichée (photos publiées par le BNC, 15/12/2026).
+      if (legende && images[i].dataset.legende) legende.textContent = images[i].dataset.legende;
     }
     function relancer() {
       clearInterval(minuteur);
@@ -415,8 +418,27 @@
     });
   }
 
+  /* Barre G, I, S des informations (15/12/2026) : mêmes marques que le courrier. */
+  function barreMiseEnForme(barre) {
+    var zone = barre.closest("form").querySelector('textarea[name="' + barre.dataset.cible + '"]');
+    if (!zone) return;
+    barre.querySelectorAll("[data-mise-en-forme]").forEach(function (b) {
+      b.addEventListener("mousedown", function (e) { e.preventDefault(); });
+      b.addEventListener("click", function () {
+        var marque = { gras: "**", italique: "*", souligne: "__" }[b.dataset.miseEnForme];
+        var d = zone.selectionStart, f = zone.selectionEnd;
+        while (d < f && /\s/.test(zone.value[d])) d++;
+        while (f > d && /\s/.test(zone.value[f - 1])) f--;
+        if (d === f) { zone.focus(); return; }
+        zone.setRangeText(marque + zone.value.slice(d, f) + marque, d, f, "select");
+        zone.focus();
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initialiserTheme();
+    document.querySelectorAll(".outils-texte[data-cible]").forEach(barreMiseEnForme);
     document.querySelectorAll("#menu").forEach(menuFluide);
     document.querySelectorAll(".tuile__valeur, .vitrine-chiffres strong, .stat .nombre, .resultat__nombre").forEach(compter);
     document.querySelectorAll(".diaporama").forEach(diaporama);

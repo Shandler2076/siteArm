@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titre %}Informations — Armée du Salut{% endblock %}
+{% block contenu %}
+<section class="carte">
+  <h1>Informations</h1>
+  <p class="aide">Les informations s'affichent tout en bas de la page d'accueil, visibles de tous (connectés ou non) : les épinglées d'abord, puis les plus récentes. N'y mettez rien de personnel sans l'accord des personnes concernées.</p>
+  <form method="post" enctype="multipart/form-data" class="carte carte--interne">{% csrf_token %}
+    <h2>Nouvelle information</h2>
+    {% include "publications/_formulaire_information.html" %}
+    <button class="bouton" type="submit">Publier</button>
+  </form>
+
+  <h2>Informations publiées · {{ informations|length }}</h2>
+  <div class="tableau-defilant"><table class="tableau">
+    <thead><tr><th>Titre</th><th>Publiée le</th><th>État</th><th></th></tr></thead>
+    <tbody>{% for info in informations %}
+      <tr><td>{% if info.epinglee %}★ {% endif %}{{ info.titre }}</td><td>{{ info.date_publication|date:"d/m/Y" }}</td>
+        <td>{% if not info.visible %}Masquée{% elif info.date_fin and info.date_fin < aujourdhui %}Terminée{% else %}Visible{% if info.date_fin %} jusqu'au {{ info.date_fin|date:"d/m/Y" }}{% endif %}{% endif %}</td>
+        <td><a href="{% url 'publications:gestion_information' info.pk %}">Modifier</a></td></tr>
+    {% empty %}<tr><td colspan="4">Aucune information publiée.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

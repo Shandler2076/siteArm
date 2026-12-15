@@ -29,7 +29,20 @@ def _vitrine(request):
         "circuits": Circuit.objects.filter(active=True).count(),
         "paroisses": Paroisse.objects.filter(active=True).count(),
     }
-    return render(request, "vitrine.html", {"chiffres": chiffres})
+    from apps.publications.services import informations_publiques, photos_visibles
+
+    infos = informations_publiques()
+    return render(
+        request,
+        "vitrine.html",
+        {
+            "chiffres": chiffres,
+            "photos": photos_visibles(),
+            # Informations en bas de l'accueil (15/12/2026) : les 5 premières, puis « toutes ».
+            "informations": infos[:5],
+            "autres_informations": infos.count() > 5,
+        },
+    )
 
 
 def accueil(request):

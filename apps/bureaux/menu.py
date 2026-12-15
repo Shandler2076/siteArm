@@ -344,8 +344,19 @@ def construire_menu(request) -> list[Groupe]:
             Lien("Registre des courriers", reverse("courrier:bn_registre")),
             Lien("Clavier goun", reverse("courrier:bn_clavier")),
         ]
+    publications = []
+    if user.has_perm("publications.publier"):
+        publications = [
+            Lien("Photos de l'accueil", reverse("publications:gestion_photos")),
+            Lien(
+                "Informations",
+                reverse("publications:gestion_informations"),
+                prefixes=("/publications/informations/",),
+            ),
+        ]
     administration = (
         avec_section(bureaux, "Bureaux et droits")
+        + avec_section(publications, "Publications")
         + avec_section(controle, "Contrôle")
         + avec_section(reglages, "Réglages")
     )

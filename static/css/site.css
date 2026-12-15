@@ -1190,3 +1190,25 @@ a.bouton { text-decoration: none; text-align: center; }
 .parametres__theme label { font-weight: 600; }
 .parametres__theme select { padding: 10px 12px; font-size: 1rem; border: 1px solid var(--bordure-forte);
   border-radius: 8px; background: var(--champ, #fff); color: var(--texte); }
+/* Publications (15/12/2026) : informations en bas de l'accueil, gestion des photos. */
+.informations__liste { max-height: 560px; overflow-y: auto; display: grid; gap: 12px; padding-right: 4px;
+  scroll-snap-type: y proximity; }
+.information { padding: 14px 16px; border: 1px solid var(--bordure); border-left: 5px solid var(--or);
+  border-radius: 12px; background: var(--carte); scroll-snap-align: start; }
+.information--epinglee { border-left-color: var(--bordeaux); background: var(--surface-legere); }
+.information h3 { margin: 2px 0 6px; font-size: 1.1rem; }
+.information h3 a { color: var(--marine-texte); text-decoration: none; }
+.information h3 a:hover { text-decoration: underline; }
+.information p { margin: 4px 0; }
+.information__date { color: var(--gris); font-size: .85rem; margin: 0; }
+.information__epingle { color: var(--bordeaux); font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+.information-detail h1 { margin-top: 4px; }
+.information__image { display: block; max-width: 100%; height: auto; border-radius: 12px; margin: 12px 0; }
+.information__texte p { max-width: 70ch; }
+.photos-accueil { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.photo-accueil { padding: 10px; border: 1px solid var(--bordure); border-radius: 12px; background: var(--carte); }
+.photo-accueil img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
+.photo-accueil--masquee img { opacity: .4; filter: grayscale(1); }
+.photo-accueil__ligne { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.photo-accueil__ligne .champ { flex: 1 1 90px; }
+.pagination { display: flex; gap: 14px; justify-content: center; align-items: center; }

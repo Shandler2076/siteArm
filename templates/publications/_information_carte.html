@@ -1,0 +1,6 @@
+<article class="information{% if info.epinglee %} information--epinglee{% endif %}">
+  <p class="information__date">{% if info.epinglee %}<span class="information__epingle">À la une</span> · {% endif %}{{ info.date_publication|date:"d/m/Y" }}</p>
+  <h3><a href="{% url 'publications:information' info.pk %}">{{ info.titre }}</a></h3>
+  <p>{{ info.resume|truncatewords:32 }}</p>
+  <p><a href="{% url 'publications:information' info.pk %}">Lire la suite →</a></p>
+</article>

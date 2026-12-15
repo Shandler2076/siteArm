@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "apps.evenements",
     "apps.tresorerie",
     "apps.courrier",
+    "apps.publications",
     "axes",
 ]
 

@@ -124,6 +124,13 @@ par identifiant (matricule) et mot de passe personnel.
     (fête annuelle), où des membres sont reconnaissables. Publiées seulement avec l'**accord des
     personnes photographiées** (et des **parents** pour les enfants) et du photographe ; sans nom,
     matricule ni autre donnée. Retrait sur simple demande d'une personne photographiée.
+    Ces photos sont publiées depuis le site par le Président et le Secrétaire national (ou un
+    responsable du Bureau National de Commandement qui en a reçu le droit « Publications ») : la
+    personne qui publie atteste l'accord des personnes ; le site retire les données cachées des
+    photos (position GPS, appareil, date) et garde trace de chaque publication au journal.
+    La même page présente des **informations** (actualités du mouvement : annonces, collectes,
+    réunions), publiques, rédigées par ces mêmes responsables ; elles ne doivent contenir aucune
+    donnée personnelle sans l'accord des personnes concernées.
 
 Évolutions prévues, dans les mêmes finalités : suivi des **grades** et de l'éligibilité aux passages de
 grade, **activités et présences**, **communication** interne (messages officiels, documents). Toute
@@ -211,6 +218,7 @@ Aucune donnée n'est **vendue, louée ou cédée** à des tiers.
 | Sauvegardes | Rotation automatique de l'hébergeur (environ 30 jours) ; sauvegardes chiffrées du BNC : les 10 dernières |
 | Demandes de validation (deux clés) : résumé de l'action, y compris le motif et la référence d'une sanction | Gardées comme le journal (5 ans, proposition), pour savoir qui a préparé et qui a validé |
 | Photos de la page d'accueil publique | Tant que l'accord des personnes est maintenu ; retrait sur demande |
+| Informations de la page d'accueil | Jusqu'à leur date de fin ou leur retrait par le Bureau National de Commandement |
 
 ### 3.9 Mesures de sécurité
 

@@ -7,6 +7,7 @@
     <h2>Réservé au Président et au Secrétaire national</h2>
     <p>Installer, remplacer ou pourvoir un bureau, régler ces droits, inscrire ou lever une sanction et enregistrer des membres : seuls le Président et le Secrétaire national le peuvent. Aucune case ne donne ces pouvoirs à une autre fonction.</p>
     <p>Cotisations spéciales : Président, Secrétaire national, Trésorier national et son adjoint. Reversements : le Trésorier national (son adjoint seulement si le poste est vacant).</p>
+    <p>Publications (photos de l'accueil et informations) : le Président et le Secrétaire national d'office ; la case « Publications » l'accorde à d'autres fonctions nationales.</p>
   </div>
   {% for valeur, libelle, fonctions in par_niveau %}
     <h2>{{ libelle }}</h2>
@@ -18,7 +19,7 @@
           {% for case, nom in cases_nationales %}<td>
             <form method="post">{% csrf_token %}
               <input type="hidden" name="fonction" value="{{ f.pk }}"><input type="hidden" name="case" value="{{ case }}">
-              <input type="checkbox" name="valeur" aria-label="{{ nom }} — {{ f.nom }}"{% if case == "droit_gerer" and f.droit_gerer or case == "droit_evenements" and f.droit_evenements or case == "droit_grades" and f.droit_grades or case == "droit_journal" and f.droit_journal %} checked{% endif %} data-soumettre-auto>
+              <input type="checkbox" name="valeur" aria-label="{{ nom }} — {{ f.nom }}"{% if case == "droit_gerer" and f.droit_gerer or case == "droit_evenements" and f.droit_evenements or case == "droit_grades" and f.droit_grades or case == "droit_journal" and f.droit_journal or case == "droit_publications" and f.droit_publications %} checked{% endif %} data-soumettre-auto>
               <noscript><button type="submit">OK</button></noscript>
             </form></td>{% endfor %}</tr>{% endfor %}</tbody>
       </table></div>

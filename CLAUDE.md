@@ -136,6 +136,12 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
   l'année d'intégration (`cotisations/regles.py::debut_cotisations`), pas depuis l'inscription.
   Événements : « passés » = tenus (convocations envoyées) ; « non aboutis » à part. Menu : lien
   « Accueil » (`/site/`) et « Ma page » dans Mon espace ; bouton « Voir » sur tout mot de passe (`static/js/site.js`).
+- Publications (15/12/2026, `apps/publications`, `services.py` SEUL point d'écriture) : photos du
+  diaporama de l'accueil (`PhotoAccueil`, stockage privé servi par `accueil/photos/<pk>/`, accord
+  attesté obligatoire, image nettoyée : EXIF retiré, 1920 px) et espace « Informations » en bas de
+  l'accueil (`Information`, épinglée, date de fin, image, PDF) ; droit `publications.publier` :
+  Président et Secrétaire national d'office, sinon case `droit_publications` ; menu Administration
+  → Publications ; guide 15.
 - Catégories : exclusives ; pas de signalement « catégorie » ; `statuts.admettre_comme_actif`
   (sympathisant → actif, BNC) et `corriger_categorie` (BN).
 
