@@ -1,0 +1,112 @@
+/* ============================================================
+   Logo 3D (en-tête de toutes les pages) + écran d'accueil animé
+   À charger APRÈS site.css et ameliorations-site.css
+   ============================================================ */
+
+/* ---------- 1. Pièce 3D réutilisable ----------
+   Deux faces (avant / arrière) + une tranche dorée faite de 10 disques empilés.
+   Le logo est posé sur un disque blanc (comme sur l'accueil) pour rester lisible
+   sur le fond marine. Réglages rapides : --taille, --epaisseur, --inclinaison. */
+.logo3d {
+  --taille: 48px;
+  --epaisseur: 8px;
+  /* Penché vers la gauche (rotateZ négatif), regard levé (rotateX positif),
+     légèrement tourné vers la gauche (rotateY négatif). */
+  --inclinaison: rotateX(10deg) rotateY(-12deg) rotateZ(-8deg);
+  position: relative; display: inline-block; flex: none;
+  width: var(--taille); height: var(--taille);
+  perspective: 520px; vertical-align: middle;
+}
+.logo3d__piece {
+  position: relative; display: block; width: 100%; height: 100%;
+  transform-style: preserve-3d;
+  transform: var(--inclinaison);
+  transition: transform .45s cubic-bezier(.2, .7, .2, 1);
+}
+.logo3d__tranche {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: linear-gradient(135deg, #F7D56A 0%, #C9A227 55%, #8F7216 100%);
+  transform: translateZ(calc(((var(--i) - 1) / 9 - .5) * var(--epaisseur)));
+}
+.logo3d__tranche:nth-child(1)  { --i: 1; }
+.logo3d__tranche:nth-child(2)  { --i: 2; }
+.logo3d__tranche:nth-child(3)  { --i: 3; }
+.logo3d__tranche:nth-child(4)  { --i: 4; }
+.logo3d__tranche:nth-child(5)  { --i: 5; }
+.logo3d__tranche:nth-child(6)  { --i: 6; }
+.logo3d__tranche:nth-child(7)  { --i: 7; }
+.logo3d__tranche:nth-child(8)  { --i: 8; }
+.logo3d__tranche:nth-child(9)  { --i: 9; }
+.logo3d__tranche:nth-child(10) { --i: 10; }
+.logo3d__face {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+  padding: 8%; border-radius: 50%; background: #fff; object-fit: contain;
+  box-shadow: inset 0 0 0 3px #C9A227;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+.logo3d__face--avant   { transform: translateZ(calc(var(--epaisseur) / 2)); }
+.logo3d__face--arriere { transform: rotateY(180deg) translateZ(calc(var(--epaisseur) / 2)); }
+
+/* ---------- 2. Logo dans l'en-tête, en haut à gauche de toutes les pages ---------- */
+.entete .logo3d { --taille: 52px; }
+.entete__marque a.marque-logo {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: #fff; text-decoration: none;
+}
+.marque-logo small { color: #F2C230; font-weight: 600; letter-spacing: .04em; }
+/* Au survol ou au focus clavier, la pièce se redresse et grossit un peu. */
+.marque-logo:hover .logo3d__piece,
+.marque-logo:focus-visible .logo3d__piece {
+  transform: rotateX(0) rotateY(0) rotateZ(0) scale(1.08);
+}
+@media (max-width: 520px) { .entete .logo3d { --taille: 44px; } }
+
+/* ---------- 3. Écran d'accueil (une seule fois par visite) ---------- */
+.splash { display: none; }
+html.avec-splash .splash { display: flex; }
+
+.splash {
+  position: fixed; inset: 0; z-index: 1000;
+  align-items: center; justify-content: center; cursor: pointer;
+  background: radial-gradient(circle at 50% 42%, #22396A 0%, #14284B 55%, #0B1830 100%);
+  color: #fff;
+}
+.splash__contenu {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 40px; padding: 24px; text-align: center;
+}
+.splash .logo3d {
+  --taille: min(46vw, 220px);
+  --epaisseur: 24px;
+  --inclinaison: none;
+  animation: splash-entree .5s ease-out both;
+}
+/* Halo doré qui « clignote » doucement : 3 pulsations, sans jamais s'éteindre
+   complètement (bien en dessous de 3 éclats par seconde, donc sans risque pour les
+   personnes sensibles aux flashs). */
+.splash .logo3d::before {
+  content: ""; position: absolute; inset: -35%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 194, 48, .55) 0%, rgba(242, 194, 48, 0) 65%);
+  animation: splash-halo .9s ease-in-out .2s 3 both;
+}
+/* Un tour complet à 360° autour de l'axe vertical. */
+.splash .logo3d__piece {
+  animation: splash-tour 1.7s cubic-bezier(.45, .05, .25, 1) .3s both;
+}
+.splash__devise {
+  margin: 0; font-family: var(--titre, "Poppins", system-ui, sans-serif);
+  font-weight: 800; font-size: clamp(1.1rem, 4.5vw, 1.8rem); letter-spacing: .16em;
+  color: #F2C230;
+  animation: splash-devise .7s ease-out 1.3s both;
+}
+.splash--sortie { animation: splash-sortie .45s ease-in both; pointer-events: none; }
+
+@keyframes splash-entree { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes splash-tour   { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+@keyframes splash-halo   { 0%, 100% { opacity: .25; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes splash-devise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes splash-sortie { to { opacity: 0; visibility: hidden; } }
+
+/* Personnes qui demandent de réduire les animations, et impression : pas d'écran d'accueil. */
+@media (prefers-reduced-motion: reduce) { .splash { display: none !important; } }
+@media print { .splash { display: none !important; } }

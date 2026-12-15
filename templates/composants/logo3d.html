@@ -1,0 +1,16 @@
+{% comment %}
+  Composant « logo 3D » — à enregistrer dans templates/composants/logo3d.html
+
+  Utilisation :
+    {% include "composants/logo3d.html" %}
+    {% include "composants/logo3d.html" with classe="logo3d--splash" %}
+
+  Le logo est décoratif ici (aria-hidden) : le texte accessible est porté par le lien
+  qui l'entoure (aria-label="Armée du Salut Bénin, accueil").
+{% endcomment %}{% load static %}<span class="logo3d {{ classe }}" aria-hidden="true">
+  <span class="logo3d__piece">
+    <span class="logo3d__tranche"></span><span class="logo3d__tranche"></span><span class="logo3d__tranche"></span><span class="logo3d__tranche"></span><span class="logo3d__tranche"></span><span class="logo3d__tranche"></span><span class="logo3d__tranche"></span><span class="logo3d__tranche"></span><span class="logo3d__tranche"></span><span class="logo3d__tranche"></span>
+    <img class="logo3d__face logo3d__face--avant" src="{% static 'img/logo-armee-du-salut.png' %}" alt="" decoding="async">
+    <img class="logo3d__face logo3d__face--arriere" src="{% static 'img/logo-armee-du-salut.png' %}" alt="" decoding="async">
+  </span>
+</span>

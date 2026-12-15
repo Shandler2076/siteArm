@@ -5,17 +5,51 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#14284B">
   <title>{% block titre %}Armée du Salut — Bénin{% endblock %}</title>
+  <meta name="description" content="Site de l'Armée du Salut du Bénin (Congrégation Chérubins et Séraphins Mont-Sion) : mission, organisation et espace des membres.">
+  {# Site d'essai : pas d'indexation par les moteurs de recherche (s'enlève seul au lancement). #}
+  {% if site_demo %}<meta name="robots" content="noindex, nofollow">{% endif %}
+  {# Aperçu du lien partagé (WhatsApp, Facebook…). #}
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Armée du Salut du Bénin">
+  <meta property="og:description" content="Foi – Amour – Justice">
+  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+  <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/logo-armee-du-salut.png' %}">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <link rel="stylesheet" href="{% static 'css/ameliorations-site.css' %}">
+  <link rel="stylesheet" href="{% static 'css/logo3d-splash.css' %}">
+  {# Écran d'accueil animé : pour tout le monde, avant la page d'accueil seulement (15/12/2026). #}
+  {# Fichier du site (CSP « self »), chargé SANS defer ni async : rien ne s'affiche avant lui. #}
+  {% url 'accueil' as adresse_accueil %}{% url 'accueil_du_site' as adresse_site %}
+  {% if request.path == adresse_accueil or request.path == adresse_site %}<script src="{% static 'js/splash.js' %}"></script>{% endif %}
 </head>
 <body>
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+  {% if request.path == adresse_accueil or request.path == adresse_site %}
+  <div class="splash" id="splash" aria-hidden="true">
+    <div class="splash__contenu">
+      {% include "composants/logo3d.html" %}
+      <p class="splash__devise">FOI – AMOUR – JUSTICE</p>
+    </div>
+  </div>
+  {% endif %}
   <div class="filigrane" aria-hidden="true" style="background-image: url('{% static 'img/logo-armee-du-salut.png' %}')"></div>
   {% if site_demo %}<div class="bandeau-essai">Site d'essai — données fictives uniquement. N'enregistrez aucun vrai membre.</div>{% endif %}
   <header class="entete">
     {% if afficher_menu %}<button type="button" class="bouton-menu" aria-controls="menu" aria-expanded="false" data-action="menu">☰ <span>Menu</span></button>{% endif %}
     <div class="entete__marque">
-      <span class="entete__filet"></span>
-      <span>Armée du Salut <small>Bénin</small></span>
+      <a class="marque-logo" href="{{ adresse_accueil }}" aria-label="Armée du Salut Bénin, accueil">{% include "composants/logo3d.html" %}<span>Armée du Salut <small>Bénin</small></span></a>
     </div>
+    {% if not user.is_authenticated %}
+    <nav class="entete__nav" aria-label="Navigation principale">
+      <ul>
+        <li><a href="{{ adresse_accueil }}"{% if request.path == adresse_accueil %} aria-current="page"{% endif %}>Accueil</a></li>
+        <li><a href="{{ adresse_accueil }}#mission">Notre mission</a></li>
+        <li><a href="{{ adresse_accueil }}#organisation">Organisation</a></li>
+        <li><a href="{{ adresse_accueil }}#espace-membres">Espace membres</a></li>
+      </ul>
+    </nav>
+    {% endif %}
     {% if user.is_authenticated %}
       <div class="entete__actions">
         <a class="cloche" href="{% url 'notifications:liste' %}" aria-label="Notifications">🔔{% if notifications_non_lues %}<span class="cloche__nombre">{{ notifications_non_lues }}</span>{% endif %}</a>
@@ -30,7 +64,7 @@
   </header>
   <div class="disposition{% if afficher_menu %} disposition--menu{% endif %}">
     {% if afficher_menu %}{% include "_menu.html" %}<div class="voile" data-action="fermer-menu"></div>{% endif %}
-    <main class="page">
+    <main class="page{% block classe_page %}{% endblock %}" id="contenu" tabindex="-1">
       {% if afficher_menu and not page_accueil %}
         <p class="retour-ligne"><a class="retour" href="{% url 'accueil' %}" data-action="retour">← Retour</a></p>
       {% endif %}
@@ -40,6 +74,7 @@
       {% block contenu %}{% endblock %}
     </main>
   </div>
+  {% block pied %}{% endblock %}
   <script src="{% static 'js/site.js' %}" defer></script>
 </body>
 </html>
