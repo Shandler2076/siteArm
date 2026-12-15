@@ -28,6 +28,12 @@
       {% include "evenements/_champ.html" with champ=form.sessions %}
     </div>
 
+    <label class="option-bouton option-bouton--orange"><input type="checkbox" name="avec_avis_membres" data-montre="bloc-avis"{% if form.avec_avis_membres.value %} checked{% endif %}{% if form.avec_avis_membres.field.disabled %} disabled{% endif %}>
+      <span><strong>{{ form.avec_avis_membres.label }}</strong><small>{{ form.avec_avis_membres.help_text }}</small></span></label>
+    <div class="option-bloc" id="bloc-avis">
+      {% include "evenements/_champ.html" with champ=form.nombre_membres_demandes %}
+    </div>
+
     <label class="option-bouton"><input type="checkbox" name="avec_autorisation" data-montre="bloc-autorisation"{% if form.avec_autorisation.value %} checked{% endif %}>
       <span><strong>{{ form.avec_autorisation.label }}</strong><small>{{ form.avec_autorisation.help_text }}</small></span></label>
     <div class="option-bloc" id="bloc-autorisation">

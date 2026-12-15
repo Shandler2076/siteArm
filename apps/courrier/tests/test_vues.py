@@ -1,9 +1,13 @@
+import datetime
 import io
 from html import unescape
+from zipfile import ZipFile
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
+from django.utils import timezone
+from docx import Document
 from pypdf import PdfReader
 
 from apps.bureaux.perimetre import Niveau, Unite
@@ -44,21 +48,28 @@ def envoye(bn):
 
 def test_parcours_complet_par_les_pages(bn):
     sn = _client(bn["sn"])
-    r = sn.get("/courrier/national/nouveau/")
-    assert r.status_code == 200 and "001-2026/CCOSECS-CNC/AS/BNC/SN" in _html(r)
+    url = "/courrier/national/nouveau/"
+    r = sn.get(url)
+    assert r.status_code == 200 and "Choisissez le type de document" in _html(r)
+    assert "001-2026/CCOSECS-CNC/AS/BNC/SN" not in _html(r)
+
+    r = sn.post(url, {"nouveau_type": "courrier"})
+    assert "001-2026/CCOSECS-CNC/AS/BNC/SN" in _html(r)
+    assert "Commencer la rédaction" in _html(r)
+
+    donnees = {
+        "type_document": "courrier",
+        "mode": "redige",
+        "lieu": "Porto-Novo",
+        "objet": "Réunion du bureau",
+        "texte": "Texte du courrier.",
+        "bureaux": [f"paroisse-{bn['P1'].pk}"],
+        "membres": [str(bn["m4"].pk)],
+    }
+    r = sn.post(url, donnees | {"action_etape": "redaction"})
+    assert "Langue de rédaction" in _html(r)
     assert "Clavier goun" in _html(r)
-    r = sn.post(
-        "/courrier/national/nouveau/",
-        {
-            "nature": "lettre",
-            "mode": "redige",
-            "lieu": "Porto-Novo",
-            "objet": "Réunion du bureau",
-            "texte": "Texte du courrier.",
-            "bureaux": [f"paroisse-{bn['P1'].pk}"],
-            "membres": [str(bn["m4"].pk)],
-        },
-    )
+    r = sn.post(url, donnees | {"action_etape": "preparer"})
     c = Courrier.objects.get()
     assert r.status_code == 302 and c.destinataires.count() == 2
     pres = _client(bn["president"])
@@ -81,11 +92,131 @@ def test_parcours_complet_par_les_pages(bn):
     assert "Suivi des destinataires" in _html(sn.get(f"/courrier/c/{c.pk}/"))
 
 
+def test_nouveau_courrier_selection_personnelle_et_retour_conservent_les_saisies(bn):
+    sn = _client(bn["sn"])
+    url = "/courrier/national/nouveau/"
+    r = sn.post(url, {"nouveau_type": "lettre-personnelle"})
+    contenu = _html(r)
+    assert "Coordonnées de l’expéditeur" in contenu
+    assert "Numéro d'ordre" not in contenu
+    assert "Commencer la rédaction" in contenu
+
+    donnees = {
+        "type_document": "lettre-personnelle",
+        "action_etape": "redaction",
+        "lieu": "Porto-Novo",
+        "adresse_expediteur": "Adresse conservée",
+        "formule_appel": "Chers amis",
+        "introduction": "Introduction conservée",
+        "developpement": "Développement conservé",
+        "conclusion": "Conclusion conservée",
+        "objet": "Objet conservé",
+        "texte": "Texte conservé",
+        "langue": "gun",
+    }
+    redaction = _html(sn.post(url, donnees))
+    assert "Clavier goun" in redaction
+    assert "Objet conservé" in redaction and "Texte conservé" in redaction
+    assert 'name="langue" value="gun" checked' in redaction
+
+    retour = _html(sn.post(url, donnees | {"action_etape": "parametres"}))
+    assert "Adresse conservée" in retour
+    assert "Introduction conservée" in retour
+    assert "Objet conservé" in retour
+
+
+def test_erreur_de_preparation_garde_le_brouillon(bn):
+    sn = _client(bn["sn"])
+    r = sn.post(
+        "/courrier/national/nouveau/",
+        {
+            "type_document": "courrier",
+            "action_etape": "preparer",
+            "lieu": "Porto-Novo",
+            "objet": "",
+            "texte": "Brouillon à conserver après erreur",
+            "bureaux": [f"paroisse-{bn['P1'].pk}"],
+        },
+    )
+    contenu = _html(r)
+    assert r.status_code == 200 and "L'objet du courrier est obligatoire." in contenu
+    assert "Brouillon à conserver après erreur" in contenu
+    assert 'data-etape="redaction" hidden' not in contenu
+    assert not Courrier.objects.exists()
+
+
+def test_page_detail_programme_et_annule_un_envoi(bn):
+    c = s.preparer(
+        unite=NATIONAL,
+        nature="lettre",
+        objet="Courrier différé",
+        texte="Texte",
+        bureaux=[f"paroisse-{bn['P1'].pk}"],
+        par=bn["sn"].compte,
+    )
+    sn = _client(bn["sn"])
+    detail = sn.get(f"/courrier/c/{c.pk}/")
+    assert detail.status_code == 200
+    assert "Programmer l’envoi différé" in _html(detail)
+
+    quand = timezone.now() + datetime.timedelta(days=2)
+    r = sn.post(
+        f"/courrier/c/{c.pk}/action/",
+        {
+            "action": "planifier",
+            "date_envoi_programmee": quand.strftime("%Y-%m-%dT%H:%M"),
+        },
+    )
+    assert r.status_code == 302
+    c.refresh_from_db()
+    assert c.date_envoi_programmee is not None
+    assert "Envoi différé prévu" in _html(sn.get(f"/courrier/c/{c.pk}/"))
+
+    r = sn.post(
+        f"/courrier/c/{c.pk}/action/",
+        {"action": "annuler_programmation"},
+    )
+    assert r.status_code == 302
+    c.refresh_from_db()
+    assert c.date_envoi_programmee is None
+
+
 @pytest.mark.parametrize("qui", ["m1", "m2", "chef"])
 def test_courrier_invisible_hors_destinataires(envoye, bn, qui):
     c = _client(bn[qui])
     for url in (f"/courrier/c/{envoye.pk}/", f"/courrier/c/{envoye.pk}.pdf"):
         assert c.get(url).status_code == 404
+
+
+def test_export_docx_garde_le_perimetre_du_pdf(envoye, bn):
+    envoye.forme = "lettre_services"
+    envoye.save(update_fields=["forme"])
+    r = _client(bn["sec_p1"]).get(f"/courrier/c/{envoye.pk}.docx")
+    assert r.status_code == 200 and "attachment" in r["Content-Disposition"]
+    document = Document(io.BytesIO(r.content))
+    textes = [p.text for p in document.paragraphs]
+    textes.extend(
+        cell.text
+        for table in document.tables
+        for ligne in table.rows
+        for cell in ligne.cells
+    )
+    textes.extend(p.text for p in document.sections[0].header.paragraphs)
+    textes = " ".join(textes)
+    assert "Authenticité" in textes and envoye.nom_signataire in textes
+    with ZipFile(io.BytesIO(r.content)) as archive:
+        images = [nom for nom in archive.namelist() if nom.startswith("word/media/")]
+    assert len(images) >= 4
+    for qui in ("m1", "m2", "chef"):
+        assert _client(bn[qui]).get(f"/courrier/c/{envoye.pk}.docx").status_code == 404
+
+
+def test_courrier_standard_n_a_pas_d_export_word(envoye, bn):
+    client = _client(bn["sec_p1"])
+    assert client.get(f"/courrier/c/{envoye.pk}.docx").status_code == 404
+    detail = client.get(f"/courrier/c/{envoye.pk}/")
+    assert detail.status_code == 200
+    assert f"/courrier/c/{envoye.pk}.docx" not in detail.content.decode()
 
 
 def test_boite_d_un_autre_bureau_refusee(bn, client_technique):
@@ -223,6 +354,74 @@ def test_transmission_par_la_page(bn):
     assert Destinataire.objects.filter(courrier=c, membre=bn["m1"]).exists()
     assert _client(bn["m1"]).get(f"/courrier/c/{c.pk}/").status_code == 200
     assert _client(bn["m2"]).get(f"/courrier/c/{c.pk}/").status_code == 404
+
+
+def test_transmission_ciblee_depuis_un_bureau_a_un_membre_seulement(bn):
+    circuit = Unite(Niveau.CIRCUIT, bn["Ekpe A"])
+    c = s.preparer(
+        unite=NATIONAL,
+        nature="lettre",
+        objet="Information confidentielle",
+        texte="À transmettre uniquement à la personne concernée.",
+        bureaux=[circuit.cle],
+        pieces=[image_signature("piece.png")],
+        par=bn["sn"].compte,
+    )
+    s.deposer_signature(bn["president"].compte, image_signature())
+    s.valider(c, par=bn["president"].compte)
+
+    chef = _client(bn["chef"])
+    page = _html(chef.get(f"/courrier/c/{c.pk}/"))
+    assert "Transmettre à des membres" in page
+    assert f"/courrier/{circuit.cle}/recherche/" in page
+    assert _client(bn["m1"]).get(f"/courrier/c/{c.pk}/").status_code == 404
+    chef.post(
+        f"/courrier/c/{c.pk}/action/",
+        {
+            "action": "transmettre_cibles",
+            "unite": circuit.cle,
+            "membres": [str(bn["m1"].pk)],
+        },
+    )
+    assert _client(bn["m1"]).get(f"/courrier/c/{c.pk}/").status_code == 200
+    assert _client(bn["m2"]).get(f"/courrier/c/{c.pk}/").status_code == 404
+    assert _client(bn["m3"]).get(f"/courrier/c/{c.pk}/").status_code == 404
+    piece = c.pieces.get()
+    assert _client(bn["m1"]).get(f"/courrier/c/{c.pk}/piece/{piece.pk}/").status_code == 200
+    assert _client(bn["m2"]).get(f"/courrier/c/{c.pk}/piece/{piece.pk}/").status_code == 404
+
+
+def test_correction_affiche_et_enregistre_les_membres_destinataires(bn):
+    c = s.preparer(
+        unite=NATIONAL,
+        nature="lettre",
+        objet="À corriger",
+        texte="Texte initial",
+        bureaux=[f"paroisse-{bn['P1'].pk}"],
+        membres=[bn["m1"]],
+        par=bn["sn"].compte,
+    )
+    sn = _client(bn["sn"])
+    sn.post(f"/courrier/c/{c.pk}/action/", {"action": "corriger"})
+    formulaire = _html(sn.get(f"/courrier/c/{c.pk}/modifier/"))
+    assert f'value="{bn["m1"].pk}"' in formulaire
+    sn.post(
+        f"/courrier/c/{c.pk}/modifier/",
+        {
+            "objet": "À corriger",
+            "texte": "Texte corrigé",
+            "lieu": "Porto-Novo",
+            "adresse": "À Monsieur le Chef",
+            "forme": "standard",
+            "membres": [str(bn["m2"].pk)],
+        },
+    )
+    assert not Destinataire.objects.filter(
+        courrier=c, membre=bn["m1"], actif=True
+    ).exists()
+    assert Destinataire.objects.filter(
+        courrier=c, membre=bn["m2"], actif=True
+    ).exists()
 
 
 def test_pages_bn_reservees(bn, envoye, client_technique):

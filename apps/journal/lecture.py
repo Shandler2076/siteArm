@@ -335,6 +335,37 @@ def lire(entrees) -> list[Ligne]:
                 d.get("presence"), d.get("presence")
             )
             return f"A pointé {m} : {etat} à « {d.get('nom')} »."
+        if a == j.AVIS_MEMBRES_CREE:
+            return (
+                f"A ouvert l'avis des membres pour « {d.get('nom')} » "
+                f"({d.get('nombre_demande')} demandé(s))."
+            )
+        if a == j.AVIS_QUOTA_REPARTI:
+            return f"A réparti le quota de l'avis entre {d.get('nombre_unites')} unité(s)."
+        if a == j.AVIS_CANDIDATS_SOUMIS:
+            return f"A transmis {d.get('nombre')} membre(s) volontaire(s) pour l'avis."
+        if a == j.AVIS_CENTRALISE:
+            return (
+                f"A centralisé {d.get('nombre')} membre(s) pour l'avis de « {d.get('nom', '')} »."
+            )
+        if a == j.AVIS_COMPLETE:
+            return f"A ajouté {m} à la liste consolidée de l'avis."
+        if a == j.AVIS_UNITE_RENVOYEE:
+            return (
+                f"A renvoyé l'étape {d.get('enfant')} pour correction "
+                f"(motif : {d.get('motif', '')})."
+            )
+        if a == j.AVIS_ELIGIBILITE_MODIFIEE:
+            return f"A modifié les critères d'éligibilité de la section « {d.get('session')} »."
+        if a == j.AVIS_REPARTITION_MODIFIEE:
+            return f"A affecté {m} à « {d.get('session')} »."
+        if a == j.AVIS_CLOTURE:
+            return (
+                "A clôturé la répartition définitive de l'événement "
+                f"({d.get('nombre')} membre(s))."
+            )
+        if a == j.AVIS_REOUVERTURE:
+            return "A rouvert la répartition de l'événement."
         if a == j.COURRIER_PREPARE:
             return f"A préparé le courrier « {d.get('objet', '')} » (en attente de signature)."
         if a == j.COURRIER_MODIFIE:
@@ -354,12 +385,32 @@ def lire(entrees) -> list[Ligne]:
             return f"A supprimé le courrier abandonné « {d.get('objet', '')} » (jamais envoyé)."
         if a == j.COURRIERS_PURGES:
             return f"A effacé {d.get('nombre', 0)} courrier(s) abandonné(s) depuis plus d'un mois."
+        if a == j.COURRIER_PROGRAMME:
+            objet = d.get("objet", "")
+            return f"A programmé l’envoi du courrier « {objet} » pour le {d.get('quand', '')}."
+        if a == j.COURRIER_PROGRAMMATION_ANNULEE:
+            return f"A annulé l’envoi différé du courrier « {d.get('objet', '')} »."
+        if a == j.COURRIER_PROGRAMME_ECHEC:
+            objet = d.get("objet", "")
+            return f"Envoi différé non effectué pour « {objet} » : {d.get('motif', '')}"
         if a == j.COURRIER_ENVOYE:
             return f"A signé et envoyé le courrier n° {d.get('numero')} « {d.get('objet', '')} »."
         if a == j.COURRIER_ACCUSE:
             return "A confirmé la réception d'un courrier (« Courrier reçu »)."
         if a == j.COURRIER_TRANSMIS:
             return f"A transmis un communiqué à {d.get('nombre', 0)} membre(s) de la paroisse."
+        if a == j.COURRIER_TRANSFERE:
+            bureau = unites.get(e.unite, e.unite or "un bureau")
+            return (
+                f"A transmis le courrier « {d.get('objet', '')} » à "
+                f"{d.get('nombre', 0)} membre(s) depuis {bureau}."
+            )
+        if a == j.COURRIER_DESTINATAIRES_MODIFIES:
+            ajoutes, retires = len(d.get("ajoutes", [])), len(d.get("retires", []))
+            return (
+                f"A modifié les destinataires du courrier « {d.get('objet', '')} » avant "
+                f"signature ({ajoutes} ajouté(s), {retires} retiré(s))."
+            )
         if a == j.SIGNATURE_DEPOSEE:
             if d.get("remplacement"):
                 return "A remplacé l'image de sa signature."

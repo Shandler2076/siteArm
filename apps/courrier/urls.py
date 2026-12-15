@@ -23,6 +23,7 @@ urlpatterns = [
         name="apercu_modification_pdf",
     ),
     path("c/<int:pk>.pdf", views.pdf, name="pdf"),
+    path("c/<int:pk>.docx", views.docx, name="docx"),
     path("c/<int:pk>/original/", views.original, name="original"),
     path("c/<int:pk>/piece/<int:piece_pk>/", views.piece, name="piece"),
     path("<str:cle>/recus/", views.recus, name="recus"),

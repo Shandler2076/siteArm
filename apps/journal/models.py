@@ -42,6 +42,16 @@ EVENEMENT_ANNULE = "evenement_annule"
 CONVOCATION = "convocation"
 CONVOCATION_RETIREE = "convocation_retiree"
 PRESENCE = "presence"
+AVIS_MEMBRES_CREE = "avis_membres_cree"
+AVIS_QUOTA_REPARTI = "avis_quota_reparti"
+AVIS_CANDIDATS_SOUMIS = "avis_candidats_soumis"
+AVIS_CENTRALISE = "avis_centralise"
+AVIS_COMPLETE = "avis_complete"
+AVIS_UNITE_RENVOYEE = "avis_unite_renvoyee"
+AVIS_ELIGIBILITE_MODIFIEE = "avis_eligibilite_modifiee"
+AVIS_REPARTITION_MODIFIEE = "avis_repartition_modifiee"
+AVIS_CLOTURE = "avis_cloture"
+AVIS_REOUVERTURE = "avis_reouverture"
 VERSEMENT_MOBILE_MONEY = "versement_mobile_money"
 COTISATION_SPECIALE = "cotisation_speciale"
 CONTRIBUTION = "contribution"
@@ -61,6 +71,8 @@ COURRIER_RENVOYE = "courrier_renvoye"
 COURRIER_ENVOYE = "courrier_envoye"
 COURRIER_ACCUSE = "courrier_accuse"
 COURRIER_TRANSMIS = "courrier_transmis"
+COURRIER_TRANSFERE = "courrier_transfere"
+COURRIER_DESTINATAIRES_MODIFIES = "courrier_destinataires_modifies"
 SIGNATURE_DEPOSEE = "signature_deposee"
 CLAVIER_MODIFIE = "clavier_modifie"
 COURRIER_EN_CORRECTION = "courrier_en_correction"
@@ -68,6 +80,9 @@ COURRIER_SOUMIS = "courrier_soumis"
 COURRIER_REPRIS = "courrier_repris"
 COURRIER_SUPPRIME = "courrier_supprime"
 COURRIERS_PURGES = "courriers_purges"
+COURRIER_PROGRAMME = "courrier_programme"
+COURRIER_PROGRAMMATION_ANNULEE = "courrier_programmation_annulee"
+COURRIER_PROGRAMME_ECHEC = "courrier_programme_echec"
 RECHERCHE_MATRICULE = "recherche_matricule"
 TITULAIRE_REMPLACE = "titulaire_remplace"
 POSTE_POURVU = "poste_pourvu"
@@ -84,6 +99,8 @@ LIBELLES = {
     COURRIER_ENVOYE: "Courrier signé et envoyé",
     COURRIER_ACCUSE: "Courrier reçu (accusé)",
     COURRIER_TRANSMIS: "Communiqué transmis aux membres",
+    COURRIER_TRANSFERE: "Courrier transmis à des membres ciblés",
+    COURRIER_DESTINATAIRES_MODIFIES: "Destinataires du courrier modifiés avant signature",
     SIGNATURE_DEPOSEE: "Signature déposée",
     CLAVIER_MODIFIE: "Clavier goun modifié",
     COURRIER_EN_CORRECTION: "Courrier mis en correction",
@@ -149,6 +166,16 @@ LIBELLES = {
     CONVOCATION: "Convocation",
     CONVOCATION_RETIREE: "Convocation retirée",
     PRESENCE: "Présence pointée",
+    AVIS_MEMBRES_CREE: "Avis des membres ouvert",
+    AVIS_QUOTA_REPARTI: "Quota de l'avis réparti",
+    AVIS_CANDIDATS_SOUMIS: "Membres volontaires soumis",
+    AVIS_CENTRALISE: "Avis centralisé",
+    AVIS_COMPLETE: "Liste de l'avis complétée par le BNC",
+    AVIS_UNITE_RENVOYEE: "Étape de l'avis renvoyée pour correction",
+    AVIS_ELIGIBILITE_MODIFIEE: "Critères d'éligibilité modifiés",
+    AVIS_REPARTITION_MODIFIEE: "Répartition des membres modifiée",
+    AVIS_CLOTURE: "Répartition définitive clôturée",
+    AVIS_REOUVERTURE: "Répartition rouverte par le BNC",
 }
 
 

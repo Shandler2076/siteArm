@@ -6,17 +6,28 @@ Les invitations partent directement du Bureau National de Commandement vers la p
 import datetime
 import re
 
+from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from apps.bureaux.models import Niveau
+from apps.bureaux.perimetre import Unite, peut_gerer_avis_evenement
 from apps.evenements.models import (
+    AffectationSectionAvis,
+    AvisEvenement,
+    CandidatureAvis,
     Convocation,
+    EtatAvis,
     EtatEvenement,
+    EtatUniteAvis,
     Evenement,
     Formule,
     Presence,
+    RegleSectionAvis,
     Role,
+    SelectionAvis,
     Session,
+    UniteAvis,
 )
 
 ACTIONS = {
@@ -26,6 +37,16 @@ ACTIONS = {
     "convocation": "convocation",
     "retrait": "convocation_retiree",
     "presence": "presence",
+    "avis_cree": "avis_membres_cree",
+    "quota": "avis_quota_reparti",
+    "candidats": "avis_candidats_soumis",
+    "centralisation": "avis_centralise",
+    "complement": "avis_complete",
+    "retour": "avis_unite_renvoyee",
+    "eligibilite": "avis_eligibilite_modifiee",
+    "repartition": "avis_repartition_modifiee",
+    "cloture": "avis_cloture",
+    "reouverture": "avis_reouverture",
 }
 
 
@@ -37,10 +58,10 @@ class EvenementRefuse(Exception):
     """Opération refusée ; le message s'affiche tel quel."""
 
 
-def _journal(par, action, **details):
+def _journal(par, action, *, unite="national", **details):
     from apps.journal.services import journaliser
 
-    journaliser(par, ACTIONS[action], unite="national", **details)
+    journaliser(par, ACTIONS[action], unite=unite, **details)
 
 
 def _notifier(convocations, texte_pour):
@@ -71,6 +92,8 @@ def creer_evenement(
     avec_sections: bool | None = None,
     validite_debut: datetime.datetime | None = None,
     validite_heures: int = 24,
+    avec_avis_membres: bool = False,
+    nombre_membres_demandes: int | None = None,
 ) -> Evenement:
     """Crée l'événement. Les sections ne sont créées que si l'option « sections » est choisie
     (par défaut : dès qu'une section est donnée)."""
@@ -79,6 +102,8 @@ def creer_evenement(
         raise EvenementRefuse("La dénomination de l'événement est obligatoire.")
     if fin and fin < debut:
         raise EvenementRefuse("La fin ne peut pas précéder le début.")
+    if avec_avis_membres and (nombre_membres_demandes is None or nombre_membres_demandes < 1):
+        raise EvenementRefuse("Indiquez le nombre de membres demandé pour l'avis.")
     sessions = [n for n in (sessions or []) if (n or "").strip()]
     if avec_sections is None:
         avec_sections = bool(sessions)
@@ -91,12 +116,15 @@ def creer_evenement(
             description=description.strip(),
             avec_autorisation=avec_autorisation,
             avec_sections=avec_sections,
+            avec_avis_membres=avec_avis_membres,
             validite_debut=validite_debut,
             validite_heures=validite_heures,
             cree_par=par,
         )
         if avec_sections:
             ajouter_sessions(ev, sessions)
+        if avec_avis_membres:
+            creer_avis(ev, nombre_demande=nombre_membres_demandes, par=par)
         _journal(par, "creation", evenement=ev.pk, nom=ev.nom)
     return ev
 
@@ -121,6 +149,7 @@ def modifier_evenement(ev: Evenement, *, par, sessions: list[str] | None = None,
     if ev.annule:
         raise EvenementRefuse("Cet événement est annulé.")
     avant = (ev.debut, ev.lieu)
+    avant_avis = ev.avec_avis_membres
     for cle, valeur in champs.items():
         if cle not in {
             "nom",
@@ -130,6 +159,7 @@ def modifier_evenement(ev: Evenement, *, par, sessions: list[str] | None = None,
             "description",
             "avec_autorisation",
             "avec_sections",
+            "avec_avis_membres",
             "validite_debut",
             "validite_heures",
         }:
@@ -139,6 +169,8 @@ def modifier_evenement(ev: Evenement, *, par, sessions: list[str] | None = None,
         raise EvenementRefuse("La dénomination de l'événement est obligatoire.")
     if ev.fin and ev.fin < ev.debut:
         raise EvenementRefuse("La fin ne peut pas précéder le début.")
+    if "avec_avis_membres" in champs and ev.avec_avis_membres != avant_avis:
+        raise EvenementRefuse("L'option « Avis des membres » ne change pas après la création.")
     with transaction.atomic():
         ev.save()
         if sessions is not None and ev.avec_sections:
@@ -471,3 +503,680 @@ def etat_scan(c: Convocation | None, maintenant: datetime.datetime) -> tuple[str
     if maintenant < ev.debut_validite:
         return "pas_encore", f"Valable à partir du {_date(ev.debut_validite)}."
     return "valable", f"Valable jusqu'au {_date(ev.fin_validite)}."
+
+
+def _verifier_avis(avis: AvisEvenement) -> None:
+    if not avis.evenement.avec_avis_membres:
+        raise EvenementRefuse("L'avis des membres n'est pas activé pour cet événement.")
+    if avis.evenement.annule:
+        raise EvenementRefuse("Cet événement est annulé.")
+    if avis.etat != EtatAvis.OUVERT:
+        raise EvenementRefuse("La consolidation de cet avis est déjà terminée.")
+
+
+def _cle_unite(niveau: str, identifiant: int) -> str:
+    return f"{niveau}-{identifiant}"
+
+
+def _noeud_unite(avis: AvisEvenement, unite: Unite) -> UniteAvis:
+    try:
+        return UniteAvis.objects.select_for_update().get(avis=avis, **{unite.niveau: unite.objet})
+    except UniteAvis.DoesNotExist as exc:
+        raise EvenementRefuse("Cette unité ne participe pas à l'avis.") from exc
+
+
+def _enfants(avis: AvisEvenement, parent: Unite | None):
+    if parent is None:
+        return list(
+            UniteAvis.objects.filter(avis=avis, niveau=Niveau.REGION)
+            .select_related("region")
+            .order_by("region__code")
+        )
+    if parent.niveau == Niveau.REGION:
+        filtres, ordre = {"circuit__region": parent.objet}, "circuit__nom"
+    elif parent.niveau == Niveau.CIRCUIT:
+        filtres, ordre = {"paroisse__circuit": parent.objet}, "paroisse__nom"
+    else:
+        raise EvenementRefuse("Seuls le BNC, les régions et les circuits répartissent les quotas.")
+    return list(
+        UniteAvis.objects.filter(avis=avis, **filtres)
+        .select_related("region", "circuit", "paroisse")
+        .order_by(ordre)
+    )
+
+
+def creer_avis(evenement: Evenement, *, nombre_demande: int, par) -> AvisEvenement:
+    """Ouvre le recensement et fige les unités actives concernées à cette date."""
+    if not evenement.avec_avis_membres:
+        raise EvenementRefuse("Cochez l'option « Avis des membres » à la création.")
+    if evenement.annule:
+        raise EvenementRefuse("Cet événement est annulé.")
+    if (
+        not isinstance(nombre_demande, int)
+        or isinstance(nombre_demande, bool)
+        or nombre_demande < 1
+    ):
+        raise EvenementRefuse("Le nombre de membres demandé doit être supérieur à zéro.")
+    if not peut_gerer_avis_evenement(par):
+        raise PermissionDenied
+    from apps.organisation.models import Circuit, Paroisse, Region
+
+    with transaction.atomic():
+        if AvisEvenement.objects.filter(evenement=evenement).exists():
+            raise EvenementRefuse("L'avis des membres existe déjà.")
+        avis = AvisEvenement.objects.create(
+            evenement=evenement,
+            nombre_demande=nombre_demande,
+            cree_par=par,
+        )
+        UniteAvis.objects.bulk_create(
+            [
+                UniteAvis(avis=avis, niveau=Niveau.REGION, region=region)
+                for region in Region.objects.filter(active=True)
+            ]
+            + [
+                UniteAvis(avis=avis, niveau=Niveau.CIRCUIT, circuit=circuit)
+                for circuit in Circuit.objects.filter(active=True)
+            ]
+            + [
+                UniteAvis(avis=avis, niveau=Niveau.PAROISSE, paroisse=paroisse)
+                for paroisse in Paroisse.objects.filter(active=True)
+            ]
+        )
+        _journal(
+            par,
+            "avis_cree",
+            evenement=evenement.pk,
+            nom=evenement.nom,
+            nombre_demande=nombre_demande,
+        )
+    return avis
+
+
+def repartir_quotas(
+    avis: AvisEvenement, parent: Unite | None, quotas: dict[str, int], *, par
+) -> list[UniteAvis]:
+    """Attribue aux unités enfants un quota dont le total ne dépasse pas celui reçu."""
+    if not peut_gerer_avis_evenement(par, parent):
+        raise PermissionDenied
+    with transaction.atomic():
+        avis = AvisEvenement.objects.select_for_update().select_related("evenement").get(pk=avis.pk)
+        _verifier_avis(avis)
+        enfants = _enfants(avis, parent)
+        attendus = {enfant.cle for enfant in enfants}
+        if set(quotas) != attendus:
+            raise EvenementRefuse(
+                "Répartissez le quota entre toutes les unités actives de votre zone."
+            )
+        if any(not isinstance(n, int) or isinstance(n, bool) or n < 0 for n in quotas.values()):
+            raise EvenementRefuse("Chaque quota doit être un nombre entier positif ou nul.")
+        noeud = _noeud_unite(avis, parent) if parent else None
+        quota_parent = noeud.quota if noeud else avis.nombre_demande
+        if quota_parent is None or sum(quotas.values()) > quota_parent:
+            raise EvenementRefuse("La somme des quotas dépasse le quota reçu.")
+        if any(
+            enfant.etat in (EtatUniteAvis.SOUMISE, EtatUniteAvis.CENTRALISEE) for enfant in enfants
+        ):
+            raise EvenementRefuse("Les quotas ne changent plus après une transmission.")
+        for enfant in enfants:
+            enfant.quota = quotas[enfant.cle]
+            enfant.etat = EtatUniteAvis.COLLECTE
+            enfant.save(update_fields=["quota", "etat"])
+        _journal(
+            par,
+            "quota",
+            evenement=avis.evenement_id,
+            unite=parent.cle if parent else "national",
+            nombre_unites=len(enfants),
+        )
+    return enfants
+
+
+def soumettre_candidats(avis: AvisEvenement, paroisse, membres, *, par) -> list[CandidatureAvis]:
+    """Enregistre les volontaires proposés par leur paroisse sans les convoquer ni les notifier."""
+    from apps.bureaux.perimetre import membres_visibles
+
+    unite = Unite(Niveau.PAROISSE, paroisse)
+    if not peut_gerer_avis_evenement(par, unite):
+        raise PermissionDenied
+    ids = [m.pk if hasattr(m, "pk") else int(m) for m in membres]
+    if len(ids) != len(set(ids)):
+        raise EvenementRefuse("Un même membre ne peut être proposé deux fois.")
+    with transaction.atomic():
+        avis = AvisEvenement.objects.select_for_update().select_related("evenement").get(pk=avis.pk)
+        _verifier_avis(avis)
+        noeud = _noeud_unite(avis, unite)
+        if (
+            noeud.etat not in (EtatUniteAvis.COLLECTE, EtatUniteAvis.RETOURNEE)
+            or noeud.quota is None
+        ):
+            raise EvenementRefuse("Le quota de cette paroisse n'a pas encore été transmis.")
+        if len(ids) > noeud.quota:
+            raise EvenementRefuse("Le nombre de membres dépasse le quota reçu.")
+        visibles = membres_visibles(unite).filter(pk__in=ids).exclude(statut__in=SORTIS)
+        trouves = {m.pk: m for m in visibles}
+        if set(ids) != set(trouves):
+            raise PermissionDenied
+        existants = {
+            c.membre_id: c for c in CandidatureAvis.objects.filter(avis=avis, membre_id__in=ids)
+        }
+        if any(c.paroisse_id != paroisse.pk for c in existants.values()):
+            raise EvenementRefuse(
+                "Un membre déjà proposé ne peut pas être déplacé entre paroisses."
+            )
+        CandidatureAvis.objects.filter(avis=avis, paroisse=paroisse).exclude(
+            membre_id__in=ids
+        ).update(retenue_paroisse=False)
+        resultats = []
+        for identifiant in ids:
+            candidature, _ = CandidatureAvis.objects.update_or_create(
+                avis=avis,
+                membre=trouves[identifiant],
+                defaults={
+                    "paroisse": paroisse,
+                    "retenue_paroisse": True,
+                    "ajoutee_bn": False,
+                    "cree_par": par,
+                },
+            )
+            resultats.append(candidature)
+        noeud.etat, noeud.soumis_par, noeud.date_soumission = (
+            EtatUniteAvis.SOUMISE,
+            par,
+            timezone.now(),
+        )
+        noeud.save(update_fields=["etat", "soumis_par", "date_soumission"])
+        _journal(
+            par,
+            "candidats",
+            evenement=avis.evenement_id,
+            unite=unite.cle,
+            nombre=len(resultats),
+        )
+    return resultats
+
+
+def _candidatures_a_centraliser(avis: AvisEvenement, unite: Unite | None):
+    from apps.organisation.models import Circuit, Paroisse
+
+    if unite is None:
+        cles = [
+            _cle_unite(Niveau.REGION, pk)
+            for pk in UniteAvis.objects.filter(
+                avis=avis, niveau=Niveau.REGION, etat=EtatUniteAvis.CENTRALISEE
+            ).values_list("region_id", flat=True)
+        ]
+        return CandidatureAvis.objects.filter(
+            decisions__avis=avis,
+            decisions__niveau=SelectionAvis.Niveau.REGION,
+            decisions__unite_cle__in=cles,
+            decisions__retenue=True,
+        ).distinct()
+    if unite.niveau == Niveau.CIRCUIT:
+        paroisse_ids = Paroisse.objects.filter(circuit=unite.objet).values_list("pk", flat=True)
+        return CandidatureAvis.objects.filter(
+            avis=avis,
+            paroisse_id__in=paroisse_ids,
+            retenue_paroisse=True,
+        )
+    if unite.niveau == Niveau.REGION:
+        cles = [
+            _cle_unite(Niveau.CIRCUIT, pk)
+            for pk in Circuit.objects.filter(region=unite.objet).values_list("pk", flat=True)
+        ]
+        return CandidatureAvis.objects.filter(
+            decisions__avis=avis,
+            decisions__niveau=SelectionAvis.Niveau.CIRCUIT,
+            decisions__unite_cle__in=cles,
+            decisions__retenue=True,
+        ).distinct()
+    raise EvenementRefuse("La centralisation est réservée au circuit, à la région et au BNC.")
+
+
+def unites_enfants_avis(avis: AvisEvenement, parent: Unite | None, *, par) -> list[UniteAvis]:
+    if not peut_gerer_avis_evenement(par, parent):
+        raise PermissionDenied
+    return _enfants(avis, parent)
+
+
+def candidats_a_centraliser_avis(
+    avis: AvisEvenement, unite: Unite | None, *, par
+) -> list[CandidatureAvis]:
+    if not peut_gerer_avis_evenement(par, unite):
+        raise PermissionDenied
+    if unite is None:
+        enfants = _enfants(avis, None)
+    else:
+        enfants = _enfants(avis, unite)
+    etat_attendu = (
+        EtatUniteAvis.SOUMISE
+        if unite and unite.niveau == Niveau.CIRCUIT
+        else EtatUniteAvis.CENTRALISEE
+    )
+    if any(enfant.etat != etat_attendu for enfant in enfants):
+        return []
+    return list(
+        _candidatures_a_centraliser(avis, unite)
+        .select_related("membre")
+        .order_by("membre__nom", "membre__prenoms")
+    )
+
+
+def centraliser_avis(
+    avis: AvisEvenement, unite: Unite | None, membres_retenus, *, par
+) -> list[CandidatureAvis]:
+    """Centralise les propositions d'un périmètre et transmet la sélection au niveau supérieur."""
+    if not peut_gerer_avis_evenement(par, unite):
+        raise PermissionDenied
+    with transaction.atomic():
+        avis = AvisEvenement.objects.select_for_update().select_related("evenement").get(pk=avis.pk)
+        _verifier_avis(avis)
+        if unite is None:
+            noeud = None
+            enfants = _enfants(avis, None)
+            palier, cle = SelectionAvis.Niveau.NATIONAL, "national"
+            quota = avis.nombre_demande
+        else:
+            noeud = _noeud_unite(avis, unite)
+            if noeud.etat != EtatUniteAvis.COLLECTE or noeud.quota is None:
+                raise EvenementRefuse("Cette unité n'est pas prête pour la centralisation.")
+            enfants = _enfants(avis, unite)
+            palier, cle = (
+                (SelectionAvis.Niveau.CIRCUIT, noeud.cle)
+                if unite.niveau == Niveau.CIRCUIT
+                else (SelectionAvis.Niveau.REGION, noeud.cle)
+            )
+            quota = noeud.quota
+        etat_attendu = (
+            EtatUniteAvis.SOUMISE
+            if unite and unite.niveau == Niveau.CIRCUIT
+            else EtatUniteAvis.CENTRALISEE
+            if unite and unite.niveau == Niveau.REGION
+            else EtatUniteAvis.CENTRALISEE
+        )
+        if any(enfant.etat != etat_attendu for enfant in enfants):
+            raise EvenementRefuse("Toutes les unités enfants doivent avoir transmis leur étape.")
+        pool = list(_candidatures_a_centraliser(avis, unite).select_related("membre"))
+        pool_par_id = {c.membre_id: c for c in pool}
+        ids = [m.pk if hasattr(m, "pk") else int(m) for m in membres_retenus]
+        if len(ids) != len(set(ids)):
+            raise EvenementRefuse("Un membre ne peut être sélectionné qu'une seule fois.")
+        if not set(ids).issubset(pool_par_id):
+            raise EvenementRefuse(
+                "La sélection contient un membre non transmis par le niveau inférieur."
+            )
+        if len(ids) > quota:
+            raise EvenementRefuse("La sélection dépasse le quota reçu.")
+        retenus = set(ids)
+        for candidature in pool:
+            SelectionAvis.objects.update_or_create(
+                avis=avis,
+                candidature=candidature,
+                niveau=palier,
+                unite_cle=cle,
+                defaults={"retenue": candidature.membre_id in retenus, "modifie_par": par},
+            )
+        if noeud:
+            noeud.etat = EtatUniteAvis.CENTRALISEE
+            noeud.centralise_par = par
+            noeud.date_centralisation = timezone.now()
+            noeud.save(update_fields=["etat", "centralise_par", "date_centralisation"])
+        else:
+            avis.etat = EtatAvis.CONSOLIDE
+            avis.save(update_fields=["etat"])
+            if avis.evenement.avec_sections:
+                AffectationSectionAvis.objects.bulk_create(
+                    [
+                        AffectationSectionAvis(
+                            avis=avis, candidature=pool_par_id[i], modifie_par=par
+                        )
+                        for i in ids
+                    ],
+                    ignore_conflicts=True,
+                )
+        _journal(
+            par,
+            "centralisation",
+            evenement=avis.evenement_id,
+            nom=avis.evenement.nom,
+            unite=cle,
+            nombre=len(ids),
+        )
+    return [pool_par_id[i] for i in ids]
+
+
+def renvoyer_avis_unite(
+    avis: AvisEvenement,
+    parent: Unite | None,
+    enfant: Unite,
+    *,
+    motif: str,
+    par,
+) -> UniteAvis:
+    """Rouvre une étape en aval et laisse une trace du motif demandé par le niveau supérieur."""
+    motif = (motif or "").strip()
+    if not motif:
+        raise EvenementRefuse("Le motif du retour est obligatoire.")
+    if not peut_gerer_avis_evenement(par, parent):
+        raise PermissionDenied
+    expected = {
+        None: Niveau.REGION,
+        Niveau.REGION: Niveau.CIRCUIT,
+        Niveau.CIRCUIT: Niveau.PAROISSE,
+    }
+    if enfant.niveau != expected.get(parent.niveau if parent else None):
+        raise EvenementRefuse("Cette unité ne dépend pas du bureau sélectionné.")
+    if parent and enfant.niveau == Niveau.CIRCUIT and enfant.objet.region_id != parent.objet.pk:
+        raise PermissionDenied
+    if parent and enfant.niveau == Niveau.PAROISSE and enfant.objet.circuit_id != parent.objet.pk:
+        raise PermissionDenied
+    with transaction.atomic():
+        avis = AvisEvenement.objects.select_for_update().get(pk=avis.pk)
+        _verifier_avis(avis)
+        noeud = _noeud_unite(avis, enfant)
+        etats_transmis = (EtatUniteAvis.SOUMISE, EtatUniteAvis.CENTRALISEE)
+        if noeud.etat not in etats_transmis:
+            raise EvenementRefuse("Cette unité n'a pas encore transmis sa sélection.")
+        noeud.etat = EtatUniteAvis.RETOURNEE
+        noeud.motif_retour = motif[:400]
+        noeud.soumis_par = None
+        noeud.date_soumission = None
+        noeud.centralise_par = None
+        noeud.date_centralisation = None
+        noeud.save(
+            update_fields=[
+                "etat",
+                "motif_retour",
+                "soumis_par",
+                "date_soumission",
+                "centralise_par",
+                "date_centralisation",
+            ]
+        )
+        if parent:
+            parent_node = _noeud_unite(avis, parent)
+            parent_node.etat = EtatUniteAvis.COLLECTE
+            parent_node.centralise_par = None
+            parent_node.date_centralisation = None
+            parent_node.save(update_fields=["etat", "centralise_par", "date_centralisation"])
+        _journal(
+            par,
+            "retour",
+            evenement=avis.evenement_id,
+            unite=parent.cle if parent else "national",
+            enfant=enfant.cle,
+            motif=motif[:400],
+        )
+    return noeud
+
+
+def liste_avis_bn(avis: AvisEvenement, *, par) -> list[CandidatureAvis]:
+    """Liste nationale consolidée, triée par région puis par nom et prénoms."""
+    if not peut_gerer_avis_evenement(par):
+        raise PermissionDenied
+    selection = list(
+        CandidatureAvis.objects.filter(
+            avis=avis,
+            decisions__niveau=SelectionAvis.Niveau.NATIONAL,
+            decisions__unite_cle="national",
+            decisions__retenue=True,
+        )
+        .select_related("membre")
+        .distinct()
+    )
+
+    def cle(candidature):
+        affectation = candidature.membre.affectation_actuelle
+        region = affectation.paroisse.circuit.region if affectation is not None else None
+        return (
+            region.code if region else "99",
+            candidature.membre.nom.casefold(),
+            candidature.membre.prenoms.casefold(),
+            candidature.membre.matricule,
+        )
+
+    return sorted(selection, key=cle)
+
+
+def completer_avis_bn(avis: AvisEvenement, membre, *, par) -> CandidatureAvis:
+    """Ajoute un membre à la liste nationale sans créer de convocation."""
+    from apps.membres.models import Membre
+
+    if not peut_gerer_avis_evenement(par):
+        raise PermissionDenied
+    with transaction.atomic():
+        avis = AvisEvenement.objects.select_for_update().get(pk=avis.pk)
+        if avis.etat != EtatAvis.CONSOLIDE:
+            raise EvenementRefuse("La liste doit être consolidée avant de la compléter.")
+        identifiant = membre.pk if hasattr(membre, "pk") else int(membre)
+        membre = Membre.objects.get(pk=identifiant)
+        if membre.statut in SORTIS:
+            raise EvenementRefuse("Ce membre ne peut pas être ajouté à la liste.")
+        candidature, _ = CandidatureAvis.objects.get_or_create(
+            avis=avis,
+            membre=membre,
+            defaults={"paroisse": None, "ajoutee_bn": True, "cree_par": par},
+        )
+        if candidature.paroisse_id is not None:
+            candidature.ajoutee_bn = False
+        SelectionAvis.objects.update_or_create(
+            avis=avis,
+            candidature=candidature,
+            niveau=SelectionAvis.Niveau.NATIONAL,
+            unite_cle="national",
+            defaults={"retenue": True, "modifie_par": par},
+        )
+        if avis.evenement.avec_sections:
+            AffectationSectionAvis.objects.get_or_create(
+                avis=avis,
+                candidature=candidature,
+                defaults={"session": None, "modifie_par": par},
+            )
+        _journal(
+            par,
+            "complement",
+            evenement=avis.evenement_id,
+            membre=membre.matricule,
+        )
+    return candidature
+
+
+def _selections_nationales(avis):
+    return (
+        CandidatureAvis.objects.filter(
+            avis=avis,
+            decisions__niveau=SelectionAvis.Niveau.NATIONAL,
+            decisions__unite_cle="national",
+            decisions__retenue=True,
+        )
+        .select_related("membre")
+        .distinct()
+    )
+
+
+def configurer_regle_section(
+    avis: AvisEvenement,
+    session: Session,
+    *,
+    par,
+    age_minimum=None,
+    age_maximum=None,
+    sexes_autorises=None,
+    grade_minimum=None,
+    grade_maximum=None,
+):
+    """Enregistre les critères d'une section avant ou pendant la répartition."""
+    from django.core.exceptions import ValidationError
+
+    from apps.evenements.models import RegleSectionAvis
+
+    if not peut_gerer_avis_evenement(par):
+        raise PermissionDenied
+    with transaction.atomic():
+        avis = AvisEvenement.objects.select_for_update().get(pk=avis.pk)
+        if avis.etat == EtatAvis.CLOS:
+            raise EvenementRefuse("La répartition est clôturée.")
+        if not avis.evenement.avec_sections or session.evenement_id != avis.evenement_id:
+            raise EvenementRefuse("Cette section ne correspond pas à l'événement.")
+        defaults = {
+            "age_minimum": age_minimum,
+            "age_maximum": age_maximum,
+            "sexes_autorises": sexes_autorises or [],
+            "grade_minimum": grade_minimum,
+            "grade_maximum": grade_maximum,
+        }
+        try:
+            regle = session.regle_avis
+        except RegleSectionAvis.DoesNotExist:
+            regle = RegleSectionAvis(session=session, **defaults)
+        if regle.pk:
+            for champ, valeur in defaults.items():
+                setattr(regle, champ, valeur)
+        try:
+            regle.full_clean()
+        except ValidationError as exc:
+            raise EvenementRefuse("; ".join(exc.messages)) from exc
+        existantes = AffectationSectionAvis.objects.filter(
+            avis=avis, session=session
+        ).select_related("candidature__membre")
+        if any(not regle.est_eligible(a.candidature.membre) for a in existantes):
+            raise EvenementRefuse(
+                "Retirez d'abord les membres qui ne respectent pas les nouveaux critères."
+            )
+        regle.save()
+        _journal(
+            par,
+            "eligibilite",
+            evenement=avis.evenement_id,
+            session=session.nom,
+        )
+    return regle
+
+
+def affecter_membre_avis(
+    avis: AvisEvenement, membre, session: Session | None, *, par
+) -> AffectationSectionAvis:
+    """Affecte un membre sélectionné à une section admissible ou à la liste d'attente."""
+    if not peut_gerer_avis_evenement(par):
+        raise PermissionDenied
+    with transaction.atomic():
+        avis = AvisEvenement.objects.select_for_update().get(pk=avis.pk)
+        if avis.etat == EtatAvis.CLOS:
+            raise EvenementRefuse("La répartition est clôturée.")
+        if avis.etat != EtatAvis.CONSOLIDE or not avis.evenement.avec_sections:
+            raise EvenementRefuse("La liste BNC doit être consolidée pour répartir les sections.")
+        identifiant = membre.pk if hasattr(membre, "pk") else int(membre)
+        candidature = _selections_nationales(avis).filter(membre_id=identifiant).first()
+        if candidature is None:
+            raise EvenementRefuse("Ce membre ne figure pas sur la liste consolidée du BNC.")
+        if session is not None:
+            if session.evenement_id != avis.evenement_id:
+                raise EvenementRefuse("Cette section n'appartient pas à l'événement.")
+            regle = getattr(session, "regle_avis", None)
+            if regle is None:
+                raise EvenementRefuse(
+                    "Configurez les critères de cette section avant l'affectation."
+                )
+            if not regle.est_eligible(candidature.membre):
+                raise EvenementRefuse("Ce membre n'est pas éligible à cette section.")
+        affectation, _ = AffectationSectionAvis.objects.update_or_create(
+            avis=avis,
+            candidature=candidature,
+            defaults={"session": session, "modifie_par": par},
+        )
+        _journal(
+            par,
+            "repartition",
+            evenement=avis.evenement_id,
+            membre=candidature.membre.matricule,
+            session=session.nom if session else "attente",
+        )
+    return affectation
+
+
+def statistiques_repartition_avis(avis: AvisEvenement, *, par) -> dict:
+    """Totaux calculés à partir des mêmes affectations que les listes par section."""
+    from apps.membres.models import Sexe
+
+    if not peut_gerer_avis_evenement(par):
+        raise PermissionDenied
+    resultat = {}
+    for session in avis.evenement.sessions.all():
+        membres = list(
+            AffectationSectionAvis.objects.filter(avis=avis, session=session).select_related(
+                "candidature__membre"
+            )
+        )
+        regions = {}
+        for affectation in membres:
+            membre = affectation.candidature.membre
+            courante = membre.affectation_actuelle
+            region = courante.paroisse.circuit.region if courante else None
+            libelle = f"{region.code} — {region.nom}" if region else "Sans région actuelle"
+            regions[libelle] = regions.get(libelle, 0) + 1
+        resultat[session.pk] = {
+            "section": session,
+            "total": len(membres),
+            "hommes": sum(a.candidature.membre.sexe == Sexe.MASCULIN for a in membres),
+            "femmes": sum(a.candidature.membre.sexe == Sexe.FEMININ for a in membres),
+            "regions": dict(sorted(regions.items())),
+            "membres": sorted(
+                membres, key=lambda a: (a.candidature.membre.nom, a.candidature.membre.prenoms)
+            ),
+        }
+    attente = list(
+        AffectationSectionAvis.objects.filter(avis=avis, session__isnull=True)
+        .select_related("candidature__membre")
+        .order_by("candidature__membre__nom", "candidature__membre__prenoms")
+    )
+    resultat["attente"] = attente
+    return resultat
+
+
+def cloturer_repartition_avis(avis: AvisEvenement, *, par) -> AvisEvenement:
+    """Fige la liste définitive après configuration et répartition de toutes les sections."""
+    if not peut_gerer_avis_evenement(par):
+        raise PermissionDenied
+    with transaction.atomic():
+        avis = AvisEvenement.objects.select_for_update().get(pk=avis.pk)
+        if avis.etat != EtatAvis.CONSOLIDE or not avis.evenement.avec_sections:
+            raise EvenementRefuse("Une liste consolidée avec sections est nécessaire.")
+        sessions = list(avis.evenement.sessions.all())
+        if any(
+            not RegleSectionAvis.objects.filter(session=session).exists() for session in sessions
+        ):
+            raise EvenementRefuse("Configurez les critères de toutes les sections.")
+        selectionnes = {c.pk: c for c in _selections_nationales(avis)}
+        affectations = {
+            a.candidature_id: a
+            for a in AffectationSectionAvis.objects.filter(avis=avis).select_related(
+                "session", "candidature__membre"
+            )
+        }
+        if selectionnes.keys() != affectations.keys():
+            raise EvenementRefuse("Chaque membre consolidé doit être réparti ou placé en attente.")
+        for affectation in affectations.values():
+            if affectation.session_id and not affectation.session.regle_avis.est_eligible(
+                affectation.candidature.membre
+            ):
+                raise EvenementRefuse("La liste contient une affectation non éligible.")
+        avis.etat = EtatAvis.CLOS
+        avis.date_cloture = timezone.now()
+        avis.cloture_par = par
+        avis.save(update_fields=["etat", "date_cloture", "cloture_par"])
+        _journal(par, "cloture", evenement=avis.evenement_id, nombre=len(selectionnes))
+    return avis
+
+
+def rouvrir_repartition_avis(avis: AvisEvenement, *, par) -> AvisEvenement:
+    """Rouvre explicitement une répartition close; l'action est journalisée."""
+    if not peut_gerer_avis_evenement(par):
+        raise PermissionDenied
+    with transaction.atomic():
+        avis = AvisEvenement.objects.select_for_update().get(pk=avis.pk)
+        if avis.etat != EtatAvis.CLOS:
+            raise EvenementRefuse("Seule une répartition clôturée peut être rouverte.")
+        avis.etat, avis.date_cloture, avis.cloture_par = EtatAvis.CONSOLIDE, None, None
+        avis.save(update_fields=["etat", "date_cloture", "cloture_par"])
+        _journal(par, "reouverture", evenement=avis.evenement_id)
+    return avis

@@ -68,6 +68,40 @@ def est_bn(compte, jour: datetime.date | None = None) -> bool:
     )
 
 
+def peut_gerer_avis_evenement(compte, unite: Unite | None = None) -> bool:
+    """Accès au recensement des membres par fonction et périmètre, sans héritage implicite."""
+    if not getattr(compte, "is_authenticated", False) or not compte.is_active:
+        return False
+    if compte.is_superuser:
+        return True
+    from apps.membres.models import Statut
+
+    if unite is None or unite.niveau == Niveau.NATIONAL:
+        niveau, noms = Niveau.NATIONAL, ("Secrétaire national", "Secrétaire national adjoint")
+        filtre = {}
+    else:
+        niveau = unite.niveau
+        noms = {
+            Niveau.REGION: ("Secrétaire régional",),
+            Niveau.CIRCUIT: ("Secrétaire de Circuit",),
+            Niveau.PAROISSE: ("Chef d'Unité paroissiale", "Secrétaire paroissial"),
+        }.get(niveau, ())
+        if not noms:
+            return False
+        filtre = {niveau: unite.objet}
+    return (
+        Mandat.objects.en_cours()
+        .filter(
+            membre__compte=compte,
+            membre__statut=Statut.ACTIF,
+            fonction__niveau=niveau,
+            fonction__nom__in=noms,
+            **filtre,
+        )
+        .exists()
+    )
+
+
 def unite_depuis_cle(compte, cle: str) -> Unite:
     if cle == "national":
         unite = Unite(Niveau.NATIONAL, None)
@@ -408,6 +442,8 @@ def droits_nationaux(compte) -> set[str]:
         for case, perms in DROITS_PAR_CASE.items():
             if getattr(f, case):
                 droits |= perms
+        if f.nom in ("Secrétaire national", "Secrétaire national adjoint"):
+            droits.add("evenements.gerer")
         if f.nom in DIRECTION_NATIONALE:
             droits |= DROITS_DIRECTION
         if f.nom in CREATEURS_COTISATIONS_SPECIALES:

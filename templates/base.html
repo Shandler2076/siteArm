@@ -15,6 +15,18 @@
   <meta property="og:description" content="Foi – Amour – Justice">
   <meta property="og:url" content="{{ request.build_absolute_uri }}">
   <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/logo-armee-du-salut.png' %}">
+  <script nonce="{{ request.csp_nonce }}">
+    (function () {
+      try {
+        var theme = window.localStorage.getItem("theme-site");
+        if (["auto", "clair", "sombre", "contraste", "sepia"].indexOf(theme) !== -1) {
+          document.documentElement.dataset.theme = theme;
+        }
+      } catch (erreur) {
+        console.error("La préférence de thème enregistrée est inaccessible.", erreur);
+      }
+    }());
+  </script>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   <link rel="stylesheet" href="{% static 'css/ameliorations-site.css' %}">
   <link rel="stylesheet" href="{% static 'css/logo3d-splash.css' %}">
@@ -50,6 +62,16 @@
       </ul>
     </nav>
     {% endif %}
+    <div class="selecteur-theme" hidden>
+      <label for="theme-selection">Thème du site</label>
+      <select id="theme-selection">
+        <option value="clair" selected>Clair</option>
+        <option value="auto">Automatique</option>
+        <option value="sombre">Sombre</option>
+        <option value="contraste">Contraste élevé</option>
+        <option value="sepia">Sépia</option>
+      </select>
+    </div>
     {% if user.is_authenticated %}
       <div class="entete__actions">
         <a class="cloche" href="{% url 'notifications:liste' %}" aria-label="Notifications">🔔{% if notifications_non_lues %}<span class="cloche__nombre">{{ notifications_non_lues }}</span>{% endif %}</a>

@@ -101,6 +101,7 @@ de sauvegarde), `.github/workflows/tests.yml` (tests automatiques sur GitHub).
 | `python manage.py peupler_demo` | Remplit le **site d'essai** de membres fictifs (refusé sur le vrai site) |
 | `python manage.py verifier_echeances_mandats` | Avertit des mandats qui arrivent à échéance (tâche quotidienne) |
 | `python manage.py fin_des_sanctions` | Applique le début et la fin des sanctions (tâche quotidienne) |
+| `python manage.py envoyer_courriers_programmes` | Envoie une fois les courriers différés dont l'échéance est atteinte |
 | `python manage.py reinitialiser_double_verification <identifiant>` | Réinitialise la double vérification d'un compte du BN |
 | `DJANGO_DEBUG=True pytest -q` | Lance tous les tests |
 | `ruff check .` | Vérifie la propreté du code |
@@ -175,11 +176,11 @@ et la phrase de passe des sauvegardes.
 | Caractéristiques de la photo en tenue | BNC | À fournir |
 | Modification des coordonnées d'un membre par le bureau de sa paroisse ; alerte si le site est inaccessible | Mainteneur | Prévu |
 | Vraie mise en ligne (base neuve, `DJANGO_SITE_DEMO=False`, domaine `.bj`, e-mails) | Mainteneur | Après l'autorisation de l'APDP |
-| **Événements nationaux** (convocations notifiées, sessions, autorisation avec QR code, pointage, historique) | Mainteneur | **Réalisé le 12 novembre** ; à essayer sur le site d'essai |
+| **Événements nationaux** (convocations notifiées, sections, autorisation avec QR code, pointage, historique, avis facultatif des membres avec quotas en cascade, centralisation BNC, critères d'éligibilité et répartition provisoire/définitive par section) | Mainteneur | **Réalisé le 12 décembre 2026** ; flux d'avis sans notification ni convocation automatique ; à essayer sur le site d'essai |
 | **Corrections du 13 novembre** : menu repliable, paroisse actuelle, identifiants, événements (sections, rôles, formule, recherche), notifications reliées, vérifier un membre, statistiques à paramètres | Mainteneur | **Réalisé le 13 novembre** ; à essayer sur le site d'essai |
 | **Trésorerie** : mobile money (plateforme simulée), payer pour un autre, cotisations spéciales, quittances, espace du Trésorier, reversements mensuels | Mainteneur | **Réalisé le 13 novembre** (simulation) ; choix de la plateforme réelle et ouverture du compte : BNC |
 | **Remarques après la PR #14** : convocation en deux colonnes et nouveaux rôles, cotisations spéciales (unités, bureaux, membres désignés, amendes), reversements plus clairs, catégories exclusives, éligibles au grade visé, sessions de test ou d'examen, promotions spéciales, actes de promotion, matricule à l'accueil et dans les listes | Mainteneur | **Réalisé le 13 novembre** ; à essayer sur le site d'essai |
-| **Courrier et communiqués** (module 4) : rédiger ou importer, clavier goun et mots proposés, numéro d'ordre par bureau, signature déposée et QR code, accusés, transmission aux membres, registre | Mainteneur | **Réalisé le 18 novembre** ; lettres goun fournies (ẹ ọ ṣ + tons) ; à essayer sur le site d'essai |
+| **Courrier et communiqués** (module 4) : rédaction/import, clavier goun, numérotation et signature/QR, quatre modèles administratifs structurés, PDF et DOCX modifiable, correction des destinataires avant signature avec historique, transfert ciblé depuis un bureau vers les membres de son périmètre, accusés et registre | Mainteneur | **Évolué le 12 décembre 2026** ; l'en-tête et l'identité de l'Église sont conservés ; les pièces jointes restent séparées dans l'export Word |
 | Harmonisation « Bureau régional de coordination (BRC) » dans tout le site | Mainteneur | Prochain lot |
 | Guides d'utilisation (`docs/guides/`, 13 guides) | Mainteneur | **Rédigés le 13 novembre** (guide 13 le 18) ; captures d'écran à ajouter après essai |
 | Suite du module 4 (messages officiels, documents, règlement en ligne) et module 5 (médias) | — | À concevoir |

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titre %}Avis des membres — Événements{% endblock %}
+{% block contenu %}
+<section class="carte">
+  <h1>Avis des membres</h1>
+  <p>Les avis visibles ici sont limités aux bureaux que vous gérez par mandat.</p>
+  {% if lignes %}
+  <div class="tableau-defilant"><table class="tableau">
+    <thead><tr><th>Événement</th><th>Bureau</th><th>Demande</th><th>État</th><th></th></tr></thead>
+    <tbody>{% for ligne in lignes %}
+      <tr>
+        <td>{{ ligne.avis.evenement.nom }}<br><small>{{ ligne.avis.evenement.debut|date:"d/m/Y à H:i" }}</small></td>
+        <td>{% if ligne.unite %}{{ ligne.unite.unite.libelle }}{% else %}Bureau National de Commandement{% endif %}</td>
+        <td>{% if ligne.unite %}{{ ligne.unite.quota|default:"—" }}{% else %}{{ ligne.avis.nombre_demande }}{% endif %}</td>
+        <td>{% if ligne.unite %}{{ ligne.unite.get_etat_display }}{% else %}{{ ligne.avis.get_etat_display }}{% endif %}</td>
+        <td><a class="bouton bouton--secondaire" href="{% url 'evenements:avis_unite' ligne.avis.pk ligne.cle %}">Ouvrir</a></td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p>Aucun avis disponible dans vos périmètres.</p>{% endif %}
+</section>
+{% endblock %}

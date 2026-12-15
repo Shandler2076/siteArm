@@ -12,6 +12,7 @@
   {% if not ev.annule %}
   <div class="actions">
     <a class="bouton" href="{% url 'evenements:convoquer' ev.pk %}">Convoquer des membres</a>
+    {% if ev.avec_avis_membres %}<a class="bouton bouton--avis" href="{% url 'evenements:avis_unite' ev.avis_membres.pk 'national' %}">Avis des membres</a>{% endif %}
     <a class="bouton bouton--secondaire" href="{% url 'evenements:pointage' ev.pk %}">Pointer les présences</a>
     <a class="bouton bouton--secondaire" href="{% url 'evenements:modifier' ev.pk %}">Modifier</a>
     {% if ev.avec_autorisation and total %}<a class="bouton bouton--secondaire" href="{% url 'evenements:autorisations' ev.pk %}">Imprimer toutes les autorisations</a>{% endif %}

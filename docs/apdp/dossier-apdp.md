@@ -100,7 +100,9 @@ par identifiant (matricule) et mot de passe personnel.
    successives, fonctions occupées dans les bureaux, catégorie, statut, grade et historique des
    grades.
 3. **Organiser la vie du mouvement** : listes et statistiques par paroisse, circuit, région et au
-   niveau national ; mutations ; installation des bureaux ; convocations (évolution prévue).
+   niveau national ; mutations ; installation des bureaux ; avis des membres disponibles et
+   volontaires pour les événements nationaux, répartition de leurs affectations et suivi des
+   convocations et présences.
 4. **Appliquer les décisions** prévues par le règlement intérieur : mutations, décès, démissions,
    réhabilitations, changements de catégorie, sanctions disciplinaires internes.
 5. **Informer** les membres et les bureaux des décisions qui les concernent.
@@ -155,9 +157,9 @@ jour auprès de l'APDP.
 | Coordonnées | Téléphone, WhatsApp, e-mail, quartier, ville, profession | Téléphone obligatoire, le reste facultatif | Membre |
 | Personne à contacter | Nom et téléphone | Facultatif | Membre |
 | Vie dans le mouvement | Année, paroisse et région d'intégration ; affectations successives ; fonctions et mandats ; catégorie ; statut ; grade et historique des grades (date, mode, référence de la décision) | Obligatoire | BNC et bureaux |
-| Événements nationaux | Convocations (événement, session), présence, autorisation avec code de vérification | Obligatoire pour les convoqués | Bureau national ; le membre ; la paroisse (impression de l'autorisation) ; le contrôleur (vérification : ce qui figure sur la carte — photo, grade, nom, matricule, événement, session) |
+| Événements nationaux | Disponibilité et volontariat rapportés par l'unité ; quota attribué à l'unité ; candidature, décisions de validation/retrait et historique ; affectation à une section ou liste d'attente ; convocation (événement, section), présence, autorisation avec code de vérification | Avis facultatif selon l'événement ; une candidature est enregistrée seulement pour un membre proposé par son unité | Avis : responsables habilités de la paroisse, du circuit et de la région pour leurs périmètres respectifs ; BNC pour l'ensemble du pays. Convocation : BNC et membre concerné. Vérification QR : contrôleur, limitée aux éléments imprimés sur l'autorisation |
 | Cotisations mensuelles | Mois payés, montant, date du versement, paroisse qui a encaissé, validation, numéro de reçu, répartition entre les niveaux | Obligatoire | BNC, bureaux et trésoriers du périmètre ; le membre lui-même |
-| Courrier et communiqués | Courriers adressés au membre ou à son bureau (objet, texte, pièces jointes, courrier importé), dates de réception, d'ouverture et de confirmation ; pour les signataires : **image de leur signature** (stockage privé, visible du seul signataire, utilisée seulement sur les courriers qu'il signe lui-même) | Pour les destinataires et les signataires | Bureaux et BNC ; le signataire lui-même |
+| Courrier et communiqués | Courriers adressés au membre ou à son bureau (objet, texte, pièces jointes, courrier importé) ; pour les modèles administratifs : références, coordonnées d'expéditeur, formules et sections, directives/date d'effet, compte rendu (date, horaires, lieu, présidence, présents/absents, ordre du jour, décisions, levée) et ampliations ; dates de réception, d'ouverture et de confirmation ; bureau transmetteur et membres explicitement choisis ; pour les signataires : **image de leur signature** (stockage privé, visible du seul signataire, utilisée seulement sur les courriers qu'il signe lui-même) | Pour les destinataires et les signataires | Bureaux et BNC selon leurs périmètres ; les membres expressément destinataires ; le signataire lui-même |
 | Discipline interne | Sanctions prévues par le règlement intérieur (type, degré, dates, motif résumé, référence de la décision) | Uniquement si une sanction est prononcée par le BNC | BNC |
 | Données de connexion et journal | Identifiant, date et heure des connexions et des opérations sensibles, actions effectuées, adresse IP des essais de connexion échoués | Automatique | Site |
 

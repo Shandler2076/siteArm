@@ -1,5 +1,9 @@
+import datetime
+from zoneinfo import ZoneInfo
+
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.utils import timezone
 
 from apps.bureaux.perimetre import Niveau, Unite
 from apps.courrier import services as s
@@ -32,6 +36,125 @@ def _signer(compte):
     """Dépose la signature si le compte n'en a pas (la changer demande le mot de passe)."""
     if s.signature_active(compte) is None:
         s.deposer_signature(compte, image_signature())
+
+
+# --- Envoi différé ------------------------------------------------------------------------------
+def test_planifier_envoi_hors_perimetre_refuse(bn):
+    c = _preparer(bn)
+    quand = timezone.make_aware(
+        datetime.datetime(2026, 12, 20, 10),
+        timezone=ZoneInfo("Africa/Porto-Novo"),
+    )
+    with pytest.raises(s.CourrierRefuse, match="préparer"):
+        s.planifier_envoi(c, quand=quand, par=bn["chef_p1"].compte)
+
+
+def test_planifier_envoi_rejette_passe_et_conserve_timezone(bn, monkeypatch):
+    c = _preparer(bn)
+    maintenant = timezone.make_aware(
+        datetime.datetime(2026, 12, 12, 9),
+        timezone=ZoneInfo("Africa/Porto-Novo"),
+    )
+    monkeypatch.setattr("django.utils.timezone.now", lambda: maintenant)
+    quand = timezone.make_aware(
+        datetime.datetime(2026, 12, 12, 8),
+        timezone=ZoneInfo("Africa/Porto-Novo"),
+    )
+    with pytest.raises(s.CourrierRefuse, match="future"):
+        s.planifier_envoi(c, quand=quand, par=bn["sn"].compte)
+
+    quand = timezone.make_aware(
+        datetime.datetime(2026, 12, 20, 10),
+        timezone=ZoneInfo("Africa/Porto-Novo"),
+    )
+    c = s.planifier_envoi(c, quand=quand, par=bn["sn"].compte)
+    c.refresh_from_db()
+    local = timezone.localtime(c.date_envoi_programmee)
+    assert local.strftime("%Y-%m-%d %H:%M") == "2026-12-20 10:00"
+    assert c.programme_par_id == bn["sn"].compte.pk
+
+
+def test_correction_avant_echeance_conserve_le_programme(bn):
+    c = _preparer(bn)
+    quand = timezone.now() + datetime.timedelta(days=2)
+    c = s.planifier_envoi(c, quand=quand, par=bn["sn"].compte)
+    s.mettre_en_correction(c, par=bn["sn"].compte)
+    c = s.modifier(
+        c,
+        objet="Objet corrigé",
+        texte="Texte corrigé",
+        lieu="Cotonou",
+        adresse="À\nMonsieur le destinataire",
+        par=bn["sn"].compte,
+    )
+    c.refresh_from_db()
+    assert c.objet == "Objet corrigé"
+    assert c.texte == "Texte corrigé"
+    assert c.date_envoi_programmee is not None
+
+
+def test_envoi_programme_envoie_la_derniere_version_sans_repetition(bn, monkeypatch):
+    c = _preparer(bn)
+    _signer(bn["president"].compte)
+    echeance = timezone.now() + datetime.timedelta(minutes=1)
+    c = s.planifier_envoi(c, quand=echeance, par=bn["sn"].compte)
+    s.mettre_en_correction(c, par=bn["sn"].compte)
+    c = s.modifier(
+        c,
+        objet="Dernier objet",
+        texte="Dernier texte",
+        lieu="Cotonou",
+        adresse="À\nMonsieur le destinataire",
+        par=bn["sn"].compte,
+    )
+    s.soumettre_a_la_signature(c, par=bn["sn"].compte)
+    c.refresh_from_db()
+    apres_echeance = echeance + datetime.timedelta(seconds=1)
+    monkeypatch.setattr("django.utils.timezone.now", lambda: apres_echeance)
+    n = s.executer_envois_programmes()
+    c.refresh_from_db()
+    assert n == 1
+    assert c.etat == Etat.ENVOYE
+    assert c.objet == "Dernier objet"
+    assert c.date_envoi is not None
+    assert s.executer_envois_programmes() == 0
+
+
+def test_envoi_programme_bloque_si_courrier_en_correction(bn, monkeypatch):
+    c = _preparer(bn)
+    _signer(bn["president"].compte)
+    echeance = timezone.now() + datetime.timedelta(minutes=1)
+    c = s.planifier_envoi(c, quand=echeance, par=bn["sn"].compte)
+    s.mettre_en_correction(c, par=bn["sn"].compte)
+    c.refresh_from_db()
+    apres_echeance = echeance + datetime.timedelta(seconds=1)
+    monkeypatch.setattr("django.utils.timezone.now", lambda: apres_echeance)
+    assert s.executer_envois_programmes() == 0
+    c.refresh_from_db()
+    assert c.etat == Etat.A_CORRIGER
+    assert c.date_envoi is None
+
+
+def test_envoi_programme_sans_signature_reste_en_attente(bn, monkeypatch):
+    c = _preparer(bn)
+    echeance = timezone.now() + datetime.timedelta(minutes=1)
+    c = s.planifier_envoi(c, quand=echeance, par=bn["sn"].compte)
+    apres_echeance = echeance + datetime.timedelta(seconds=1)
+    monkeypatch.setattr("django.utils.timezone.now", lambda: apres_echeance)
+    assert s.executer_envois_programmes() == 0
+    c.refresh_from_db()
+    assert c.etat == Etat.A_SIGNER
+    assert c.date_envoi is None
+    assert c.date_envoi_programmee == echeance
+
+
+def test_annuler_programmation(bn):
+    c = _preparer(bn)
+    quand = timezone.now() + datetime.timedelta(days=2)
+    c = s.planifier_envoi(c, quand=quand, par=bn["sn"].compte)
+    c = s.annuler_programmation(c, par=bn["sn"].compte)
+    assert c.date_envoi_programmee is None
+    assert c.programme_par is None
 
 
 # --- Numéro d'ordre ------------------------------------------------------------------------------
@@ -218,6 +341,36 @@ def test_courrier_envoye_ne_se_modifie_plus(bn):
         c.delete()
 
 
+def test_correction_ajoute_et_retire_des_destinataires_sans_effacer_l_historique(bn):
+    c = _preparer(bn, membres=[bn["m1"]])
+    s.mettre_en_correction(c, par=bn["sn"].compte)
+
+    s.modifier(c, objet=c.objet, texte=c.texte, membres=[bn["m2"]], par=bn["sn"].compte)
+
+    anciennes = Destinataire.objects.filter(courrier=c, type="membre", membre=bn["m1"])
+    assert anciennes.count() == 1
+    ancienne = anciennes.get()
+    assert not ancienne.actif and ancienne.retire_le and ancienne.retire_par == bn["sn"].compte
+    assert Destinataire.objects.filter(
+        courrier=c, type="membre", membre=bn["m2"], actif=True, retire_le__isnull=True
+    ).exists()
+    assert s.destinataires_directs(c).filter(type="membre").count() == 1
+    assert EntreeJournal.objects.filter(action="courrier_destinataires_modifies").exists()
+
+    _signer(bn["president"].compte)
+    s.soumettre_a_la_signature(c, par=bn["sn"].compte)
+    c = s.valider(c, par=bn["president"].compte)
+    assert not s.peut_voir(bn["m1"].compte, c)
+    assert s.peut_voir(bn["m2"].compte, c)
+
+
+def test_destinataires_ne_peuvent_plus_etre_changes_apres_l_envoi(bn):
+    c = _envoye(bn, membres=[bn["m1"]])
+    with pytest.raises(s.CourrierRefuse):
+        s.modifier(c, objet=c.objet, membres=[bn["m2"]], par=bn["sn"].compte)
+    assert Destinataire.objects.filter(courrier=c, membre=bn["m1"], actif=True).exists()
+
+
 # --- Accusés et transmission ---------------------------------------------------------------------
 def _envoye(bn, **kw):
     c = _preparer(bn, **kw)
@@ -261,6 +414,36 @@ def test_transmission_refusee_hors_communique_ou_hors_destinataires(bn):
     communique = _envoye(bn, nature="communique", bureaux=[f"paroisse-{bn['P2'].pk}"])
     with pytest.raises(s.CourrierRefuse):
         s.transmettre_aux_membres(communique, _p1(bn), par=bn["sec_p1"].compte)
+
+
+def test_bureau_transmet_a_un_membre_choisi_dans_son_perimetre(bn):
+    from apps.bureaux.perimetre import Unite
+
+    circuit = Unite(Niveau.CIRCUIT, bn["Ekpe A"])
+    c = s.preparer(
+        unite=NATIONAL,
+        nature="lettre",
+        objet="Information à transmettre",
+        texte="Texte confidentiel",
+        bureaux=[circuit.cle],
+        par=bn["sn"].compte,
+    )
+    _signer(bn["president"].compte)
+    c = s.valider(c, par=bn["president"].compte)
+
+    assert s.transmettre_aux_membres(
+        c, circuit, membres=[bn["m1"]], par=bn["chef"].compte
+    ) == 1
+    assert Destinataire.objects.filter(
+        courrier=c, membre=bn["m1"], transmis_par=circuit.cle, actif=True
+    ).exists()
+    assert s.peut_voir(bn["m1"].compte, c)
+    assert not s.peut_voir(bn["m2"].compte, c)
+
+    with pytest.raises(s.CourrierRefuse):
+        s.transmettre_aux_membres(c, circuit, membres=[bn["m3"]], par=bn["chef"].compte)
+    with pytest.raises(s.CourrierRefuse):
+        s.transmettre_aux_membres(c, _p1(bn), membres=[bn["m1"]], par=bn["sec_p1"].compte)
 
 
 def test_membre_destinataire_direct(bn):

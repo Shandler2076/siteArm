@@ -5,23 +5,57 @@ import io
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.db import transaction
+from django.db.models import Q
 from django.http import HttpResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from apps.bureaux.models import Niveau
-from apps.bureaux.perimetre import Unite
+from apps.bureaux.perimetre import (
+    Unite,
+    membres_visibles,
+    peut_gerer_avis_evenement,
+    unite_par_cle,
+    unites_gerees,
+)
 from apps.evenements.forms import EvenementForm
-from apps.evenements.models import Convocation, Evenement, Presence, Role, Session
+from apps.evenements.models import (
+    AffectationSectionAvis,
+    AvisEvenement,
+    CandidatureAvis,
+    Convocation,
+    EtatAvis,
+    EtatUniteAvis,
+    Evenement,
+    Presence,
+    RegleSectionAvis,
+    Role,
+    SelectionAvis,
+    Session,
+    UniteAvis,
+)
 from apps.evenements.services import (
     EvenementRefuse,
+    affecter_membre_avis,
     annuler_evenement,
+    candidats_a_centraliser_avis,
+    centraliser_avis,
+    cloturer_repartition_avis,
+    completer_avis_bn,
+    configurer_regle_section,
     convoquer,
     creer_evenement,
+    liste_avis_bn,
     modifier_evenement,
     pointer,
     rechercher_membres,
+    renvoyer_avis_unite,
+    repartir_quotas,
     retirer,
+    rouvrir_repartition_avis,
+    soumettre_candidats,
+    statistiques_repartition_avis,
+    unites_enfants_avis,
 )
 from apps.listes.filtres import FiltreListeForm, membres_filtres
 
@@ -67,8 +101,8 @@ def liste(request):
     )
 
 
-def _champs(d) -> dict:
-    return {
+def _champs(d, *, creation=False) -> dict:
+    champs = {
         "nom": d["nom"],
         "debut": d["debut"],
         "fin": d["fin"],
@@ -76,9 +110,13 @@ def _champs(d) -> dict:
         "description": d["description"],
         "avec_autorisation": d["avec_autorisation"],
         "avec_sections": d["avec_sections"],
+        "avec_avis_membres": d["avec_avis_membres"],
         "validite_debut": d["validite_debut"],
         "validite_heures": d["validite_heures"],
     }
+    if creation:
+        champs["nombre_membres_demandes"] = d["nombre_membres_demandes"]
+    return champs
 
 
 @login_required
@@ -88,7 +126,9 @@ def nouveau(request):
     if request.method == "POST" and form.is_valid():
         try:
             ev = creer_evenement(
-                **_champs(form.cleaned_data), sessions=form.liste_sessions(), par=request.user
+                **_champs(form.cleaned_data, creation=True),
+                sessions=form.liste_sessions(),
+                par=request.user,
             )
         except EvenementRefuse as e:
             form.add_error(None, str(e))
@@ -553,6 +593,405 @@ def verifier(request, jeton):
     reponse["Cache-Control"] = "no-store"
     reponse["X-Robots-Tag"] = "noindex"
     return reponse
+
+
+def _ids_post(request, champ: str) -> list[int]:
+    valeurs = request.POST.getlist(champ)
+    if any(not valeur.isdigit() for valeur in valeurs):
+        raise EvenementRefuse("Une sélection contient un identifiant invalide.")
+    return [int(valeur) for valeur in valeurs]
+
+
+def _entier_optionnel(request, champ: str):
+    valeur = request.POST.get(champ, "").strip()
+    if not valeur:
+        return None
+    if not valeur.isdigit():
+        raise EvenementRefuse("Un critère doit être un nombre entier positif.")
+    return int(valeur)
+
+
+@login_required
+def avis_liste(request):
+    """Tableau des avis disponibles dans les périmètres explicitement autorisés."""
+    user = request.user
+    if peut_gerer_avis_evenement(user):
+        lignes = [
+            {"avis": avis, "unite": None, "cle": "national"}
+            for avis in AvisEvenement.objects.select_related("evenement").order_by(
+                "-evenement__debut"
+            )
+        ]
+    else:
+        unites = [
+            unite
+            for unite in unites_gerees(user)
+            if unite.niveau != Niveau.NATIONAL and peut_gerer_avis_evenement(user, unite)
+        ]
+        if not unites:
+            from django.http import Http404
+
+            raise Http404
+        filtres = Q()
+        for unite in unites:
+            filtres |= Q(**{unite.niveau: unite.objet})
+        noeuds = (
+            UniteAvis.objects.filter(filtres)
+            .select_related("avis__evenement", "region", "circuit", "paroisse")
+            .order_by("-avis__evenement__debut")
+        )
+        lignes = [{"avis": noeud.avis, "unite": noeud, "cle": noeud.cle} for noeud in noeuds]
+    return render(request, "evenements/avis_liste.html", {"lignes": lignes})
+
+
+@login_required
+def avis_unite(request, pk, cle):
+    return _avis_unite(request, pk, cle)
+
+
+@login_required
+def avis_repartition(request, pk):
+    return _avis_unite(request, pk, "national", repartition=True)
+
+
+def _avis_unite(request, pk, cle, *, repartition=False):
+    """Page de gestion limitée au bureau dont le compte détient le mandat autorisé."""
+    from django.http import Http404
+
+    avis = get_object_or_404(AvisEvenement.objects.select_related("evenement"), pk=pk)
+    national = cle == "national"
+    if national:
+        unite = None
+        if not peut_gerer_avis_evenement(request.user):
+            raise Http404
+        noeud = None
+        perimetre = NATIONAL
+    else:
+        unite = unite_par_cle(cle)
+        if unite is None or not peut_gerer_avis_evenement(request.user, unite):
+            raise Http404
+        noeud = get_object_or_404(UniteAvis, avis=avis, **{unite.niveau: unite.objet})
+        perimetre = unite
+
+    if not avis.evenement.avec_avis_membres:
+        raise Http404
+    if repartition and (
+        not national
+        or not avis.evenement.avec_sections
+        or avis.etat not in (EtatAvis.CONSOLIDE, EtatAvis.CLOS)
+    ):
+        raise Http404
+
+    if request.method == "POST":
+        action = request.POST.get("action", "")
+        try:
+            if action == "quotas":
+                enfants = unites_enfants_avis(avis, unite, par=request.user)
+                quotas = {}
+                for enfant in enfants:
+                    valeur = request.POST.get(f"quota_{enfant.cle}", "")
+                    if not valeur.isdigit():
+                        raise EvenementRefuse("Indiquez un quota entier pour chaque unité enfant.")
+                    quotas[enfant.cle] = int(valeur)
+                repartir_quotas(avis, unite, quotas, par=request.user)
+                messages.success(request, "Les quotas ont été transmis aux unités enfants.")
+            elif action == "soumettre" and unite and unite.niveau == Niveau.PAROISSE:
+                soumettre_candidats(
+                    avis,
+                    unite.objet,
+                    _ids_post(request, "membres"),
+                    par=request.user,
+                )
+                messages.success(request, "La liste des membres volontaires a été transmise.")
+            elif action == "centraliser":
+                centraliser_avis(
+                    avis,
+                    unite,
+                    _ids_post(request, "candidatures"),
+                    par=request.user,
+                )
+                messages.success(request, "La sélection a été centralisée et transmise.")
+            elif action == "retour":
+                cle_enfant = request.POST.get("enfant", "")
+                enfant = unite_par_cle(cle_enfant)
+                if enfant is None:
+                    raise EvenementRefuse("L'unité à retourner n'existe pas.")
+                renvoyer_avis_unite(
+                    avis,
+                    unite,
+                    enfant,
+                    motif=request.POST.get("motif", ""),
+                    par=request.user,
+                )
+                messages.success(request, "L'étape a été renvoyée pour correction.")
+            elif action == "completer" and national:
+                completer_avis_bn(
+                    avis,
+                    _pk(request.POST.get("membre")),
+                    par=request.user,
+                )
+                messages.success(request, "Le membre a été ajouté à la liste consolidée.")
+            elif action == "regle" and national:
+                session = get_object_or_404(
+                    Session, pk=_pk(request.POST.get("section")), evenement=avis.evenement
+                )
+                configurer_regle_section(
+                    avis,
+                    session,
+                    par=request.user,
+                    age_minimum=_entier_optionnel(request, f"age_min_{session.pk}"),
+                    age_maximum=_entier_optionnel(request, f"age_max_{session.pk}"),
+                    sexes_autorises=request.POST.getlist(f"sexes_{session.pk}"),
+                    grade_minimum=_entier_optionnel(request, f"grade_min_{session.pk}"),
+                    grade_maximum=_entier_optionnel(request, f"grade_max_{session.pk}"),
+                )
+                messages.success(request, f"Les critères de « {session.nom} » ont été enregistrés.")
+            elif action == "affecter" and national:
+                with transaction.atomic():
+                    for candidature in liste_avis_bn(avis, par=request.user):
+                        valeurs = request.POST.getlist(f"sections_{candidature.membre_id}")
+                        if len(valeurs) > 1:
+                            raise EvenementRefuse(
+                                "Un membre ne peut être affecté qu'à une seule section."
+                            )
+                        valeur = valeurs[0] if valeurs else ""
+                        session = (
+                            get_object_or_404(Session, pk=_pk(valeur), evenement=avis.evenement)
+                            if valeur
+                            else None
+                        )
+                        affecter_membre_avis(avis, candidature.membre, session, par=request.user)
+                messages.success(request, "La répartition provisoire a été enregistrée.")
+            elif action == "cloturer" and national:
+                cloturer_repartition_avis(avis, par=request.user)
+                messages.success(request, "Les listes définitives ont été clôturées.")
+            elif action == "rouvrir" and national:
+                rouvrir_repartition_avis(avis, par=request.user)
+                messages.success(request, "La répartition est rouverte.")
+            else:
+                raise EvenementRefuse("Action inconnue ou non autorisée.")
+        except EvenementRefuse as exc:
+            messages.error(request, str(exc))
+        except ValueError:
+            messages.error(request, "La sélection contient une valeur numérique invalide.")
+        return redirect(request.path)
+
+    enfants = (
+        unites_enfants_avis(avis, unite, par=request.user)
+        if (national or unite.niveau in (Niveau.REGION, Niveau.CIRCUIT))
+        else []
+    )
+    pool = (
+        candidats_a_centraliser_avis(avis, unite, par=request.user)
+        if avis.etat == EtatAvis.OUVERT
+        and (national or unite.niveau in (Niveau.REGION, Niveau.CIRCUIT))
+        else []
+    )
+    candidats_paroisse = (
+        CandidatureAvis.objects.filter(avis=avis, paroisse=unite.objet)
+        .select_related("membre")
+        .order_by("membre__nom", "membre__prenoms")
+        if unite and unite.niveau == Niveau.PAROISSE
+        else []
+    )
+    if avis.etat in (EtatAvis.CONSOLIDE, EtatAvis.CLOS) and national:
+        liste_bn = liste_avis_bn(avis, par=request.user)
+    else:
+        liste_bn = []
+
+    formulaire = FiltreListeForm(perimetre, request.GET or QueryDict(""))
+    membres_proposes = []
+    trop = False
+    if request.GET.get("envoye") and formulaire.is_valid():
+        visibles = membres_visibles(perimetre)
+        candidats = membres_filtres(
+            perimetre, formulaire.cleaned_data, timezone.localdate()
+        ).filter(pk__in=visibles.values("pk"))
+        if national and avis.etat == EtatAvis.CONSOLIDE:
+            deja = _selectionnes_bn_ids(avis)
+            candidats = candidats.exclude(pk__in=deja)
+        if unite and unite.niveau == Niveau.PAROISSE:
+            deja_proposes = CandidatureAvis.objects.filter(
+                avis=avis, paroisse=unite.objet
+            ).values_list("membre_id", flat=True)
+            candidats = candidats.exclude(pk__in=deja_proposes)
+        membres_proposes = list(
+            candidats.select_related("compte").order_by("nom", "prenoms")[: MAX_PROPOSES + 1]
+        )
+        trop = len(membres_proposes) > MAX_PROPOSES
+        membres_proposes = membres_proposes[:MAX_PROPOSES]
+
+    ids_retenus = set()
+    if noeud and noeud.niveau in (Niveau.CIRCUIT, Niveau.REGION):
+        niveau_selection = (
+            SelectionAvis.Niveau.CIRCUIT
+            if noeud.niveau == Niveau.CIRCUIT
+            else SelectionAvis.Niveau.REGION
+        )
+        ids_retenus = set(
+            SelectionAvis.objects.filter(
+                avis=avis,
+                niveau=niveau_selection,
+                unite_cle=noeud.cle,
+                retenue=True,
+            ).values_list("candidature__membre_id", flat=True)
+        )
+    elif national and avis.etat == EtatAvis.CONSOLIDE:
+        ids_retenus = {c.membre_id for c in liste_bn}
+
+    sessions = list(avis.evenement.sessions.all()) if national else []
+    regles = {
+        regle.session_id: regle for regle in RegleSectionAvis.objects.filter(session__in=sessions)
+    }
+    for session in sessions:
+        session.regle_avis_context = regles.get(session.pk)
+        if session.regle_avis_context is None:
+            session.regle_avis_context = RegleSectionAvis(session=session)
+    stats = (
+        statistiques_repartition_avis(avis, par=request.user)
+        if national
+        and avis.etat in (EtatAvis.CONSOLIDE, EtatAvis.CLOS)
+        and avis.evenement.avec_sections
+        else {}
+    )
+    lignes_stats = [stats[session.pk] for session in sessions if session.pk in stats]
+    liste_attente = stats.get("attente", [])
+    if liste_bn:
+        for candidature in liste_bn:
+            affectation = getattr(candidature, "affectation_section", None)
+            candidature.section_affectee = affectation.session_id if affectation else None
+            candidature.sections_eligibles = [
+                session
+                for session in sessions
+                if session.pk in regles and regles[session.pk].est_eligible(candidature.membre)
+            ]
+    peut_gerer_quotas = national or (
+        unite is not None and unite.niveau in (Niveau.REGION, Niveau.CIRCUIT)
+    )
+    pret_centraliser = bool(
+        (national or (unite is not None and unite.niveau in (Niveau.REGION, Niveau.CIRCUIT)))
+        and all(
+            enfant.etat
+            == (
+                EtatUniteAvis.SOUMISE
+                if unite is not None and unite.niveau == Niveau.CIRCUIT
+                else EtatUniteAvis.CENTRALISEE
+            )
+            for enfant in enfants
+        )
+    )
+
+    return render(
+        request,
+        "evenements/avis_repartition.html" if repartition else "evenements/avis_unite.html",
+        {
+            "avis": avis,
+            "ev": avis.evenement,
+            "national": national,
+            "unite": unite,
+            "noeud": noeud,
+            "cle": cle,
+            "enfants": enfants,
+            "peut_gerer_quotas": peut_gerer_quotas,
+            "pret_centraliser": pret_centraliser,
+            "pool": pool,
+            "candidats_paroisse": candidats_paroisse,
+            "formulaire": formulaire,
+            "membres_proposes": membres_proposes,
+            "trop": trop,
+            "ids_retenus": ids_retenus,
+            "liste_bn": liste_bn,
+            "sessions": sessions,
+            "regles": regles,
+            "lignes_stats": lignes_stats,
+            "liste_attente": liste_attente,
+            "max_proposes": MAX_PROPOSES,
+            "peut_affecter": national and avis.etat == EtatAvis.CONSOLIDE,
+        },
+    )
+
+
+def _selectionnes_bn_ids(avis):
+    return SelectionAvis.objects.filter(
+        avis=avis,
+        niveau=SelectionAvis.Niveau.NATIONAL,
+        unite_cle="national",
+        retenue=True,
+    ).values_list("candidature__membre_id", flat=True)
+
+
+@login_required
+def avis_apercu(request, pk):
+    """Aperçu HTML des listes avant impression, réservé aux fonctions nationales autorisées."""
+    from django.http import Http404
+
+    if not peut_gerer_avis_evenement(request.user):
+        raise Http404
+    avis = get_object_or_404(AvisEvenement.objects.select_related("evenement"), pk=pk)
+    if avis.etat not in (EtatAvis.CONSOLIDE, EtatAvis.CLOS):
+        raise Http404
+    selection = liste_avis_bn(avis, par=request.user)
+    if avis.evenement.avec_sections:
+        affectations = {
+            a.candidature_id: a
+            for a in AffectationSectionAvis.objects.filter(avis=avis).select_related(
+                "session", "candidature__membre"
+            )
+        }
+        groupes = [
+            {
+                "titre": session.nom,
+                "membres": [
+                    candidature
+                    for candidature in selection
+                    if affectations.get(candidature.pk)
+                    and affectations[candidature.pk].session_id == session.pk
+                ],
+            }
+            for session in avis.evenement.sessions.all()
+        ]
+        groupes.append(
+            {
+                "titre": "Liste d'attente",
+                "membres": [
+                    candidature
+                    for candidature in selection
+                    if not affectations.get(candidature.pk)
+                    or affectations[candidature.pk].session_id is None
+                ],
+            }
+        )
+    else:
+        groupes = [{"titre": "Liste générale", "membres": selection}]
+    return render(
+        request,
+        "evenements/avis_apercu.html",
+        {
+            "avis": avis,
+            "ev": avis.evenement,
+            "groupes": groupes,
+            "definitif": avis.etat == EtatAvis.CLOS,
+        },
+    )
+
+
+@login_required
+def avis_pdf(request, pk):
+    from django.http import Http404
+
+    from apps.evenements.pdf import avis_membres_pdf
+
+    if not peut_gerer_avis_evenement(request.user):
+        raise Http404
+    avis = get_object_or_404(AvisEvenement.objects.select_related("evenement"), pk=pk)
+    if avis.etat not in (EtatAvis.CONSOLIDE, EtatAvis.CLOS):
+        raise Http404
+    response = HttpResponse(
+        avis_membres_pdf(avis, par=request.user), content_type="application/pdf"
+    )
+    response["Content-Disposition"] = f'inline; filename="avis-membres-{avis.evenement_id}.pdf"'
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 __all__ = ["Convocation"]

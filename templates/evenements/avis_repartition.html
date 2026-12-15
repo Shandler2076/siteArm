@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block titre %}Répartition — {{ ev.nom }}{% endblock %}
+{% block contenu %}
+<section class="carte">
+  <p><a href="{% url 'evenements:avis_unite' avis.pk 'national' %}">← Liste générale</a></p>
+  <h1>Répartition des membres — {{ ev.nom }}</h1>
+  <p>{{ ev.debut|date:"l d/m/Y à H:i" }}{% if ev.lieu %} · {{ ev.lieu }}{% endif %}</p>
+  <p><a class="bouton bouton--secondaire" href="{% url 'evenements:avis_apercu' avis.pk %}">Visualiser avant impression</a></p>
+
+  <h2>Répartition interactive des sections</h2>
+  <h3>Critères d'éligibilité des sections</h3>
+  <p>Enregistrez une règle pour chaque section avant l'affectation. Des champs vides n'ajoutent aucune restriction.</p>
+  {% for session in sessions %}
+    {% with regle=session.regle_avis_context %}
+    <form method="post" class="carte carte--interne">
+      {% csrf_token %}<input type="hidden" name="action" value="regle"><input type="hidden" name="section" value="{{ session.pk }}">
+      <h3>{{ session.nom }}</h3>
+      <div class="date-heure">
+        <label class="champ"><span>Âge minimum</span><input type="number" min="0" name="age_min_{{ session.pk }}" value="{{ regle.age_minimum|default_if_none:'' }}"></label>
+        <label class="champ"><span>Âge maximum</span><input type="number" min="0" name="age_max_{{ session.pk }}" value="{{ regle.age_maximum|default_if_none:'' }}"></label>
+        <label class="champ"><span>Grade minimum</span><input type="number" min="0" name="grade_min_{{ session.pk }}" value="{{ regle.grade_minimum|default_if_none:'' }}"></label>
+        <label class="champ"><span>Grade maximum</span><input type="number" min="0" name="grade_max_{{ session.pk }}" value="{{ regle.grade_maximum|default_if_none:'' }}"></label>
+      </div>
+      <p>Sexes autorisés</p>
+      <label class="case"><input type="checkbox" name="sexes_{{ session.pk }}" value="M"{% if "M" in regle.sexes_autorises %} checked{% endif %}> Hommes</label>
+      <label class="case"><input type="checkbox" name="sexes_{{ session.pk }}" value="F"{% if "F" in regle.sexes_autorises %} checked{% endif %}> Femmes</label>
+      {% if avis.etat == "consolide" %}
+        <button class="bouton bouton--secondaire" type="submit">Enregistrer les critères</button>
+      {% else %}
+        <p>Répartition définitive clôturée.</p>
+      {% endif %}
+    </form>
+    {% endwith %}
+  {% endfor %}
+
+  <h2>Liste générale à répartir · {{ liste_bn|length }} membre(s)</h2>
+  <p>La liste est triée par région, puis par ordre alphabétique. Cochez au plus une section pour chaque personne. Sans section cochée, la personne reste sur la liste d'attente.</p>
+  {% if peut_affecter %}
+    <form method="post" class="carte carte--interne">
+      {% csrf_token %}<input type="hidden" name="action" value="affecter">
+      {% for candidature in liste_bn %}
+        <fieldset class="carte carte--interne">
+          <legend>{{ candidature.membre.nom_complet }} · {{ candidature.membre.matricule }}</legend>
+          {% for section in candidature.sections_eligibles %}
+            <label class="case">
+              <input type="checkbox" name="sections_{{ candidature.membre_id }}" value="{{ section.pk }}"{% if candidature.section_affectee == section.pk %} checked{% endif %}>
+              {{ section.nom }}
+            </label>
+          {% empty %}
+            <p>Aucune section ne correspond aux critères enregistrés ; cette personne reste en attente.</p>
+          {% endfor %}
+        </fieldset>
+      {% empty %}
+        <p>Aucun membre dans la liste générale.</p>
+      {% endfor %}
+      <button class="bouton" type="submit">Enregistrer la répartition provisoire</button>
+    </form>
+  {% else %}
+    {% for ligne in lignes_stats %}
+      <h3>{{ ligne.section.nom }}</h3>
+      {% for affectation in ligne.membres %}<p>{{ affectation.candidature.membre.nom_complet }}</p>{% endfor %}
+    {% endfor %}
+  {% endif %}
+
+  <h2>Statistiques par section</h2>
+  {% for ligne in lignes_stats %}
+    <p><strong>{{ ligne.section.nom }}</strong> · {{ ligne.total }} membre(s) · {{ ligne.hommes }} homme(s) · {{ ligne.femmes }} femme(s)
+      {% for region, nombre in ligne.regions.items %}<br>{{ region }} : {{ nombre }}{% endfor %}
+    </p>
+  {% endfor %}
+  <h3>Liste d'attente</h3>
+  {% for affectation in liste_attente %}<p>{{ affectation.candidature.membre.nom_complet }}</p>{% empty %}<p>Aucun membre en attente.</p>{% endfor %}
+  <p><a class="bouton bouton--secondaire" href="{% url 'evenements:avis_apercu' avis.pk %}">Visualiser avant impression</a></p>
+  {% if avis.etat == "consolide" %}
+    <form method="post" data-confirmer="Clôturer définitivement les listes de sections ?">{% csrf_token %}
+      <input type="hidden" name="action" value="cloturer"><button class="bouton" type="submit">Générer les listes définitives</button>
+    </form>
+  {% else %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="rouvrir">
+      <button class="bouton bouton--secondaire" type="submit">Rouvrir la répartition</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

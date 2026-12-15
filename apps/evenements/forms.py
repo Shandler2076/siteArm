@@ -41,6 +41,20 @@ class EvenementForm(forms.Form):
         required=False,
         help_text="Seulement si l'événement en a besoin.",
     )
+    avec_avis_membres = forms.BooleanField(
+        label="Avis des membres",
+        required=False,
+        help_text=(
+            "Recenser les membres disponibles et volontaires, puis répartir les places "
+            "par bureau."
+        ),
+    )
+    nombre_membres_demandes = forms.IntegerField(
+        label="Nombre total de membres demandé",
+        required=False,
+        min_value=1,
+        max_value=100000,
+    )
     sessions = forms.CharField(
         label="Sections (une par ligne)",
         required=False,
@@ -81,6 +95,9 @@ class EvenementForm(forms.Form):
     def __init__(self, *args, deja_cree: bool = False, **kwargs):
         super().__init__(*args, **kwargs)
         self.deja_cree = deja_cree
+        if deja_cree:
+            self.fields["avec_avis_membres"].disabled = True
+            self.fields["nombre_membres_demandes"].disabled = True
 
     @staticmethod
     def initial_depuis(ev) -> dict:
@@ -98,6 +115,10 @@ class EvenementForm(forms.Form):
             "lieu": ev.lieu,
             "description": ev.description,
             "avec_sections": ev.avec_sections,
+            "avec_avis_membres": ev.avec_avis_membres,
+            "nombre_membres_demandes": (
+                ev.avis_membres.nombre_demande if ev.avec_avis_membres else None
+            ),
             "sessions": "\n".join(ev.sessions.values_list("nom", flat=True)),
             "avec_autorisation": ev.avec_autorisation,
             "validite_heures": ev.validite_heures,
@@ -126,6 +147,11 @@ class EvenementForm(forms.Form):
                 )
         if d["fin"] and debut and d["fin"] < debut:
             self.add_error("fin_date", "La fin ne peut pas précéder le début.")
+        if d.get("avec_avis_membres") and not d.get("nombre_membres_demandes"):
+            self.add_error(
+                "nombre_membres_demandes",
+                "Indiquez le nombre total de membres demandé pour cet avis.",
+            )
         return d
 
     def liste_sessions(self) -> list[str]:

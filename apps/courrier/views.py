@@ -10,6 +10,7 @@ from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_POST
 
@@ -26,6 +27,7 @@ from apps.courrier.models import (
     Courrier,
     Destinataire,
     Etat,
+    FormeDocument,
     Langue,
     Mode,
     MotClavier,
@@ -43,6 +45,68 @@ NIVEAUX = [
     (Niveau.CIRCUIT, "Tous les bureaux de section circuit"),
     (Niveau.PAROISSE, "Tous les bureaux d'unité paroissiale"),
 ]
+
+TYPES_DOCUMENT = (
+    {
+        "cle": "courrier",
+        "libelle": "Courrier",
+        "description": "Lettre administrative standard.",
+        "nature": Nature.LETTRE,
+        "forme": FormeDocument.STANDARD,
+        "numero": True,
+    },
+    {
+        "cle": "lettre-services",
+        "libelle": "Lettre entre services administratifs",
+        "description": "Correspondance entre bureaux, avec références.",
+        "nature": Nature.LETTRE,
+        "forme": FormeDocument.LETTRE_SERVICES,
+        "numero": True,
+    },
+    {
+        "cle": "lettre-personnelle",
+        "libelle": "Lettre à forme personnelle",
+        "description": "Lettre personnelle avec expéditeur et formule d’appel.",
+        "nature": Nature.LETTRE,
+        "forme": FormeDocument.LETTRE_PERSONNELLE,
+        "numero": False,
+    },
+    {
+        "cle": "communique",
+        "libelle": "Communiqué",
+        "description": "Information diffusée aux bureaux ou aux membres.",
+        "nature": Nature.COMMUNIQUE,
+        "forme": FormeDocument.STANDARD,
+        "numero": True,
+    },
+    {
+        "cle": "note-service",
+        "libelle": "Note de service",
+        "description": "Directive officielle avec sa date d’effet.",
+        "nature": Nature.AUTRE,
+        "forme": FormeDocument.NOTE_SERVICE,
+        "numero": True,
+        "titre": "NOTE DE SERVICE",
+    },
+    {
+        "cle": "compte-rendu",
+        "libelle": "Compte rendu de réunion",
+        "description": "Réunion, participants, ordre du jour et décisions.",
+        "nature": Nature.AUTRE,
+        "forme": FormeDocument.COMPTE_RENDU,
+        "numero": True,
+        "titre": "COMPTE RENDU DE RÉUNION",
+    },
+    {
+        "cle": "autre",
+        "libelle": "Autre document",
+        "description": "Décision, lettre de recommandation ou autre document.",
+        "nature": Nature.AUTRE,
+        "forme": FormeDocument.STANDARD,
+        "numero": True,
+    },
+)
+TYPES_DOCUMENT_PAR_CLE = {type_document["cle"]: type_document for type_document in TYPES_DOCUMENT}
 
 
 def _unite(request, cle):
@@ -69,7 +133,10 @@ def recus(request, cle):
     lignes = {
         d.courrier_id: d
         for d in Destinataire.objects.filter(
-            courrier__in=courriers, type=TypeDestinataire.BUREAU, unite_cle=unite.cle
+            courrier__in=courriers,
+            type=TypeDestinataire.BUREAU,
+            unite_cle=unite.cle,
+            actif=True,
         )
     }
     services.marquer_recus(lignes.values(), request.user)  # accusé de réception
@@ -84,7 +151,10 @@ def recus(request, cle):
 def envoyes(request, cle):
     unite = _unite(request, cle)
     courriers = services.courriers_envoyes(unite).annotate(
-        nb_destinataires=Count("destinataires", filter=Q(destinataires__transmis_par=""))
+        nb_destinataires=Count(
+            "destinataires",
+            filter=Q(destinataires__transmis_par="", destinataires__actif=True),
+        )
     )[:300]
     return render(request, "courrier/envoyes.html", {"unite": unite, "courriers": courriers})
 
@@ -96,6 +166,7 @@ def _presentation_contexte() -> dict:
         "langues": Langue.choices,
         "polices": Police.choices,
         "tailles": TAILLES,
+        "formes": FormeDocument.choices,
         "police_par_langue": {k: v for k, v in POLICE_PAR_LANGUE.items()},
     }
 
@@ -124,8 +195,12 @@ def _entiers(valeurs) -> list[int]:
 
 def _donnees_formulaire(request, unite) -> dict:
     """Champs du formulaire « Nouveau courrier » (mêmes pour la préparation et l'aperçu)."""
+    champs_document = {
+        champ: request.POST.get(champ, "") for champ in services.CHAMPS_DOCUMENT
+    }
     return {
         "nature": request.POST.get("nature", ""),
+        "forme": request.POST.get("forme", FormeDocument.STANDARD),
         "titre": request.POST.get("titre", ""),
         "mode": request.POST.get("mode", Mode.REDIGE),
         "objet": request.POST.get("objet", ""),
@@ -136,11 +211,11 @@ def _donnees_formulaire(request, unite) -> dict:
         "police": request.POST.get("police", ""),
         "taille": request.POST.get("taille", 12),
         "une_page": bool(request.POST.get("une_page")),
+        **champs_document,
+        "champs_document": champs_document,
         "bureaux": request.POST.getlist("bureaux"),
         "niveaux": request.POST.getlist("niveaux"),
-        "membres": list(
-            membres_visibles(unite).filter(pk__in=_entiers(request.POST.getlist("membres")))
-        ),
+        "membres": request.POST.getlist("membres"),
     }
 
 
@@ -149,30 +224,102 @@ def nouveau(request, cle):
     unite = _unite(request, cle)
     annee = timezone.localdate().year
     proposes = services.bureaux_proposes(unite)
-    donnees = request.POST if request.method == "POST" else {}
+    donnees = _donnees_formulaire(request, unite)
+    type_id = ""
+    etape = "types"
     membres = []
     if request.method == "POST":
-        champs = _donnees_formulaire(request, unite)
-        membres = champs["membres"]
-        try:
-            c = services.preparer(
-                unite=unite,
-                fichier=request.FILES.get("fichier"),
-                pieces=request.FILES.getlist("pieces"),
-                par=request.user,
-                **champs,
-            )
-        except services.CourrierRefuse as e:
-            messages.error(request, str(e))
+        type_id = request.POST.get("nouveau_type") or request.POST.get("type_document", "")
+        type_document = TYPES_DOCUMENT_PAR_CLE.get(type_id)
+        if type_document is None and not request.POST.get("action_etape"):
+            # Compatibilité avec les formulaires déjà ouverts avant cette refonte.
+            nature = request.POST.get("nature", Nature.LETTRE)
+            forme = request.POST.get("forme", FormeDocument.STANDARD)
+            formes_document = {
+                FormeDocument.LETTRE_SERVICES: (Nature.LETTRE, "lettre-services"),
+                FormeDocument.LETTRE_PERSONNELLE: (Nature.LETTRE, "lettre-personnelle"),
+                FormeDocument.NOTE_SERVICE: (Nature.AUTRE, "note-service"),
+                FormeDocument.COMPTE_RENDU: (Nature.AUTRE, "compte-rendu"),
+            }
+            if forme in formes_document and nature == formes_document[forme][0]:
+                type_id = formes_document[forme][1]
+            elif forme == FormeDocument.STANDARD:
+                type_id = {
+                    Nature.LETTRE: "courrier",
+                    Nature.COMMUNIQUE: "communique",
+                    Nature.AUTRE: "autre",
+                }.get(nature, "")
+            else:
+                type_id = ""
+            type_document = TYPES_DOCUMENT_PAR_CLE.get(type_id)
+
+        if type_document is None:
+            messages.error(request, "Choisissez un type de document valide.")
         else:
-            messages.success(request, "Courrier préparé : il attend la signature.")
-            return redirect("courrier:detail", c.pk)
-    choisis = set(request.POST.getlist("bureaux")) if donnees else set()
+            donnees["nature"] = type_document["nature"]
+            donnees["forme"] = type_document["forme"]
+            if request.POST.get("nouveau_type"):
+                titre_predefini = {
+                    type_def["titre"]
+                    for type_def in TYPES_DOCUMENT
+                    if type_def.get("titre")
+                }
+                if donnees["titre"] in titre_predefini or not donnees["titre"]:
+                    donnees["titre"] = type_document.get("titre", "")
+            etape = request.POST.get("action_etape")
+            if request.POST.get("nouveau_type"):
+                etape = "parametres"
+            elif not etape:
+                etape = "preparer"
+            if etape not in {"types", "parametres", "redaction", "preparer"}:
+                etape = "parametres"
+            if etape == "preparer":
+                membres = list(
+                    membres_visibles(unite)
+                    .filter(pk__in=_entiers(donnees["membres"]))
+                    .exclude(statut__in=services.SORTIS)
+                )
+                try:
+                    c = services.preparer(
+                        unite=unite,
+                        fichier=request.FILES.get("fichier"),
+                        pieces=request.FILES.getlist("pieces"),
+                        par=request.user,
+                        **donnees,
+                    )
+                except services.CourrierRefuse as e:
+                    messages.error(request, str(e))
+                    etape = "redaction"
+                else:
+                    messages.success(request, "Courrier préparé : il attend la signature.")
+                    return redirect("courrier:detail", c.pk)
+    elif request.GET.get("type") in TYPES_DOCUMENT_PAR_CLE:
+        type_id = request.GET["type"]
+        type_document = TYPES_DOCUMENT_PAR_CLE[type_id]
+        donnees["nature"] = type_document["nature"]
+        donnees["forme"] = type_document["forme"]
+        donnees["titre"] = type_document.get("titre", "")
+        etape = "parametres"
+
+    type_document = TYPES_DOCUMENT_PAR_CLE.get(type_id)
+    if type_document:
+        donnees["nature"] = type_document["nature"]
+        donnees["forme"] = type_document["forme"]
+    membres = list(
+        membres_visibles(unite)
+        .filter(pk__in=_entiers(donnees["membres"]))
+        .exclude(statut__in=services.SORTIS)
+    ) if donnees["membres"] else []
+    choisis = set(donnees["bureaux"])
     return render(
         request,
         "courrier/nouveau.html",
         {
             "unite": unite,
+            "etape": etape,
+            "type_id": type_id,
+            "type_document": type_document,
+            "types_document": TYPES_DOCUMENT,
             "bureaux_proposes": [{"cle": u.cle, "libelle": _libelle_choix(u)} for u in proposes],
             "bureaux_choisis": [
                 {"cle": u.cle, "libelle": _libelle_choix(u)} for u in proposes if u.cle in choisis
@@ -183,7 +330,8 @@ def nouveau(request, cle):
             ),
             "lieu": services.lieu_par_defaut(unite),
             "d": donnees,
-            "niveaux_choisis": set(request.POST.getlist("niveaux")) if donnees else set(),
+            "forme_choisie": donnees["forme"],
+            "niveaux_choisis": set(donnees["niveaux"]),
             "membres_choisis": membres,
             "clavier": _clavier(),
             "Nature": Nature,
@@ -207,9 +355,14 @@ def _rendu_apercu(request, c) -> HttpResponse:
         "courrier/_apercu.html",
         {
             "c": c,
+            "d": request.POST if request.method == "POST" else {},
+            "forme_choisie": (
+                request.POST.get("forme") or c.forme if request.method == "POST" else c.forme
+            ),
             "ligne_bureau": services.ligne_bureau(unite) if unite else "",
             "lignes_fixes": LIGNES_FIXES,
-            "texte": mark_safe(services.texte_html(c.texte)),  # échappé par texte_html
+            "texte": mark_safe(services.texte_html(services.texte_document(c))),
+            "adresse_expediteur": c.adresse_expediteur,
             "famille": FAMILLES_APERCU.get(c.police, "serif"),
         },
     )
@@ -270,6 +423,10 @@ def apercu_modification(request, pk, en_pdf=False):
             police=request.POST.get("police") or None,
             taille=request.POST.get("taille") or None,
             une_page=bool(request.POST.get("une_page")),
+            forme=request.POST.get("forme") or None,
+            champs_document={
+                champ: request.POST.get(champ, "") for champ in services.CHAMPS_DOCUMENT
+            },
         )
     except services.CourrierRefuse as e:
         return _erreur_apercu(request, str(e))
@@ -350,18 +507,18 @@ def detail(request, pk):
     voit_suivi = vue_complete(request, c)
     request.rubrique_menu = _rubrique(request, c, mes_lignes)
     transmis = (
-        c.destinataires.exclude(transmis_par="")
+        c.destinataires.filter(actif=True).exclude(transmis_par="")
         .values("transmis_par")
         .annotate(n=Count("pk"), lus=Count("lu_le"))
         .order_by("transmis_par")
         if voit_suivi
         else []
     )
-    paroisses = [
-        u
-        for u in unites_courrier(request.user)
-        if u.niveau == Niveau.PAROISSE
-        and any(d.type == "bureau" and d.unite_cle == u.cle for d in mes_lignes)
+    cles_bureaux = {
+        d.unite_cle for d in mes_lignes if d.type == TypeDestinataire.BUREAU
+    }
+    bureaux_transmetteurs = [
+        u for u in unites_courrier(request.user) if u.cle in cles_bureaux
     ]
     return render(
         request,
@@ -376,8 +533,8 @@ def detail(request, pk):
             "transmis": [(unite_par_cle(t["transmis_par"]), t["n"], t["lus"]) for t in transmis],
             "qualite": services.peut_signer(request.user, c),
             "a_signature": services.signature_active(request.user) is not None,
-            "transmettre": paroisses if c.communique and c.envoye else [],
-            "texte_html": mark_safe(services.texte_html(c.texte)),  # échappé par texte_html
+            "transmettre": bureaux_transmetteurs if c.envoye else [],
+            "texte_html": mark_safe(services.texte_html(services.texte_document(c))),
             "destinataire_texte": services.libelle_destinataires(
                 c, avec_membres=voit_suivi, membre=getattr(request.user, "membre", None)
             ),
@@ -404,6 +561,13 @@ def action(request, pk):
         elif quoi == "soumettre":
             services.soumettre_a_la_signature(c, par=request.user)
             messages.success(request, "Courrier soumis à la signature.")
+        elif quoi == "planifier":
+            quand = parse_datetime(request.POST.get("date_envoi_programmee", "").strip())
+            services.planifier_envoi(c, quand=quand, par=request.user)
+            messages.success(request, "Envoi différé programmé.")
+        elif quoi == "annuler_programmation":
+            services.annuler_programmation(c, par=request.user)
+            messages.success(request, "Envoi différé annulé.")
         elif quoi == "reprendre":
             services.reprendre(c, par=request.user)
             messages.success(request, "Courrier repris : il est en correction.")
@@ -426,6 +590,14 @@ def action(request, pk):
                 raise Http404
             n = services.transmettre_aux_membres(c, unite, par=request.user)
             messages.success(request, f"Communiqué transmis à {n} membre(s).")
+        elif quoi == "transmettre_cibles":
+            unite = unite_par_cle(request.POST.get("unite", ""))
+            if unite is None:
+                raise Http404
+            n = services.transmettre_aux_membres(
+                c, unite, membres=request.POST.getlist("membres"), par=request.user
+            )
+            messages.success(request, f"Courrier transmis à {n} membre(s).")
         else:
             raise Http404
     except services.CourrierRefuse as e:
@@ -442,7 +614,18 @@ def modifier(request, pk):
     if c.etat != Etat.A_CORRIGER:  # « Modifier » met d'abord le courrier en correction
         return redirect("courrier:detail", c.pk)
     request.rubrique_menu = reverse("courrier:en_correction", args=[unite.cle])
+    membres_choisis = list(
+        c.destinataires.filter(
+            type=TypeDestinataire.MEMBRE, actif=True, transmis_par=""
+        )
+        .select_related("membre")
+        .values_list("membre", flat=True)
+    )
     if request.method == "POST":
+        ids_membres = _entiers(request.POST.getlist("membres"))
+        membres_choisis = list(
+            membres_visibles(unite).filter(pk__in=ids_membres).exclude(statut__in=services.SORTIS)
+        )
         soumettre = "soumettre" in request.POST
         try:
             services.modifier(
@@ -457,6 +640,11 @@ def modifier(request, pk):
                 police=request.POST.get("police") or None,
                 taille=request.POST.get("taille") or None,
                 une_page=bool(request.POST.get("une_page")),
+                forme=request.POST.get("forme") or None,
+                champs_document={
+                    champ: request.POST.get(champ, "") for champ in services.CHAMPS_DOCUMENT
+                },
+                membres=request.POST.getlist("membres"),
                 soumettre=soumettre,
                 par=request.user,
             )
@@ -474,10 +662,39 @@ def modifier(request, pk):
         "courrier/modifier.html",
         {
             "c": c,
+            "d": request.POST if request.method == "POST" else {},
+            "forme_choisie": (
+                request.POST.get("forme") or c.forme if request.method == "POST" else c.forme
+            ),
+            "unite": unite,
+            "membres_choisis": (
+                membres_choisis
+                if request.method == "POST"
+                else [
+                    d.membre
+                    for d in c.destinataires.filter(
+                        type=TypeDestinataire.MEMBRE, actif=True, transmis_par=""
+                    ).select_related("membre")
+                ]
+            ),
             "clavier": _clavier(),
             "url_apercu": reverse("courrier:apercu_modification", args=[c.pk]),
             "url_apercu_pdf": reverse("courrier:apercu_modification_pdf", args=[c.pk]),
             **_presentation_contexte(),
+            "formes": [
+                (valeur, libelle)
+                for valeur, libelle in FormeDocument.choices
+                if valeur == FormeDocument.STANDARD
+                or (
+                    c.nature == Nature.LETTRE
+                    and valeur
+                    in (FormeDocument.LETTRE_SERVICES, FormeDocument.LETTRE_PERSONNELLE)
+                )
+                or (
+                    c.nature == Nature.AUTRE
+                    and valeur in (FormeDocument.NOTE_SERVICE, FormeDocument.COMPTE_RENDU)
+                )
+            ],
         },
     )
 
@@ -507,6 +724,28 @@ def pdf(request, pk):
     )
     nom = f"courrier-{c.annee}-{c.numero_ordre:03d}.pdf"
     r["Content-Disposition"] = f'inline; filename="{nom}"'
+    r["Cache-Control"] = "private, no-store"
+    return r
+
+
+@login_required
+def docx(request, pk):
+    c = _courrier_visible(request, pk)
+    if c.forme not in {
+        FormeDocument.LETTRE_SERVICES,
+        FormeDocument.LETTRE_PERSONNELLE,
+        FormeDocument.NOTE_SERVICE,
+        FormeDocument.COMPTE_RENDU,
+    }:
+        raise Http404
+    from apps.courrier.docx import courrier_docx
+
+    r = HttpResponse(
+        courrier_docx(c),
+        content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    )
+    nom = f"courrier-{c.annee}-{c.numero_ordre:03d}.docx"
+    r["Content-Disposition"] = f'attachment; filename="{nom}"'
     r["Cache-Control"] = "private, no-store"
     return r
 
@@ -603,7 +842,9 @@ def bn_registre(request):
     # Registre du national seulement (décision du 18/11/2026) : courriers envoyés par le BN et
     # courriers adressés au BN. Chaque région, circuit, paroisse tient le sien.
     national = Q(expediteur_cle="national") | Q(
-        destinataires__type=TypeDestinataire.BUREAU, destinataires__unite_cle="national"
+        destinataires__type=TypeDestinataire.BUREAU,
+        destinataires__unite_cle="national",
+        destinataires__actif=True,
     )
     courriers = (
         Courrier.objects.filter(national, etat=Etat.ENVOYE)
@@ -611,7 +852,9 @@ def bn_registre(request):
         .prefetch_related(
             Prefetch(
                 "destinataires",
-                queryset=Destinataire.objects.filter(transmis_par="", type=TypeDestinataire.BUREAU),
+                queryset=Destinataire.objects.filter(
+                    actif=True, transmis_par="", type=TypeDestinataire.BUREAU
+                ),
             )
         )
     )

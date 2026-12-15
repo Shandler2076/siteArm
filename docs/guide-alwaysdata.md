@@ -145,6 +145,14 @@ Administration → **Avancé** → **Tâches planifiées** → « Ajouter une t�
 | Commande | `/home/COMPTE/siteArm/deploiement/alwaysdata/taches_quotidiennes.sh` |
 | Fréquence | tous les jours à **06:00** |
 
+Pour les envois différés, ajoutez une tâche séparée :
+
+| Champ | Valeur |
+|---|---|
+| Type | Exécuter la commande |
+| Commande | `cd /home/COMPTE/siteArm && /home/COMPTE/venv-siteArm/bin/python manage.py envoyer_courriers_programmes` |
+| Fréquence | toutes les **5 minutes** |
+
 ## 10. Que tester ?
 
 | Avec le compte… | Essayez… |
