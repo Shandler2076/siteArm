@@ -8,36 +8,39 @@
 {{ police_par_langue|json_script:"police-par-langue" }}
 <script nonce="{{ request.csp_nonce }}">
   (function () {
+    // Le formulaire est repéré tout de suite ; le reste (police, taille…) est plus bas dans la
+    // page : on attend qu'elle soit entièrement chargée avant de le chercher (panne du 15/12/2026).
     var form = document.currentScript.closest('form');
-    var parLangue = JSON.parse(document.getElementById('police-par-langue').textContent);
-    var police = form.querySelector('#choix-police'), taille = form.querySelector('#choix-taille');
-    var adresse = form.querySelector('textarea[name="adresse"]'), texte = form.querySelector('textarea[name="texte"]');
-    var policeChoisie = false;  // tant que la police n'est pas changée à la main, elle suit la langue
-    var FAMILLES = {liberation_serif: 'CourrierLiberationSerif', liberation_sans: 'CourrierLiberationSans', charis: 'CourrierCharis', gentium: 'CourrierGentium', noto_serif: 'CourrierNotoSerif'};
-    function langue() { var r = form.querySelector('input[name="langue"]:checked'); return r ? r.value : 'fr'; }
-    function apercu() {
-      // Le texte s'affiche dans la police et la taille choisies : on voit avant d'envoyer.
-      [texte, adresse].forEach(function (z) {
-        if (!z) return;
-        z.style.fontFamily = (FAMILLES[police.value] || 'serif') + ', serif';
-        z.style.fontSize = (parseInt(taille.value, 10) * 1.33) + 'px';
-      });
+    function demarrer() {
+      var parLangue = JSON.parse(document.getElementById('police-par-langue').textContent);
+      var police = form.querySelector('#choix-police'), taille = form.querySelector('#choix-taille');
+      var adresse = form.querySelector('textarea[name="adresse"]'), texte = form.querySelector('textarea[name="texte"]');
+      var policeChoisie = false;  // tant que la police n'est pas changée à la main, elle suit la langue
+      var FAMILLES = {liberation_serif: 'CourrierLiberationSerif', liberation_sans: 'CourrierLiberationSans', charis: 'CourrierCharis', gentium: 'CourrierGentium', noto_serif: 'CourrierNotoSerif'};
+      function langue() { var r = form.querySelector('input[name="langue"]:checked'); return r ? r.value : 'fr'; }
+      function apercu() {
+        // Le texte s'affiche dans la police et la taille choisies : on voit avant d'envoyer.
+        if (!police || !taille) return;
+        [texte, adresse].forEach(function (z) {
+          if (!z) return;
+          z.style.fontFamily = (FAMILLES[police.value] || 'serif') + ', serif';
+          z.style.fontSize = (parseInt(taille.value, 10) * 1.33) + 'px';
+        });
+      }
+      function majLangue(e) {
+        var l = langue();
+        // La police suit la langue quand on change de langue (pas au chargement de la page).
+        if (police && e && e.type === 'change' && !policeChoisie && parLangue[l]) police.value = parLangue[l];
+        if (adresse && l === 'gun' && !adresse.value.trim()) adresse.value = 'Hlan\n';
+        if (adresse && l === 'fr' && adresse.value.trim().toLowerCase() === 'hlan') adresse.value = '';
+        apercu();
+      }
+      if (police) police.addEventListener('change', function () { policeChoisie = true; apercu(); });
+      if (taille) taille.addEventListener('change', apercu);
+      form.querySelectorAll('input[name="langue"]').forEach(function (r) { r.addEventListener('change', majLangue); });
+      majLangue();
     }
-    function majLangue(e) {
-      var l = langue();
-      var clavier = form.querySelector('.clavier');
-      if (clavier) clavier.hidden = l !== 'gun';
-      // La police suit la langue quand on change de langue (pas au chargement de la page).
-      if (e && e.type === 'change' && !policeChoisie && parLangue[l]) police.value = parLangue[l];
-      if (l === 'gun' && !adresse.value.trim()) adresse.value = 'Hlan\n';
-      if (l === 'fr' && adresse.value.trim().toLowerCase() === 'hlan') adresse.value = '';
-      apercu();
-    }
-    police.addEventListener('change', function () { policeChoisie = true; apercu(); });
-    taille.addEventListener('change', apercu);
-    form.querySelectorAll('input[name="langue"]').forEach(function (r) { r.addEventListener('change', majLangue); });
-    // Le clavier goun est plus bas dans la page : on attend qu'elle soit entièrement chargée.
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { majLangue(); });
-    else majLangue();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
+    else demarrer();
   })();
 </script>

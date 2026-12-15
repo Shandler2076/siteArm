@@ -70,7 +70,7 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
   des lignes par `apps/membres/forms.py::valider_futur_membre` (mêmes règles que l'individuel).
 - Menu : `apps/bureaux/menu.py::construire_menu` (refonte du 15/12/2026, guide 01) : « Ma page »,
   recherche « Aller à… », « À faire » (`menu.a_faire`, compteurs > 0), six rubriques avec icônes
-  SVG (`static/img/icones.svg`, `composants/icone.html`) : Membres, Argent, Courrier, Événements,
+  SVG (`static/img/icones.svg`, `composants/icone.html`) : Membres, Cotisations, Courrier, Événements,
   Administration, Mon espace ; rubrique d'un lien = lien direct (`Groupe.direct`) ; une seule
   ouverte à la fois et recherche (`site.js::menuFluide`) ; « Paramètres » en dernier (`/parametres/`,
   `comptes/views.py::parametres` : thème, mot de passe, double vérification ; le sélecteur de
