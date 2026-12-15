@@ -489,9 +489,7 @@ def _contenu_lettre_services(document, courrier):
 
 
 def _contenu_lettre_personnelle(document, courrier):
-    _coordonnees(
-        document, courrier.adresse_expediteur, alignement=WD_ALIGN_PARAGRAPH.RIGHT
-    )
+    _coordonnees(document, courrier.adresse_expediteur, alignement=WD_ALIGN_PARAGRAPH.RIGHT)
     if courrier.references:
         _ligne(document, "Références : ", courrier.references)
     _coordonnees(document, courrier.adresse)

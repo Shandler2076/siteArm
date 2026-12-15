@@ -195,9 +195,7 @@ def _entiers(valeurs) -> list[int]:
 
 def _donnees_formulaire(request, unite) -> dict:
     """Champs du formulaire « Nouveau courrier » (mêmes pour la préparation et l'aperçu)."""
-    champs_document = {
-        champ: request.POST.get(champ, "") for champ in services.CHAMPS_DOCUMENT
-    }
+    champs_document = {champ: request.POST.get(champ, "") for champ in services.CHAMPS_DOCUMENT}
     return {
         "nature": request.POST.get("nature", ""),
         "forme": request.POST.get("forme", FormeDocument.STANDARD),
@@ -260,9 +258,7 @@ def nouveau(request, cle):
             donnees["forme"] = type_document["forme"]
             if request.POST.get("nouveau_type"):
                 titre_predefini = {
-                    type_def["titre"]
-                    for type_def in TYPES_DOCUMENT
-                    if type_def.get("titre")
+                    type_def["titre"] for type_def in TYPES_DOCUMENT if type_def.get("titre")
                 }
                 if donnees["titre"] in titre_predefini or not donnees["titre"]:
                     donnees["titre"] = type_document.get("titre", "")
@@ -305,11 +301,15 @@ def nouveau(request, cle):
     if type_document:
         donnees["nature"] = type_document["nature"]
         donnees["forme"] = type_document["forme"]
-    membres = list(
-        membres_visibles(unite)
-        .filter(pk__in=_entiers(donnees["membres"]))
-        .exclude(statut__in=services.SORTIS)
-    ) if donnees["membres"] else []
+    membres = (
+        list(
+            membres_visibles(unite)
+            .filter(pk__in=_entiers(donnees["membres"]))
+            .exclude(statut__in=services.SORTIS)
+        )
+        if donnees["membres"]
+        else []
+    )
     choisis = set(donnees["bureaux"])
     return render(
         request,
@@ -507,19 +507,16 @@ def detail(request, pk):
     voit_suivi = vue_complete(request, c)
     request.rubrique_menu = _rubrique(request, c, mes_lignes)
     transmis = (
-        c.destinataires.filter(actif=True).exclude(transmis_par="")
+        c.destinataires.filter(actif=True)
+        .exclude(transmis_par="")
         .values("transmis_par")
         .annotate(n=Count("pk"), lus=Count("lu_le"))
         .order_by("transmis_par")
         if voit_suivi
         else []
     )
-    cles_bureaux = {
-        d.unite_cle for d in mes_lignes if d.type == TypeDestinataire.BUREAU
-    }
-    bureaux_transmetteurs = [
-        u for u in unites_courrier(request.user) if u.cle in cles_bureaux
-    ]
+    cles_bureaux = {d.unite_cle for d in mes_lignes if d.type == TypeDestinataire.BUREAU}
+    bureaux_transmetteurs = [u for u in unites_courrier(request.user) if u.cle in cles_bureaux]
     return render(
         request,
         "courrier/detail.html",
@@ -615,9 +612,7 @@ def modifier(request, pk):
         return redirect("courrier:detail", c.pk)
     request.rubrique_menu = reverse("courrier:en_correction", args=[unite.cle])
     membres_choisis = list(
-        c.destinataires.filter(
-            type=TypeDestinataire.MEMBRE, actif=True, transmis_par=""
-        )
+        c.destinataires.filter(type=TypeDestinataire.MEMBRE, actif=True, transmis_par="")
         .select_related("membre")
         .values_list("membre", flat=True)
     )
@@ -687,8 +682,7 @@ def modifier(request, pk):
                 if valeur == FormeDocument.STANDARD
                 or (
                     c.nature == Nature.LETTRE
-                    and valeur
-                    in (FormeDocument.LETTRE_SERVICES, FormeDocument.LETTRE_PERSONNELLE)
+                    and valeur in (FormeDocument.LETTRE_SERVICES, FormeDocument.LETTRE_PERSONNELLE)
                 )
                 or (
                     c.nature == Nature.AUTRE

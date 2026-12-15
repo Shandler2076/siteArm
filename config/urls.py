@@ -9,7 +9,6 @@ admin.site.site_title = "Armée du Salut — Gestion"
 admin.site.index_title = "Administration"
 
 
-
 def connexion_de_la_gestion(request):
     """La gestion n'a pas sa propre connexion : tout passe par /connexion/ (limites par
     identifiant ET par adresse IP, double vérification). Un membre déjà connecté qui n'a pas accès

@@ -215,10 +215,13 @@ def test_menu_courrier_et_rubrique_toujours_marquee(bn):
     menu = _menu(sn)
     groupe = next(g for g in menu if g.titre == "Courrier")
     libelles = [lien.libelle for lien in groupe.liens]
-    for attendu in ("Nouveau courrier", "En correction", "Courriers abandonnés"):
-        assert attendu in libelles
+    assert "Nouveau courrier" in libelles
+    # Menu du 15/12/2026 : « En correction » et « Abandonnés » seulement s'il y en a.
+    assert "En correction" not in libelles and "Courriers abandonnés" not in libelles
     c = _preparer(bn)
     s.mettre_en_correction(c, par=sn)
+    groupe = next(g for g in _menu(sn) if g.titre == "Courrier")
+    assert "En correction" in [lien.libelle for lien in groupe.liens]
     r = _client(bn["sn"]).get(f"/courrier/c/{c.pk}/")
     assert 'class="actif" aria-current="page">En correction' in _html(r)
     assert _actifs(_menu(sn, "/courrier/national/nouveau/")) == [("Courrier", "Nouveau courrier")]

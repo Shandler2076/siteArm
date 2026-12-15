@@ -147,9 +147,7 @@ def test_exports_word_et_pdf_des_quatre_formes_administratives(bn):
 
         with ZipFile(io.BytesIO(docx.content)) as archive:
             images = [
-                archive.read(nom)
-                for nom in archive.namelist()
-                if nom.startswith("word/media/")
+                archive.read(nom) for nom in archive.namelist() if nom.startswith("word/media/")
             ]
         from apps.courrier.pdf import LOGO_AS, LOGO_EN_TETE
 
@@ -159,6 +157,7 @@ def test_exports_word_et_pdf_des_quatre_formes_administratives(bn):
         pdf = client.get(f"/courrier/c/{courrier.pk}.pdf")
         assert pdf.status_code == 200 and pdf["Content-Type"] == "application/pdf"
         assert attendu in _texte_pdf(pdf.content)
+
 
 def test_lettre_administrative_garde_l_entete_de_l_eglise(bn):
     courrier = services.preparer(

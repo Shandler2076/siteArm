@@ -81,9 +81,7 @@ def test_avis_optionnel_et_quota_obligatoire(monde, client_technique):
     assert not Evenement.objects.get(nom="Sans avis").avec_avis_membres
 
 
-def test_repartition_est_une_page_distincte_reservee_au_bn(
-    evenement_avis, monde, client_technique
-):
+def test_repartition_est_une_page_distincte_reservee_au_bn(evenement_avis, monde, client_technique):
     avis = evenement_avis.avis_membres
     avis.etat = "consolide"
     avis.save(update_fields=["etat"])

@@ -361,8 +361,7 @@ def lire(entrees) -> list[Ligne]:
             return f"A affecté {m} à « {d.get('session')} »."
         if a == j.AVIS_CLOTURE:
             return (
-                "A clôturé la répartition définitive de l'événement "
-                f"({d.get('nombre')} membre(s))."
+                f"A clôturé la répartition définitive de l'événement ({d.get('nombre')} membre(s))."
             )
         if a == j.AVIS_REOUVERTURE:
             return "A rouvert la répartition de l'événement."

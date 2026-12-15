@@ -45,8 +45,7 @@ class EvenementForm(forms.Form):
         label="Avis des membres",
         required=False,
         help_text=(
-            "Recenser les membres disponibles et volontaires, puis répartir les places "
-            "par bureau."
+            "Recenser les membres disponibles et volontaires, puis répartir les places par bureau."
         ),
     )
     nombre_membres_demandes = forms.IntegerField(
