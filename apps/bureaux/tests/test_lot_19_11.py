@@ -91,6 +91,7 @@ def test_recherche_d_unite_a_l_installation(client_technique, territoire):
 
 def test_accueil_du_site_dans_le_menu_et_page_connecte(client_technique):
     html = _html(client_technique.get("/"))
-    assert 'href="/site/"' in html and ">⌂ Accueil<" in html
+    # Refonte du menu (15/12/2026) : « Ma page » en tête, « Voir le site public » en bas.
+    assert 'href="/site/"' in html and "Voir le site public" in html and "Ma page" in html
     html = _html(client_technique.get("/site/"))
     assert "Vous êtes connecté" in html and "Ọmọ Ogun Igbala" in html

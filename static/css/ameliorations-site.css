@@ -26,7 +26,7 @@
 }
 .lien-evitement:focus { top: var(--s-2); }
 
-:focus-visible { outline: 3px solid var(--marine); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--marine-texte); outline-offset: 2px; }
 .entete :focus-visible, .pied :focus-visible, .vitrine-hero :focus-visible { outline-color: var(--or); }
 
 /* 3. En-tête avec navigation principale */

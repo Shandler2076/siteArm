@@ -1,8 +1,12 @@
-"""Menu principal, organisé par thèmes (décision du mainteneur du 13/11/2026).
+"""Menu principal (refonte du 15/12/2026, plan validé par le mainteneur).
 
-Chaque fonction n'apparaît qu'une fois. La rubrique de la page ouverte est marquée « active »,
-y compris sur ses sous-pages : le lien dont l'adresse est le plus long préfixe de la page gagne.
-Les groupes sont repliés, sauf celui de la rubrique active.
+« ⌂ Ma page » en tête, un bloc « À faire » (seulement ce qui attend), puis six rubriques par
+tâche, chacune avec une icône : Membres, Argent, Courrier, Événements, Administration, Mon espace
+(en dernier pour les responsables). Une rubrique d'un seul lien devient un lien direct. Quand on a
+plusieurs bureaux, chaque rubrique a une entrée par bureau (décision du 19/11/2026).
+Chaque fonction n'apparaît qu'une fois dans les rubriques. La rubrique de la page ouverte est
+marquée « active », y compris sur ses sous-pages : le lien dont l'adresse est le plus long
+préfixe de la page gagne. Une seule rubrique ouverte : celle de la page en cours.
 Les droits viennent du gardien des périmètres (`perimetre.py`) et de `MandatBackend`.
 """
 
@@ -40,6 +44,7 @@ class Lien:
     requis: dict = field(default_factory=dict)  # paramètres d'adresse qui distinguent le lien
     compteur: int = 0
     actif: bool = False
+    section: str = ""  # repère de lecture dans une longue rubrique (« Registre », « Grades »…)
 
     def score(self, chemin: str, parametres) -> int:
         """Longueur du préfixe reconnu (0 : pas reconnu)."""
@@ -65,6 +70,12 @@ class Groupe:
     titre: str
     liens: list
     ouvert: bool = False
+    icone: str = ""  # nom du symbole dans static/img/icones.svg
+
+    @property
+    def direct(self) -> bool:
+        """Un seul lien : on l'affiche directement, sans rubrique à ouvrir."""
+        return len(self.liens) == 1 and not isinstance(self.liens[0], SousGroupe)
 
 
 @dataclass
@@ -132,18 +143,20 @@ def construire_menu(request) -> list[Groupe]:
     def suffixe(unite):
         return f" — {unite.libelle}" if plusieurs else ""
 
-    groupes = [Groupe("Mon espace", _mon_espace(user))]
-
-    # Décision du 19/11/2026 : chaque rubrique est organisée PAR BUREAU. Un seul bureau : liens
-    # à plat ; plusieurs : une entrée par bureau (avec son nom), qui se déplie sur ses liens.
+    groupes: list[Groupe] = []
     nat = Unite(Niveau.NATIONAL, None)
 
-    # Mon bureau : « Vérifier un membre » d'abord, puis chaque bureau.
+    def avec_section(liens, section):
+        for lien in liens:
+            lien.section = section
+        return liens
+
+    # 1. Membres : registre (par bureau), listes et statistiques, grades.
     blocs = []
     if national or gestion_bn:
-        liens = []
+        registre = []
         if national:
-            liens.append(
+            registre.append(
                 Lien(
                     "Tous les membres",
                     reverse("bureaux:membres", args=["national"]),
@@ -151,23 +164,35 @@ def construire_menu(request) -> list[Groupe]:
                 )
             )
         if user.has_perm("membres.enregistrer"):
-            liens += [
+            registre += [
                 Lien("Enregistrer un membre", reverse("membres:bn_enregistrer")),
                 Lien("Enregistrer par lots", reverse("lots:liste")),
             ]
         if gestion_bn:
-            liens.append(Lien("Photos à valider", reverse("membres:bn_photos")))
+            registre.append(
+                Lien("Photos à valider", reverse("membres:bn_photos"), compteur=_nb_photos())
+            )
         if national:
-            liens.append(Lien("Demandes", reverse("mouvements:demandes", args=["national"])))
+            registre.append(Lien("Demandes", reverse("mouvements:demandes", args=["national"])))
         if gestion_bn:
-            liens.append(
+            registre.append(
                 Lien(
                     "Décisions à prendre",
                     reverse("mouvements:bn_decisions"),
                     compteur=_nb_decisions(),
                 )
             )
-        blocs.append((nom_bureau(nat), liens))
+        listes = []
+        if national:
+            listes = [
+                Lien("Listes", reverse("listes:liste", args=[nat.cle])),
+                Lien("Statistiques", reverse("listes:statistiques", args=[nat.cle])),
+            ]
+            if gestion_bn:
+                listes.append(Lien("Tranches d'âge", reverse("listes:tranches")))
+        blocs.append(
+            (nom_bureau(nat), avec_section(registre, "Registre") + avec_section(listes, "Listes"))
+        )
     for u in unites:
         blocs.append(
             (
@@ -176,39 +201,15 @@ def construire_menu(request) -> list[Groupe]:
                     Lien("Membres", reverse("bureaux:membres", args=[u.cle])),
                     Lien("Anciens membres", reverse("bureaux:anciens", args=[u.cle])),
                     Lien("Demandes", reverse("mouvements:demandes", args=[u.cle])),
+                    Lien("Listes", reverse("listes:liste", args=[u.cle])),
+                    Lien("Statistiques", reverse("listes:statistiques", args=[u.cle])),
                 ],
             )
         )
-    avant = []
-    if unites_verification(user):
-        avant.append(Lien("Vérifier un membre", reverse("bureaux:verifier")))
-    liens = _par_bureau(blocs, avant=avant)
-    if liens:
-        groupes.append(Groupe("Mon bureau", liens))
-
-    # Listes et statistiques (par bureau) ; grades : une ligne par niveau (lisible ainsi).
-    blocs, grades = [], []
-    for u in ([nat] if national else []) + unites:
-        bloc = [
-            Lien("Listes", reverse("listes:liste", args=[u.cle])),
-            Lien("Statistiques", reverse("listes:statistiques", args=[u.cle])),
-        ]
-        if u.niveau == Niveau.NATIONAL and gestion_bn:
-            bloc.append(Lien("Tranches d'âge", reverse("listes:tranches")))
-        blocs.append((nom_bureau(u), bloc))
-        # Le BN (case « grades ») a sa propre page, avec les sessions de test.
-        if not (u.niveau == Niveau.NATIONAL and user.has_perm("grades.gerer")):
-            nom = national_suffixe if u.niveau == Niveau.NATIONAL else suffixe(u)
-            grades.append(
-                Lien(
-                    f"Éligibles au grade visé{nom}",
-                    reverse("listes:liste", args=[u.cle]) + ELIGIBLES,
-                    requis={"eligible_a": None},
-                )
-            )
+    grades = []
     if user.has_perm("grades.gerer"):
-        # Grades (13/11/2026) : éligibles au grade visé → test ou examen → promotion ; à part,
-        # la promotion spéciale (art. 84) ; et les actes.
+        # Grades (13/11/2026) : éligibles → test ou examen → promotion ; promotion spéciale
+        # (art. 84) ; actes. Le BN a sa propre page « Éligibles », avec les sessions de test.
         grades = [
             Lien("Éligibles au grade visé", reverse("grades:bn_eligibles")),
             Lien(
@@ -218,88 +219,98 @@ def construire_menu(request) -> list[Groupe]:
             ),
             Lien("Promotions spéciales", reverse("grades:bn_speciales")),
             Lien("Actes de promotion", reverse("grades:bn_actes")),
-        ] + grades
-    listes = _par_bureau(blocs)
-    if listes:
-        groupes.append(Groupe("Listes et statistiques", listes))
-    if grades:
-        groupes.append(Groupe("Grades", grades))
+        ]
+    for u in ([nat] if national and not grades else []) + unites:
+        nom = national_suffixe if u.niveau == Niveau.NATIONAL else suffixe(u)
+        grades.append(
+            Lien(
+                f"Éligibles au grade visé{nom}",
+                reverse("listes:liste", args=[u.cle]) + ELIGIBLES,
+                requis={"eligible_a": None},
+            )
+        )
+    avant = []
+    if unites_verification(user):
+        avant.append(Lien("Vérifier un membre", reverse("bureaux:verifier")))
+    membres = _par_bureau(blocs, avant=avant, apres=avec_section(grades, "Grades"))
+    if blocs or grades:
+        groupes.append(Groupe("Membres", membres, icone="membres"))
 
-    # Cotisations mensuelles (par bureau)
-    blocs = []
+    # 2. Argent : cotisations mensuelles et trésorerie, par bureau ; puis les pages nationales.
+    blocs = {}
     for u in unites_cotisations(user):
-        bloc = [Lien("Tableau de bord", reverse("cotisations:accueil", args=[u.cle]))]
+        bloc = blocs.setdefault(u.cle, (nom_bureau(u), []))[1]
+        bloc.append(Lien("Cotisations mensuelles", reverse("cotisations:accueil", args=[u.cle])))
         if u.niveau != Niveau.PAROISSE:
             bloc.append(Lien("Parts reçues", reverse("cotisations:parts", args=[u.cle])))
-        blocs.append((nom_bureau(u), bloc))
-    apres = [Lien("Réglages", reverse("cotisations:bn_reglages"))] if gestion_bn else []
-    cot = _par_bureau(blocs, apres=apres)
-    if cot:
-        groupes.append(Groupe("Cotisations mensuelles", cot))
-
-    # Trésorerie (par bureau), puis les pages nationales.
-    blocs = [
-        (nom_bureau(u), [Lien("Trésorerie du bureau", reverse("tresorerie:espace", args=[u.cle]))])
-        for u, _agit in unites_tresorerie(user)
-    ]
+    for u, _agit in unites_tresorerie(user):
+        blocs.setdefault(u.cle, (nom_bureau(u), []))[1].append(
+            Lien("Trésorerie du bureau", reverse("tresorerie:espace", args=[u.cle]))
+        )
     apres = []
     if user.has_perm("tresorerie.creer_speciales"):
         apres.append(Lien("Cotisations spéciales", reverse("tresorerie:bn_speciales")))
-    if gestion_bn:
-        apres.append(Lien("Numéros des trésoriers", reverse("tresorerie:bn_numeros")))
     if gestion_bn or est_tresorier_national(user) or est_validateur_reversements(user):
         apres.append(Lien("Reversements mensuels", reverse("tresorerie:bn_reversements")))
-    tres = _par_bureau(blocs, apres=apres)
-    if tres:
-        groupes.append(Groupe("Trésorerie", tres))
+    argent = _par_bureau(list(blocs.values()), apres=apres)
+    if argent:
+        groupes.append(Groupe("Argent", argent, icone="argent"))
 
-    evenements = []
-    if user.has_perm("evenements.gerer"):
-        evenements.append(Lien("Événements nationaux", reverse("evenements:liste")))
-    if peut_gerer_avis_evenement(user) or any(peut_gerer_avis_evenement(user, u) for u in unites):
-        evenements.append(Lien("Avis des membres", reverse("evenements:avis_liste")))
-    if evenements:
-        groupes.append(Groupe("Événements", evenements))
-
-    # Courrier et communiqués (par bureau ; décisions des 13, 14 et 16/11/2026).
+    # 3. Courrier : l'essentiel par bureau ; « En correction » et « Abandonnés » s'il y en a.
     blocs = []
     for u in unites_courrier(user):
-        blocs.append(
-            (
-                nom_bureau(u),
-                [
-                    Lien("Nouveau courrier", reverse("courrier:nouveau", args=[u.cle])),
-                    Lien("Courrier reçu", reverse("courrier:recus", args=[u.cle])),
-                    Lien(
-                        "Courriers envoyés",
-                        reverse("courrier:envoyes", args=[u.cle]),
-                        prefixes=(f"/courrier/{u.cle}/",),
-                    ),
-                    Lien(
-                        "En correction",
-                        reverse("courrier:en_correction", args=[u.cle]),
-                        compteur=_nb_courriers(u.cle, "a_corriger"),
-                    ),
-                    Lien("Courriers abandonnés", reverse("courrier:abandonnes", args=[u.cle])),
-                ],
+        liens = [
+            Lien("Nouveau courrier", reverse("courrier:nouveau", args=[u.cle])),
+            Lien("Courrier reçu", reverse("courrier:recus", args=[u.cle])),
+            Lien(
+                "Courriers envoyés",
+                reverse("courrier:envoyes", args=[u.cle]),
+                prefixes=(f"/courrier/{u.cle}/",),
+            ),
+        ]
+        en_correction = _nb_courriers(u.cle, "a_corriger")
+        if en_correction:
+            liens.append(
+                Lien(
+                    "En correction",
+                    reverse("courrier:en_correction", args=[u.cle]),
+                    compteur=en_correction,
+                )
             )
-        )
+        if _nb_courriers(u.cle, "annule"):  # abandonnés
+            liens.append(Lien("Courriers abandonnés", reverse("courrier:abandonnes", args=[u.cle])))
+        blocs.append((nom_bureau(u), liens))
     apres = []
     if peut_deposer_signature(user):
         apres += [
             Lien("Courriers à signer", reverse("courrier:a_signer"), compteur=_nb_a_signer(user)),
             Lien("Ma signature", reverse("courrier:ma_signature")),
         ]
-    if gestion_bn:
-        apres += [
-            Lien("Registre des courriers", reverse("courrier:bn_registre")),
-            Lien("Clavier goun", reverse("courrier:bn_clavier")),
-        ]
     courrier = _par_bureau(blocs, apres=apres)
     if courrier:
-        groupes.append(Groupe("Courrier", courrier))
+        groupes.append(Groupe("Courrier", courrier, icone="courrier"))
+
+    # 4. Événements.
+    evenements = []
+    if user.has_perm("evenements.gerer"):
+        evenements.append(Lien("Événements nationaux", reverse("evenements:liste")))
+    if peut_gerer_avis_evenement(user) or any(peut_gerer_avis_evenement(user, u) for u in unites):
+        evenements.append(Lien("Avis des membres", reverse("evenements:avis_liste")))
+    if evenements:
+        groupes.append(Groupe("Événements", evenements, icone="evenements"))
+
+    # 5. Administration (Bureau National de Commandement) : bureaux et droits, contrôle, réglages.
+    from apps.bureaux import deux_cles
 
     bureaux = []
+    if deux_cles.peut_voir_les_demandes(user):
+        bureaux.append(
+            Lien(
+                "Actions à valider",
+                reverse("bureaux:bn_validations"),
+                compteur=deux_cles.demandes_en_attente().count(),
+            )
+        )
     if user.has_perm("bureaux.installer"):
         bureaux.append(Lien("Installer un bureau", reverse("bureaux:bn_installer")))
     if gestion_bn:
@@ -317,56 +328,80 @@ def construire_menu(request) -> list[Groupe]:
         ]
     if gestion_bn:
         bureaux.append(Lien("Mandats à échéance", reverse("bureaux:bn_echeances")))
-    from apps.bureaux import deux_cles
-
-    if deux_cles.peut_voir_les_demandes(user):
-        bureaux.insert(
-            0,
-            Lien(
-                "Actions à valider",
-                reverse("bureaux:bn_validations"),
-                compteur=deux_cles.demandes_en_attente().count(),
-            ),
-        )
     if deux_cles._a_la_fonction(user, "Président"):
         bureaux.append(Lien("Déléguer une validation", reverse("bureaux:bn_delegations")))
-    if bureaux:
-        groupes.append(Groupe("Bureaux et droits", bureaux))
     controle = []
     if user.has_perm("journal.voir"):
         controle.append(Lien("Journal", reverse("journal:liste")))
     if user.is_superuser:
         controle.append(Lien("Administration technique", "/gestion/"))
-    if controle:
-        groupes.append(Groupe("Contrôle", controle))
+    reglages = []
+    if gestion_bn:
+        reglages += [
+            Lien("Réglages des cotisations", reverse("cotisations:bn_reglages")),
+            Lien("Numéros des trésoriers", reverse("tresorerie:bn_numeros")),
+            Lien("Registre des courriers", reverse("courrier:bn_registre")),
+            Lien("Clavier goun", reverse("courrier:bn_clavier")),
+        ]
+    administration = (
+        avec_section(bureaux, "Bureaux et droits")
+        + avec_section(controle, "Contrôle")
+        + avec_section(reglages, "Réglages")
+    )
+    if administration:
+        groupes.append(Groupe("Administration", administration, icone="administration"))
+
+    # 6. Mon espace : en dernier pour les responsables, seul (et ouvert) pour un membre simple.
+    espace = _mon_espace(user)
+    if espace:
+        groupes.append(Groupe("Mon espace", espace, icone="mon-espace", ouvert=not groupes))
 
     _marquer_actif(groupes, request.path, request.GET, getattr(request, "rubrique_menu", None))
     return groupes
 
 
 def _mon_espace(user) -> list[Lien]:
-    liens = [Lien("Ma page", reverse("accueil"), exact=True)]
-    if _membre(user) is not None:
-        liens += [
-            Lien("Ma fiche et mon parcours", reverse("membres:ma_fiche")),
-            Lien("Ma photo", reverse("membres:ma_photo")),
-            Lien("Mes coordonnées", reverse("membres:mes_coordonnees")),
-            Lien("Mes cotisations", reverse("cotisations:moi")),
-            Lien(
-                "Payer (mobile money)", reverse("tresorerie:payer"), prefixes=("/tresorerie/payer",)
-            ),
-            Lien("Mes événements", reverse("evenements:moi")),
-            Lien("Mes courriers", reverse("courrier:moi")),
-        ]
-    liens += [
-        Lien(
-            "Notifications",
-            reverse("notifications:liste"),
-            compteur=user.notifications.filter(lue=False).count(),
-        ),
-        Lien("Protection de vos données", reverse("protection_donnees")),
+    """Pages du membre lui-même. « Ma page » est en tête du menu, les notifications sous la
+    cloche de l'en-tête, la protection des données en bas du menu (15/12/2026)."""
+    if _membre(user) is None:
+        return []
+    return [
+        Lien("Ma fiche et mon parcours", reverse("membres:ma_fiche")),
+        Lien("Ma photo", reverse("membres:ma_photo")),
+        Lien("Mes coordonnées", reverse("membres:mes_coordonnees")),
+        Lien("Mes cotisations", reverse("cotisations:moi")),
+        Lien("Payer (mobile money)", reverse("tresorerie:payer"), prefixes=("/tresorerie/payer",)),
+        Lien("Mes événements", reverse("evenements:moi")),
+        Lien("Mes courriers", reverse("courrier:moi")),
     ]
-    return liens
+
+
+# Ce qui attend une action : repris en tête du menu, dans « À faire », avec son nombre.
+A_FAIRE = (
+    "Décisions à prendre",
+    "Actions à valider",
+    "Courriers à signer",
+    "En correction",
+    "Photos à valider",
+)
+
+
+def a_faire(groupes: list[Groupe]) -> list[Lien]:
+    """Raccourcis vers ce qui attend (nombre > 0), sans doublon d'adresse."""
+    vus, resultat = set(), []
+    for g in groupes:
+        for sous, lien in _liens(g):
+            if lien.libelle in A_FAIRE and lien.compteur and lien.url not in vus:
+                vus.add(lien.url)
+                libelle = f"{lien.libelle} — {sous.titre}" if sous else lien.libelle
+                resultat.append(Lien(libelle, lien.url, compteur=lien.compteur))
+    return resultat
+
+
+def _nb_photos() -> int:
+    from apps.membres.models import EtatPhoto, PhotoIdentite
+
+    return PhotoIdentite.objects.filter(etat=EtatPhoto.EN_ATTENTE).count()
 
 
 def _nb_courriers(cle: str, etat: str) -> int:
