@@ -18,13 +18,18 @@ class FormulaireConnexion(AuthenticationForm):
                 # (site.js::formatMatricule) ; un identifiant technique reste libre.
                 "data-format": "matricule",
                 "placeholder": "2015-01AS-0157",
+                # « Entrée » mène au mot de passe (16/12/2026, site.js : data-entree).
+                "data-entree": "suivant",
+                "enterkeyhint": "next",
             }
         ),
     )
     password = forms.CharField(
         label="Mot de passe",
         strip=False,
-        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+        widget=forms.PasswordInput(
+            attrs={"autocomplete": "current-password", "enterkeyhint": "go"}
+        ),
     )
     error_messages = {
         "invalid_login": "Identifiant ou mot de passe incorrect.",
