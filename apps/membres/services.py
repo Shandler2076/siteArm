@@ -181,16 +181,18 @@ def enregistrer_membre(
 
 def _souhaiter_bienvenue(membre: Membre) -> None:
     """Notification (et e-mail s'il en a un) au nouveau membre. JAMAIS le mot de passe."""
+    from apps.membres.courriel import envoyer_confirmation
     from apps.notifications.services import notifier
 
-    notifier(
-        [membre.compte],
+    message = (
         "Bienvenue sur le site de l'Armée du Salut du Bénin. Votre compte est créé : votre "
         f"identifiant est votre matricule {membre.matricule}. Votre paroisse vous remettra votre "
         "fiche avec votre mot de passe provisoire ; vous choisirez votre propre mot de passe à "
-        "la première connexion.",
-        "/membres/ma-fiche/",
+        "la première connexion."
     )
+    notifier([membre.compte], message, "/membres/ma-fiche/")
+    # L'adresse n'est pas encore confirmée : le message de bienvenue part avec le lien.
+    envoyer_confirmation(membre, introduction=message)
 
 
 MOTIF_PAROISSE_ACTUELLE = "Paroisse actuelle à l'inscription sur le site"

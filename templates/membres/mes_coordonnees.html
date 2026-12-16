@@ -4,6 +4,21 @@
 <section class="carte">
   <h1>Mes coordonnées</h1>
   <p class="aide">Pour corriger votre nom, votre date de naissance ou votre intégration, adressez-vous au bureau de votre paroisse.</p>
+  {% if membre.email %}
+    {% if email_confirme %}
+      <p class="aide">Adresse e-mail <strong>{{ membre.email }}</strong> confirmée : vous recevez les notifications par e-mail.</p>
+    {% else %}
+      <div class="encadre">
+        <p>Adresse e-mail <strong>{{ membre.email }}</strong> non confirmée : les notifications
+          restent sur le site (cloche) et ne partent pas par e-mail tant que vous n'avez pas ouvert
+          le lien de confirmation.</p>
+        <form method="post" action="{% url 'membres:envoyer_lien_email' %}">
+          {% csrf_token %}
+          <button type="submit" class="bouton bouton--secondaire">Recevoir le lien de confirmation</button>
+        </form>
+      </div>
+    {% endif %}
+  {% endif %}
   <form method="post" novalidate>
     {% csrf_token %}
     {% for champ in form %}{% include "membres/_champ.html" %}{% endfor %}

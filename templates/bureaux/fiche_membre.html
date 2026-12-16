@@ -19,7 +19,7 @@
     <dt>Date de naissance</dt><dd>{{ membre.date_naissance|date:"d/m/Y"|default:"—" }}</dd>
     <dt>Téléphone</dt><dd>{{ membre.telephone }}</dd>
     <dt>WhatsApp</dt><dd>{{ membre.whatsapp|default:"—" }}</dd>
-    <dt>Email</dt><dd>{{ membre.email|default:"—" }}</dd>
+    <dt>Email</dt><dd>{{ membre.email|default:"—" }}{% if membre.email and not membre.email_est_confirme %} <span class="pastille">non confirmée</span>{% endif %}</dd>
     <dt>Quartier, ville</dt><dd>{{ membre.quartier|default:"—" }}, {{ membre.ville|default:"—" }}</dd>
     <dt>Profession</dt><dd>{{ membre.profession|default:"—" }}</dd>
     <dt>Personne à contacter</dt><dd>{{ membre.urgence_nom|default:"—" }} {{ membre.urgence_telephone }}</dd>

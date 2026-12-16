@@ -22,6 +22,7 @@ ENREGISTREMENT = "enregistrement"
 LOT_VALIDE = "lot_valide"
 INSTALLATION_BUREAU = "installation_bureau"
 COORDONNEES = "coordonnees"
+EMAIL_CONFIRME = "email_confirme"
 SANCTION = "sanction"
 SANCTION_LEVEE = "sanction_levee"
 FIN_SANCTION = "fin_sanction"
@@ -152,6 +153,7 @@ LIBELLES = {
     LOT_VALIDE: "Lot validé",
     INSTALLATION_BUREAU: "Bureau installé",
     COORDONNEES: "Coordonnées modifiées",
+    EMAIL_CONFIRME: "Adresse e-mail confirmée",
     SANCTION: "Sanction inscrite",
     SANCTION_LEVEE: "Sanction levée",
     FIN_SANCTION: "Fin de sanction",

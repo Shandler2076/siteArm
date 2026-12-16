@@ -27,7 +27,7 @@
   <dl class="fiche">
     <dt>Téléphone</dt><dd>{{ membre.telephone }}</dd>
     <dt>WhatsApp</dt><dd>{{ membre.whatsapp|default:"—" }}</dd>
-    <dt>Email</dt><dd>{{ membre.email|default:"—" }}</dd>
+    <dt>Email</dt><dd>{{ membre.email|default:"—" }}{% if membre.email %}{% if membre.email_est_confirme %} <span class="pastille">confirmée</span>{% else %} <span class="pastille">non confirmée</span> — <a href="{% url 'membres:mes_coordonnees' %}">confirmer</a>{% endif %}{% endif %}</dd>
     <dt>Quartier, ville</dt><dd>{{ membre.quartier|default:"—" }}, {{ membre.ville|default:"—" }}</dd>
     <dt>Profession</dt><dd>{{ membre.profession|default:"—" }}</dd>
     <dt>Personne à contacter</dt><dd>{{ membre.urgence_nom|default:"—" }} {{ membre.urgence_telephone }}</dd>
