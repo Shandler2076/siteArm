@@ -89,3 +89,10 @@ def test_champ_identifiant_mis_en_forme_au_clavier(client, db):
     html = client.get("/connexion/").content.decode()
     assert 'data-format="matricule"' in html
     assert 'placeholder="2015-01AS-0157"' in html
+
+
+def test_entree_sur_l_identifiant_passe_au_mot_de_passe(client, db):
+    """Décision du 16/12/2026 : « Entrée » après le matricule mène au mot de passe."""
+    html = client.get("/connexion/").content.decode()
+    assert 'data-entree="suivant"' in html and 'enterkeyhint="next"' in html
+    assert 'enterkeyhint="go"' in html  # mot de passe : « Entrée » envoie le formulaire

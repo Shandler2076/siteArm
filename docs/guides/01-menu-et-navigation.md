@@ -71,4 +71,6 @@ visibles.
 ## Se connecter (depuis le 16/12/2026)
 - Dans « Identifiant », tapez **seulement les chiffres** de votre matricule : les tirets et
   « AS » s'ajoutent tout seuls (2015 01 0157 → 2015-01AS-0157).
+- La touche **Entrée** après le matricule passe directement au mot de passe ; une seconde
+  **Entrée** vous connecte.
 - L'**œil** dans la case du mot de passe l'affiche ou le cache.

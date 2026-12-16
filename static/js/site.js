@@ -276,6 +276,18 @@
     if (champ.value) mettreEnForme(true);
   }
 
+  /* « Entrée » dans un champ marqué data-entree="suivant" (identifiant de connexion) : on passe
+     au champ suivant au lieu d'envoyer ; si tous les champs suivants sont remplis, on envoie. */
+  document.addEventListener("keydown", function (e) {
+    var champ = e.target;
+    if (e.key !== "Enter" || e.isComposing || !champ.dataset || champ.dataset.entree !== "suivant" || !champ.form) return;
+    var champs = Array.prototype.filter.call(champ.form.elements, function (el) {
+      return el.tagName === "INPUT" && el.type !== "hidden" && !el.disabled;
+    });
+    var suivant = champs.slice(champs.indexOf(champ) + 1).filter(function (el) { return !el.value; })[0];
+    if (suivant) { e.preventDefault(); suivant.focus(); }
+  });
+
   /* Le mode choisi reste local au navigateur; le mode automatique est appliqué par le CSS
      selon les préférences système afin de suivre leurs changements sans recharger la page. */
   function initialiserTheme() {
