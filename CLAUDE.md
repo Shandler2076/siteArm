@@ -150,6 +150,15 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
   demandes (`mouvements/suivi.py`, frise `_suivi.html`, « Mes demandes » du membre : dates
   seulement, jamais le contenu des avis) ; fiches « Comment faire… » (`comptes/aide.py`, `/aide/`,
   publiques) : toute règle qui change s'y reporte.
+- Navigation fluide (16/12/2026, `static/js/site.js`, bloc « Navigation fluide ») : fil des pages
+  en `sessionStorage` (jamais envoyé), « ← Retour : <page> » qui saute la page en cours et les
+  formulaires envoyés ; sans fil, page parente par les blocs `parent` / `parent_titre` de
+  `base.html` (défaut « Ma page ») ; défilement retrouvé ; `data-soumettre-auto` en POST
+  enregistré par fetch sans recharger ; onglets (`.onglets`), filtres GET et liens de la même
+  page par `location.replace` ; recherches en POST → Post/Redirect/Get (résultat en session :
+  vérifier un membre 10 min, aperçu de mutation 15 min ; payer pour un autre → `?matricule=`) ;
+  pas d'animation au retour arrière (script en tête de `base.html`, classe `sans-animation`) ;
+  menu : position gardée (`_menu.html`). Guide 01.
 - Catégories : exclusives ; pas de signalement « catégorie » ; `statuts.admettre_comme_actif`
   (sympathisant → actif, BNC) et `corriger_categorie` (BN).
 

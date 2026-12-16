@@ -262,10 +262,7 @@
         document.body.classList.remove("menu-ouvert");
         break;
       case "retour":
-        if (document.referrer.indexOf(location.host) !== -1 && history.length > 1) {
-          e.preventDefault();
-          history.back();
-        }
+        retourner(e, el);
         break;
       case "retirer-ligne":
         el.parentNode.remove();
@@ -284,7 +281,7 @@
     }
   });
   document.addEventListener("change", function (e) {
-    if (e.target.dataset && "soumettreAuto" in e.target.dataset && e.target.form) e.target.form.submit();
+    if (e.target.dataset && "soumettreAuto" in e.target.dataset && e.target.form) soumettreAuto(e.target);
   });
 
   var calme = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -338,17 +335,17 @@
 
   /* 8. Attente visible : un petit bandeau pendant la préparation d'un PDF ou d'un envoi. */
   var bandeau = null;
-  function attendre(message) {
+  function attendre(message, fait) {
     if (!bandeau) {
       bandeau = document.createElement("div");
-      bandeau.className = "attente";
       bandeau.setAttribute("role", "status");
       document.body.appendChild(bandeau);
     }
+    bandeau.className = fait ? "attente attente--fait" : "attente";
     bandeau.textContent = message;
     bandeau.hidden = false;
     clearTimeout(bandeau.minuteur);
-    bandeau.minuteur = setTimeout(function () { bandeau.hidden = true; }, 6000);
+    bandeau.minuteur = setTimeout(function () { bandeau.hidden = true; }, fait ? 2500 : 6000);
   }
   window.addEventListener("pageshow", function () { if (bandeau) bandeau.hidden = true; });
   document.addEventListener("click", function (e) {
@@ -360,6 +357,158 @@
       attendre(e.target.dataset.attente || "Envoi en cours…");
     }
   });
+
+  /* ===================== Navigation fluide (16/12/2026) =====================
+     Le site retient, pour l'onglet, le fil des pages visitées (sessionStorage, jamais envoyé
+     au serveur) : « ← Retour » mène à la page précédente du fil, en sautant la page où l'on
+     était déjà et les formulaires déjà envoyés ; sans fil, il mène à la page parente. */
+  var FIL = "fil-pages", ENVOI = "envoi-depuis", REMPLACER = "remplacer-page", DEFIL = "defilement";
+  function lire(cle, defaut) {
+    try { var v = window.sessionStorage.getItem(cle); return v ? JSON.parse(v) : defaut; } catch (err) { return defaut; }
+  }
+  function ecrire(cle, valeur) {
+    try {
+      if (valeur === null) window.sessionStorage.removeItem(cle);
+      else window.sessionStorage.setItem(cle, JSON.stringify(valeur));
+    } catch (err) { /* stockage indisponible (navigation privée) : retour simple */ }
+  }
+  function titrePage() {
+    var main = document.querySelector("main[data-titre-page]");
+    if (main) return main.dataset.titrePage;
+    var t = document.title.split(" — ")[0].trim();  // « Membres — Bureau… » → « Membres »
+    if (!t || t === "Armée du Salut") {
+      var h = document.querySelector("main h1") || document.querySelector("main h2");
+      t = h ? h.textContent : t;
+    }
+    t = t.replace(/\s+/g, " ").trim();
+    return t.length > 40 ? t.slice(0, 39) + "…" : t;
+  }
+  function noterPage() {
+    var fil = lire(FIL, []);
+    if (!Array.isArray(fil)) fil = [];
+    var ici = { chemin: location.pathname, url: location.pathname + location.search, titre: titrePage(), y: 0 };
+    var envoi = lire(ENVOI, null);
+    ecrire(ENVOI, null);
+    // Le formulaire qu'on vient d'envoyer ne fait plus partie du chemin (sauf s'il revient).
+    if (envoi && envoi !== ici.chemin) fil = fil.filter(function (p) { return p.chemin !== envoi; });
+    var deja = -1;
+    fil.forEach(function (p, i) { if (p.chemin === ici.chemin) deja = i; });
+    if (deja !== -1) { ici.y = fil[deja].y || 0; fil = fil.slice(0, deja); }  // page déjà vue : le fil reprend là
+    else if (lire(REMPLACER, false) && fil.length) fil.pop();                 // onglet : remplace la page
+    ecrire(REMPLACER, null);
+    fil.push(ici);
+    fil = fil.slice(-30);
+    ecrire(FIL, fil);
+    return fil;
+  }
+  function preparerRetour(fil) {
+    var lien = document.querySelector('a.retour[data-action="retour"]');
+    if (!lien) return;
+    var cible = fil.length > 1 ? fil[fil.length - 2] : null;
+    if (cible) { lien.href = cible.url; lien.dataset.fil = "1"; } else { delete lien.dataset.fil; }
+    var nom = cible ? cible.titre : lien.dataset.parentTitre;
+    if (nom) lien.textContent = "← Retour : " + nom;
+  }
+  function retourner(e, lien) {
+    if (!lien.dataset.fil) return;  // pas de fil : le lien mène à la page parente
+    e.preventDefault();
+    var fil = lire(FIL, []), cible = fil[fil.length - 2];
+    if (!cible) { window.location.href = lien.href; return; }
+    var precedente = "";
+    try { var r = new URL(document.referrer); if (r.host === location.host) precedente = r.pathname + r.search; } catch (err) { precedente = ""; }
+    if (precedente === cible.url && history.length > 1) { history.back(); return; }  // le navigateur garde la page telle quelle
+    ecrire(DEFIL, { chemin: cible.chemin, y: cible.y || 0 });
+    try { window.sessionStorage.setItem("sans-animation", "1"); } catch (err) { /* rien */ }
+    window.location.assign(cible.url);
+  }
+  function retablirDefilement() {
+    var d = lire(DEFIL, null);
+    ecrire(DEFIL, null);
+    if (d && d.chemin === location.pathname && d.y) window.scrollTo(0, d.y);
+  }
+  window.addEventListener("pagehide", function () {
+    var fil = lire(FIL, []);
+    if (Array.isArray(fil) && fil.length && fil[fil.length - 1].chemin === location.pathname) {
+      fil[fil.length - 1].y = Math.round(window.scrollY);
+      ecrire(FIL, fil);
+    }
+  });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) preparerRetour(noterPage()); });
+
+  /* Après l'envoi d'un formulaire, on revient au même endroit de la page (même adresse). */
+  document.addEventListener("submit", function (e) {
+    var f = e.target;
+    if (e.defaultPrevented || f.target) return;
+    var methode = (f.getAttribute("method") || "get").toLowerCase();
+    var action = new URL(f.action || location.href, location.href);
+    if (methode === "post") {
+      ecrire(ENVOI, location.pathname);
+      ecrire(DEFIL, { chemin: location.pathname, y: Math.round(window.scrollY) });
+    } else if (action.pathname === location.pathname && action.host === location.host) {
+      // Filtres et recherches sur la même page : on remplace l'étape au lieu d'en ajouter une.
+      e.preventDefault();
+      var donnees;
+      try { donnees = new FormData(f, e.submitter); } catch (err) { donnees = new FormData(f); }
+      var params = new URLSearchParams();
+      donnees.forEach(function (v, k) { if (typeof v === "string") params.append(k, v); });
+      var q = params.toString();
+      window.location.replace(action.pathname + (q ? "?" + q : ""));
+    }
+  });
+
+  /* Onglets, pages suivantes, tris et filtres par lien : un seul « Précédent » quitte la page. */
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a || a.target || a.hasAttribute("download") || a.dataset.action) return;
+    var url;
+    try { url = new URL(a.href, location.href); } catch (err) { return; }
+    if (url.host !== location.host || /\.(pdf|xlsx|csv)$/.test(url.pathname)) return;
+    var onglet = !!a.closest(".onglets");
+    var memePage = url.pathname === location.pathname && url.search !== location.search;
+    if (!onglet && !memePage) return;
+    if (url.pathname === location.pathname && url.search === location.search) return;
+    e.preventDefault();
+    if (onglet) ecrire(REMPLACER, true);
+    window.location.replace(url.pathname + url.search + url.hash);
+  });
+
+  /* Cases et choix enregistrés tout seuls (data-soumettre-auto) : en arrière-plan, sans
+     recharger la page (ni remonter en haut, ni ajouter une étape à l'historique). */
+  function soumettreAuto(champ) {
+    var f = champ.form;
+    var methode = (f.getAttribute("method") || "get").toLowerCase();
+    if (methode !== "post" || !window.fetch || !window.DOMParser) {
+      if (typeof f.requestSubmit === "function") f.requestSubmit(); else f.submit();
+      return;
+    }
+    var avant = champ.type === "checkbox" ? !champ.checked : null;
+    attendre("Enregistrement…");
+    fetch(f.action || location.href, { method: "POST", body: new FormData(f), credentials: "same-origin" })
+      .then(function (r) {
+        if (new URL(r.url).pathname !== location.pathname) { window.location.href = r.url; return null; }
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.text();
+      })
+      .then(function (html) {
+        if (html === null) return;
+        var doc = new DOMParser().parseFromString(html, "text/html");
+        // Les cases reprennent l'état enregistré (par exemple si une seconde clé est demandée).
+        var nouveaux = doc.querySelectorAll("[data-soumettre-auto]");
+        document.querySelectorAll("[data-soumettre-auto]").forEach(function (c, i) {
+          var n = nouveaux[i];
+          if (!n) return;
+          if (c.type === "checkbox" || c.type === "radio") c.checked = n.hasAttribute("checked");
+        });
+        var message = doc.querySelector("main .message");
+        var erreur = message && /message--error/.test(message.className);
+        attendre(message ? message.textContent.trim() : "Enregistré ✓", !erreur);
+      })
+      .catch(function () {
+        if (avant !== null) champ.checked = avant;
+        attendre("L'enregistrement a échoué. Vérifiez la connexion et réessayez.", true);
+      });
+  }
 
   /* Menu (refonte du 15/12/2026) : une seule rubrique ouverte à la fois, et une recherche
      « Aller à… » qui ne garde que les pages dont le nom correspond (accents ignorés). */
@@ -437,6 +586,8 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
+    preparerRetour(noterPage());
+    retablirDefilement();
     initialiserTheme();
     document.querySelectorAll(".outils-texte[data-cible]").forEach(barreMiseEnForme);
     document.querySelectorAll("#menu").forEach(menuFluide);

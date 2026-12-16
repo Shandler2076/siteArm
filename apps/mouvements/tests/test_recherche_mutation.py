@@ -11,7 +11,7 @@ def test_apercu_de_mutation_journalise_et_limite(client, monde, settings):
     client.force_login(monde["sec_p1"].compte)
     url = f"/bureau/paroisse-{monde['P1'].pk}/mutations/nouvelle/"
     for cible in (monde["m2"], monde["m3"]):
-        r = client.post(url, {"matricule": cible.matricule})
+        r = client.post(url, {"matricule": cible.matricule}, follow=True)
         assert cible.nom_complet in unescape(r.content.decode())
     assert (
         EntreeJournal.objects.filter(

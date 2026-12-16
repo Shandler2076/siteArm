@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block titre %}Mutation n° {{ mutation.pk }} — {{ unite.libelle }}{% endblock %}
+{% block parent %}{% url 'mouvements:demandes' unite.cle %}{% endblock %}{% block parent_titre %}Demandes{% endblock %}
 {% block contenu %}
 <section class="carte">
   {% include "bureaux/_entete_unite.html" %}

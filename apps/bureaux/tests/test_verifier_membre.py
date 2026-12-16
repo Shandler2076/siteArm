@@ -29,7 +29,7 @@ def _client(membre):
 def test_secretaire_verifie_un_membre_d_ailleurs(scene):
     c = _client(scene["sec_p4"])  # Secrétaire d'une paroisse de WEME
     m1 = scene["m1"]  # membre de P1 (HOULENOU) : hors de son périmètre
-    r = c.post(URL, {"matricule": m1.matricule, "motif": "visite"})
+    r = c.post(URL, {"matricule": m1.matricule, "motif": "visite"}, follow=True)
     html = unescape(r.content.decode())
     assert r.status_code == 200
     assert m1.nom_complet in html and "P1" in html and "Actif" in html
@@ -44,13 +44,17 @@ def test_secretaire_verifie_un_membre_d_ailleurs(scene):
 def test_motif_obligatoire_et_autre_a_preciser(scene):
     c = _client(scene["sec_p4"])
     m1 = scene["m1"]
-    html = unescape(c.post(URL, {"matricule": m1.matricule}).content.decode())
+    html = unescape(c.post(URL, {"matricule": m1.matricule}, follow=True).content.decode())
     assert m1.nom_complet not in html
-    html = unescape(c.post(URL, {"matricule": m1.matricule, "motif": "autre"}).content.decode())
+    html = unescape(
+        c.post(URL, {"matricule": m1.matricule, "motif": "autre"}, follow=True).content.decode()
+    )
     assert m1.nom_complet not in html and "Précisez le motif" in html
     html = unescape(
         c.post(
-            URL, {"matricule": m1.matricule, "motif": "autre", "precision": "Baptême"}
+            URL,
+            {"matricule": m1.matricule, "motif": "autre", "precision": "Baptême"},
+            follow=True,
         ).content.decode()
     )
     assert m1.nom_complet in html
@@ -58,7 +62,9 @@ def test_motif_obligatoire_et_autre_a_preciser(scene):
 
 def test_pas_de_recherche_par_nom(scene):
     c = _client(scene["sec_p4"])
-    html = unescape(c.post(URL, {"matricule": "ADJOVI", "motif": "visite"}).content.decode())
+    html = unescape(
+        c.post(URL, {"matricule": "ADJOVI", "motif": "visite"}, follow=True).content.decode()
+    )
     assert "Aucun membre ne porte ce matricule" in html
     assert scene["m1"].nom_complet not in html
 
@@ -73,8 +79,22 @@ def test_reserve_au_chef_et_au_secretaire(scene, qui):
 
 def test_chef_de_circuit_peut_verifier(scene):
     c = _client(scene["chef"])
-    r = c.post(URL, {"matricule": scene["m4"].matricule, "motif": "faute"})
+    r = c.post(URL, {"matricule": scene["m4"].matricule, "motif": "faute"}, follow=True)
     assert scene["m4"].nom_complet in unescape(r.content.decode())
+
+
+def test_resultat_affiche_apres_redirection_sans_renvoi(scene):
+    """Navigation fluide (16/12/2026) : le résultat s'affiche sur une page normale (GET) ;
+    revenir dessus ou la recharger ne renvoie pas le formulaire et ne rejournalise pas."""
+    c = _client(scene["sec_p4"])
+    m1 = scene["m1"]
+    r = c.post(URL, {"matricule": m1.matricule, "motif": "visite"})
+    assert r.status_code == 302 and r.url == URL
+    for _ in range(2):
+        assert m1.nom_complet in unescape(c.get(URL).content.decode())
+    assert EntreeJournal.objects.filter(action="verification_membre").count() == 1
+    # Un autre compte ne voit pas ce résultat (il reste dans la session de son auteur).
+    assert m1.nom_complet not in unescape(_client(scene["chef"]).get(URL).content.decode())
 
 
 def test_lien_dans_le_menu(scene):
@@ -103,7 +123,9 @@ def test_fonctions_sous_la_photo(scene, donner_mandat):
     # Un mandat terminé n'apparaît pas.
     donner_mandat(m1, "Secrétaire paroissial", t["P1"], fin=datetime.date(2025, 6, 1))
     c = _client(t["sec_p4"])
-    html = unescape(c.post(URL, {"matricule": m1.matricule, "motif": "visite"}).content.decode())
+    html = unescape(
+        c.post(URL, {"matricule": m1.matricule, "motif": "visite"}, follow=True).content.decode()
+    )
     assert 'class="carte-identite__fonctions"' in html
     assert "Trésorier national" in html
     assert "Président — Bureau National de Commandement" in html
@@ -115,6 +137,8 @@ def test_fonctions_sous_la_photo(scene, donner_mandat):
 def test_sans_fonction_rien_sous_la_photo(scene):
     c = _client(scene["sec_p4"])
     m2 = scene["m2"]
-    html = unescape(c.post(URL, {"matricule": m2.matricule, "motif": "visite"}).content.decode())
+    html = unescape(
+        c.post(URL, {"matricule": m2.matricule, "motif": "visite"}, follow=True).content.decode()
+    )
     assert m2.nom_complet in html
     assert 'class="carte-identite__fonctions"' not in html

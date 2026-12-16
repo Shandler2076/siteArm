@@ -1,3 +1,5 @@
+import time
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
@@ -75,13 +77,21 @@ def demandes(request, cle):
 
 @login_required
 def nouvelle_mutation(request, cle):
+    """Demande de mutation en deux temps : aperçu du membre, puis confirmation.
+
+    Navigation fluide (16/12/2026) : l'aperçu s'affiche après redirection (Post/Redirect/Get),
+    à partir de la saisie gardée 15 minutes dans la session ; recharger la page ou y revenir ne
+    renvoie pas le formulaire (et la recherche déjà faite n'est pas recomptée)."""
     unite = unite_depuis_cle(request.user, cle)
     if unite.niveau not in (Niveau.PAROISSE, Niveau.NATIONAL):
         raise Http404
     national = unite.niveau == Niveau.NATIONAL
-    form = NouvelleMutationForm(request.POST or None, national=national)
+    if request.method == "POST":
+        form = NouvelleMutationForm(request.POST, national=national)
+    else:
+        form = NouvelleMutationForm(_apercu_en_attente(request, cle), national=national)
     apercu = None
-    if request.method == "POST" and form.is_valid():
+    if form.is_bound and form.is_valid():
         from apps.journal.recherches import MESSAGE_LIMITE, chercher
 
         saisi = form.cleaned_data["matricule"]
@@ -93,6 +103,7 @@ def nouvelle_mutation(request, cle):
             illimite=national,
         )
         if limite:
+            request.session.pop(CLE_APERCU_MUTATION, None)
             form.add_error("matricule", MESSAGE_LIMITE)
             return render(
                 request,
@@ -102,7 +113,7 @@ def nouvelle_mutation(request, cle):
         arrivee = form.cleaned_data["paroisse_arrivee"] if national else unite.objet
         if membre is None:
             form.add_error("matricule", "Aucun membre avec ce matricule.")
-        elif request.POST.get("confirmer"):
+        elif request.method == "POST" and request.POST.get("confirmer"):
             try:
                 mutation = demander_mutation(
                     membre=membre,
@@ -113,8 +124,18 @@ def nouvelle_mutation(request, cle):
             except MouvementRefuse as exc:
                 form.add_error(None, str(exc))
             else:
+                request.session.pop(CLE_APERCU_MUTATION, None)
                 messages.success(request, "Demande de mutation enregistrée.")
                 return redirect("mouvements:mutation", cle=cle, pk=mutation.pk)
+        elif request.method == "POST":
+            request.session[CLE_APERCU_MUTATION] = {
+                "cle": cle,
+                "a": time.time(),
+                "donnees": {
+                    k: request.POST.get(k, "") for k in ("matricule", "paroisse_arrivee", "motif")
+                },
+            }
+            return redirect(request.path)
         else:
             actuelle = membre.affectation_actuelle
             apercu = {
@@ -127,6 +148,21 @@ def nouvelle_mutation(request, cle):
         "mouvements/nouvelle_mutation.html",
         {"unite": unite, "form": form, "apercu": apercu},
     )
+
+
+CLE_APERCU_MUTATION = "apercu_mutation"
+DUREE_APERCU_MUTATION = 15 * 60  # secondes
+
+
+def _apercu_en_attente(request, cle):
+    """Saisie de l'aperçu gardée en session pour ce bureau, ou None (absente ou trop ancienne)."""
+    attente = request.session.get(CLE_APERCU_MUTATION)
+    if not attente or attente.get("cle") != cle:
+        return None
+    if time.time() - attente.get("a", 0) > DUREE_APERCU_MUTATION:
+        request.session.pop(CLE_APERCU_MUTATION, None)
+        return None
+    return attente["donnees"]
 
 
 @login_required
