@@ -1,3 +1,5 @@
+import re
+
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.db import models
 
@@ -5,8 +7,13 @@ from apps.comptes.managers import CompteManager
 
 
 def normaliser_identifiant(valeur: str) -> str:
-    """Identifiant sans espaces autour et en majuscules (ex. 2015-01AS-0157)."""
-    return valeur.strip().upper()
+    """Identifiant sans espaces autour et en majuscules (ex. 2015-01AS-0157).
+
+    Saisie simplifiée (16/12/2026) : un matricule tapé sans tirets ni « AS »
+    (« 2015010157 », « 2015 01 0157 ») est remis au format AAAA-RRAS-NNNN."""
+    valeur = valeur.strip().upper()
+    m = re.fullmatch(r"(\d{4})[\s-]*(\d{2})[\s-]*(?:AS)?[\s-]*(\d{4})", valeur)
+    return f"{m[1]}-{m[2]}AS-{m[3]}" if m else valeur
 
 
 class Compte(AbstractBaseUser, PermissionsMixin):

@@ -60,3 +60,32 @@ def test_filigrane_sur_toutes_les_pages(client, compte):
 
 def test_connexion_propose_le_retour_a_l_accueil(client, db):
     assert 'href="/"' in client.get("/connexion/").content.decode()
+
+
+@pytest.mark.parametrize(
+    "saisie",
+    ["2015010157", "2015-01-0157", "2015 01AS 0157", "201501as0157", "2015-01AS-0157"],
+)
+def test_matricule_sans_tirets_ni_as_accepte(saisie):
+    """Saisie simplifiée (16/12/2026) : les chiffres suffisent, tirets et « AS » sont ajoutés."""
+    from apps.comptes.models import normaliser_identifiant
+
+    assert normaliser_identifiant(saisie) == "2015-01AS-0157"
+
+
+def test_identifiant_technique_inchange():
+    from apps.comptes.models import normaliser_identifiant
+
+    assert normaliser_identifiant(" admin ") == "ADMIN"
+    assert normaliser_identifiant("123") == "123"
+
+
+def test_connexion_avec_les_chiffres_seulement(client, compte):
+    r = client.post("/connexion/", {"username": "2015010157", "password": "MotDePasse!2026"})
+    assert r.status_code == 302 and r.url == "/"
+
+
+def test_champ_identifiant_mis_en_forme_au_clavier(client, db):
+    html = client.get("/connexion/").content.decode()
+    assert 'data-format="matricule"' in html
+    assert 'placeholder="2015-01AS-0157"' in html

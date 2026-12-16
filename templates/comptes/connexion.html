@@ -3,7 +3,7 @@
 {% block contenu %}
 <section class="carte carte--etroite">
   <h1>Connexion</h1>
-  <p class="aide">Saisissez votre matricule (ex. <span class="insecable">2015-01AS-0157</span>) et votre mot de passe.</p>
+  <p class="aide">Tapez seulement les <strong>chiffres</strong> de votre matricule : les tirets et « AS » s'ajoutent tout seuls (<span class="insecable">2015-01AS-0157</span>). Puis votre mot de passe.</p>
   <form method="post" novalidate>
     {% csrf_token %}
     {% if form.non_field_errors %}

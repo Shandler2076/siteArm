@@ -9,7 +9,16 @@ class FormulaireConnexion(AuthenticationForm):
         label="Identifiant (matricule)",
         max_length=40,
         widget=forms.TextInput(
-            attrs={"autofocus": True, "autocapitalize": "characters", "autocomplete": "username"}
+            attrs={
+                "autofocus": True,
+                "autocapitalize": "characters",
+                "autocomplete": "username",
+                "spellcheck": "false",
+                # Saisie simplifiée (16/12/2026) : tirets et « AS » ajoutés pendant la frappe
+                # (site.js::formatMatricule) ; un identifiant technique reste libre.
+                "data-format": "matricule",
+                "placeholder": "2015-01AS-0157",
+            }
         ),
     )
     password = forms.CharField(
