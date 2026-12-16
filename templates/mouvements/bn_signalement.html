@@ -5,6 +5,7 @@
   <p><a href="{% url 'mouvements:bn_decisions' %}">← Décisions à prendre</a></p>
   {% if erreur %}<p class="message message--error">{{ erreur }}</p>{% endif %}
   <h1>{{ signalement.get_type_display }}</h1>
+  {% include "mouvements/_suivi.html" with demande=signalement %}
   {% with m=signalement.membre %}
   <p><span class="matricule">{{ m.matricule }}</span></p>
   <dl class="fiche">

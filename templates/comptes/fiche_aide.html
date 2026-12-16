@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titre %}{{ fiche.titre }} — Comment faire…{% endblock %}
+{% block contenu %}
+<section class="carte fiche-aide">
+  <p><a href="{% url 'aide' %}">← Comment faire…</a></p>
+  <h1>{{ fiche.titre }}</h1>
+  <p class="aide">{{ fiche.resume }}</p>
+  <dl class="fiche fiche-aide__cles">
+    <dt>Pour qui</dt><dd>{{ fiche.pour_qui }}</dd>
+    <dt>Qui fait la démarche</dt><dd>{{ fiche.qui_fait }}</dd>
+    <dt>Qui décide</dt><dd>{{ fiche.decide }}</dd>
+    <dt>Délai</dt><dd>{{ fiche.delai }}</dd>
+  </dl>
+  {% if fiche.a_fournir %}
+    <h2>Ce qu'il faut</h2>
+    <ul>{% for x in fiche.a_fournir %}<li>{{ x }}</li>{% endfor %}</ul>
+  {% endif %}
+  <h2>Étapes</h2>
+  <ol class="fiche-aide__etapes">{% for x in fiche.etapes %}<li>{{ x }}</li>{% endfor %}</ol>
+  {% if fiche.bon_a_savoir %}
+    <h2>Bon à savoir</h2>
+    <ul>{% for x in fiche.bon_a_savoir %}<li>{{ x }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if fiche.liens %}
+    <p class="boutons-courrier">{% for libelle, url in fiche.liens %}<a class="bouton bouton--secondaire" href="{{ url }}">{{ libelle }}</a>{% endfor %}</p>
+  {% endif %}
+</section>
+{% endblock %}

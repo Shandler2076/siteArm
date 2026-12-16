@@ -103,3 +103,21 @@ def parametres(request):
             DoubleVerification.objects.filter(compte=request.user, active=True).first() or False
         )
     return render(request, "comptes/parametres.html", {"double_verification": double_verification})
+
+
+def aide(request):
+    """Fiches « Comment faire… » (16/12/2026) : visibles de tous, sans connexion."""
+    from apps.comptes.aide import FICHES
+
+    return render(request, "comptes/aide.html", {"fiches": FICHES})
+
+
+def fiche_aide(request, slug):
+    from django.http import Http404
+
+    from apps.comptes.aide import fiche_par_slug
+
+    fiche = fiche_par_slug(slug)
+    if fiche is None:
+        raise Http404("Fiche inconnue.")
+    return render(request, "comptes/fiche_aide.html", {"fiche": fiche})

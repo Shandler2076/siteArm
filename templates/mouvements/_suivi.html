@@ -1,0 +1,12 @@
+{% load mouvements %}{% etapes_demande demande as etapes %}
+<ol class="suivi" aria-label="Où en est la demande">
+  {% for e in etapes %}
+    <li class="suivi__etape suivi__etape--{{ e.etat }}">
+      <span class="suivi__point" aria-hidden="true"></span>
+      <span class="suivi__texte">
+        <strong>{{ e.libelle }}</strong>
+        <span class="suivi__etat">{% if e.resultat %}{{ e.resultat }}{% else %}{{ e.libelle_etat }}{% endif %}{% if e.date %} — le {{ e.date|date:"d/m/Y" }}{% endif %}</span>
+      </span>
+    </li>
+  {% endfor %}
+</ol>

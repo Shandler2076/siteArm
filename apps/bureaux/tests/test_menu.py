@@ -146,6 +146,7 @@ def test_menu_membre_simple(monde):
         "Payer (mobile money)",
         "Mes événements",
         "Mes courriers",
+        "Comment faire…",
     ]
 
 

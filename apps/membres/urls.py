@@ -1,6 +1,7 @@
 from django.urls import path
 
 from apps.membres import views_bn, views_fichiers, views_membre, views_verification
+from apps.mouvements.views import mes_demandes
 
 app_name = "membres"
 
@@ -16,6 +17,7 @@ urlpatterns = [
     path("confirmer-email/<str:jeton>/", views_membre.confirmer_email, name="confirmer_email"),
     path("ma-fiche/fiche.pdf", views_membre.ma_fiche_pdf, name="ma_fiche_pdf"),
     path("ma-fiche/photo/", views_membre.ma_photo, name="ma_photo"),
+    path("ma-fiche/demandes/", mes_demandes, name="mes_demandes"),
     path("photos/<int:pk>/", views_fichiers.photo, name="photo"),
     path("<str:matricule>/cip/", views_fichiers.cip, name="cip"),
     path("bn/enregistrer/", views_bn.enregistrer, name="bn_enregistrer"),

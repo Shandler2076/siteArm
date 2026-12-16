@@ -380,16 +380,27 @@ def construire_menu(request) -> list[Groupe]:
 def _mon_espace(user) -> list[Lien]:
     """Pages du membre lui-même. « Ma page » est en tête du menu, les notifications sous la
     cloche de l'en-tête, la protection des données en bas du menu (15/12/2026)."""
-    if _membre(user) is None:
+    membre = _membre(user)
+    if membre is None:
         return []
+    from apps.mouvements.views import demandes_du_membre
+
+    mutations, signalements = demandes_du_membre(membre)
+    demandes = (
+        [Lien("Mes demandes", reverse("membres:mes_demandes"))]
+        if mutations.exists() or signalements.exists()
+        else []
+    )
     return [
         Lien("Ma fiche et mon parcours", reverse("membres:ma_fiche")),
+        *demandes,
         Lien("Ma photo", reverse("membres:ma_photo")),
         Lien("Mes coordonnées", reverse("membres:mes_coordonnees")),
         Lien("Mes cotisations", reverse("cotisations:moi")),
         Lien("Payer (mobile money)", reverse("tresorerie:payer"), prefixes=("/tresorerie/payer",)),
         Lien("Mes événements", reverse("evenements:moi")),
         Lien("Mes courriers", reverse("courrier:moi")),
+        Lien("Comment faire…", reverse("aide"), prefixes=("/aide/",)),
     ]
 
 

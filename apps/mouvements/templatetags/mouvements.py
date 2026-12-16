@@ -38,3 +38,14 @@ def en_cours_ou_a_venir(sanction) -> bool:
 
     jour = timezone.localdate()
     return sanction.levee_le is None and (sanction.date_fin is None or jour < sanction.date_fin)
+
+
+@register.simple_tag
+def etapes_demande(demande):
+    """Étapes d'une mutation ou d'un signalement, pour la frise de suivi (16/12/2026)."""
+    from apps.mouvements.models import Mutation
+    from apps.mouvements.suivi import etapes_mutation, etapes_signalement
+
+    if isinstance(demande, Mutation):
+        return etapes_mutation(demande)
+    return etapes_signalement(demande)
