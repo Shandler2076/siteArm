@@ -67,3 +67,8 @@ visibles.
   revenir sur le résultat ou recharger la page n'affiche plus « Confirmer le nouvel envoi du
   formulaire ».
 - Les animations ne se rejouent pas quand vous revenez en arrière, et le menu garde sa position.
+
+## Se connecter (depuis le 16/12/2026)
+- Dans « Identifiant », tapez **seulement les chiffres** de votre matricule : les tirets et
+  « AS » s'ajoutent tout seuls (2015 01 0157 → 2015-01AS-0157).
+- L'**œil** dans la case du mot de passe l'affiche ou le cache.

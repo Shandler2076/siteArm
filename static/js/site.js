@@ -200,7 +200,19 @@
     majTexte();
   }
 
-  /* « Voir » à côté de chaque mot de passe (décision du 19/11/2026). */
+  /* Œil dans la case de chaque mot de passe (16/12/2026, comme sur la plupart des sites). */
+  var SVG = "http://www.w3.org/2000/svg";
+  var OEIL = "M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12Z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z";
+  var OEIL_BARRE = OEIL + " M3 3l18 18";
+  function dessinOeil(barre) {
+    var svg = document.createElementNS(SVG, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    var trait = document.createElementNS(SVG, "path");
+    trait.setAttribute("d", barre ? OEIL_BARRE : OEIL);
+    svg.appendChild(trait);
+    return svg;
+  }
   function voirMotDePasse(champ) {
     if (champ.dataset.voir) return;
     champ.dataset.voir = "1";
@@ -211,16 +223,57 @@
     var bouton = document.createElement("button");
     bouton.type = "button";
     bouton.className = "voir-mdp";
-    bouton.textContent = "Voir";
-    bouton.setAttribute("aria-label", "Afficher le mot de passe");
+    function maj(visible) {
+      var texte = visible ? "Cacher le mot de passe" : "Afficher le mot de passe";
+      while (bouton.firstChild) bouton.removeChild(bouton.firstChild);
+      bouton.appendChild(dessinOeil(visible));
+      bouton.setAttribute("aria-label", texte);
+      bouton.title = texte;
+      bouton.setAttribute("aria-pressed", visible ? "true" : "false");
+    }
+    maj(false);
+    bouton.addEventListener("mousedown", function (e) { e.preventDefault(); });  // garde le curseur
     bouton.addEventListener("click", function () {
       var cache = champ.type === "password";
       champ.type = cache ? "text" : "password";
-      bouton.textContent = cache ? "Cacher" : "Voir";
-      bouton.setAttribute("aria-label", cache ? "Cacher le mot de passe" : "Afficher le mot de passe");
+      maj(cache);
       champ.focus();
     });
     enveloppe.appendChild(bouton);
+  }
+
+  /* Matricule tapé au clavier (16/12/2026) : on tape les chiffres, le site ajoute les tirets et
+     « AS » (2015 01 0157 → 2015-01AS-0157). Un identifiant avec d'autres lettres reste libre. */
+  function formatMatricule(champ) {
+    function mettreEnForme(effacement) {
+      var sansSep = champ.value.toUpperCase().replace(/[\s-]/g, "");
+      // Commence par un chiffre, avec seulement A et S comme lettres : c'est un matricule.
+      if (!/^\d[\dAS]*$/.test(sansSep)) return;  // identifiant technique (ex. ADMIN) : libre
+      var curseur = champ.selectionStart === null ? champ.value.length : champ.selectionStart;
+      var auBout = curseur >= champ.value.length;
+      var avant = champ.value.slice(0, curseur).replace(/\D/g, "").length;
+      var c = sansSep.replace(/\D/g, "").slice(0, 10);
+      var sortie = c.slice(0, 4);
+      if (c.length > 4 || (c.length === 4 && !effacement)) sortie += "-";
+      sortie += c.slice(4, 6);
+      if (c.length > 6 || (c.length === 6 && !effacement)) sortie += "AS-";
+      sortie += c.slice(6, 10);
+      if (sortie === champ.value) return;
+      champ.value = sortie;
+      var pos = sortie.length;
+      if (!auBout) {
+        pos = 0;
+        for (var i = 0, vus = 0; i < sortie.length && vus < avant; i++) {
+          if (/\d/.test(sortie[i])) vus++;
+          pos = i + 1;
+        }
+      }
+      try { champ.setSelectionRange(pos, pos); } catch (err) { /* champ non sélectionnable */ }
+    }
+    champ.addEventListener("input", function (e) {
+      mettreEnForme(!!(e.inputType && e.inputType.indexOf("delete") === 0));
+    });
+    if (champ.value) mettreEnForme(true);
   }
 
   /* Le mode choisi reste local au navigateur; le mode automatique est appliqué par le CSS
@@ -594,6 +647,7 @@
     document.querySelectorAll(".tuile__valeur, .vitrine-chiffres strong, .stat .nombre, .resultat__nombre").forEach(compter);
     document.querySelectorAll(".diaporama").forEach(diaporama);
     document.querySelectorAll('input[type="password"]').forEach(voirMotDePasse);
+    document.querySelectorAll('input[data-format="matricule"]').forEach(formatMatricule);
     document.querySelectorAll("form").forEach(cascade);
     document.querySelectorAll(".deroulant").forEach(deroulant);
     document.querySelectorAll("input[data-filtre]").forEach(filtreListe);
