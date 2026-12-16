@@ -40,10 +40,22 @@
   </div>
 </nav>
 <script nonce="{{ request.csp_nonce }}">
-  /* Place le menu sur la rubrique active, au lieu de le laisser tout en haut. */
+  /* Le menu garde sa position d'une page à l'autre (16/12/2026) et montre toujours la page
+     active : on ne le déplace que si le lien actif est caché. */
   (function () {
     var menu = document.getElementById('menu');
-    var a = menu && menu.querySelector('a.actif');
-    if (a) { menu.scrollTop = Math.max(0, a.offsetTop - menu.clientHeight / 3); }
+    if (!menu) return;
+    var a = menu.querySelector('a.actif'), y = null;
+    try { y = sessionStorage.getItem('menu-defilement'); } catch (e) { y = null; }
+    if (y !== null) menu.scrollTop = Number(y) || 0;
+    if (a) {
+      var haut = a.offsetTop, bas = haut + a.offsetHeight;
+      if (y === null || haut < menu.scrollTop || bas > menu.scrollTop + menu.clientHeight) {
+        menu.scrollTop = Math.max(0, haut - menu.clientHeight / 3);
+      }
+    }
+    window.addEventListener('pagehide', function () {
+      try { sessionStorage.setItem('menu-defilement', String(menu.scrollTop)); } catch (e) { /* rien */ }
+    });
   })();
 </script>

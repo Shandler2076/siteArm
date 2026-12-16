@@ -50,3 +50,20 @@ Les **notifications** sont sous la **cloche** 🔔 de l'en-tête.
 **Plusieurs bureaux ?** Dans Membres, Cotisations et Courrier, chaque bureau a sa propre entrée, avec
 son nom : cliquez dessus pour voir ses pages. Avec un seul bureau, les liens sont directement
 visibles.
+
+## Revenir en arrière (depuis le 16/12/2026)
+- Le bouton **« ← Retour »**, en haut de chaque page, indique où il mène : par exemple
+  « ← Retour : Membres ». Il ramène à la page d'où vous venez, au même endroit de la page.
+  Il ne vous renvoie jamais sur la page où vous êtes déjà, ni sur un formulaire que vous venez
+  d'enregistrer.
+- Si vous êtes arrivé directement (lien d'une notification, d'un e-mail, nouvel onglet), il
+  mène à la page « au-dessus » : d'une fiche à la liste des membres, d'une mutation aux
+  demandes… et, par défaut, à « Ma page ».
+- Les **cases** qui s'enregistrent seules (Fonctions et droits) ne rechargent plus la page :
+  un petit message « Enregistré » ou le résultat s'affiche en bas, et vous restez au même endroit.
+- Les **onglets**, **filtres** et **pages suivantes** ne s'empilent plus dans l'historique : un
+  seul « Précédent » du téléphone suffit pour quitter la page.
+- Après une recherche (Vérifier un membre, Demander une mutation, Payer pour un autre membre),
+  revenir sur le résultat ou recharger la page n'affiche plus « Confirmer le nouvel envoi du
+  formulaire ».
+- Les animations ne se rejouent pas quand vous revenez en arrière, et le menu garde sa position.

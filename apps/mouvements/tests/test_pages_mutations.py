@@ -29,7 +29,7 @@ def test_paroisse_demande_mutation_en_deux_temps(client, monde, sec_p4):
     client.force_login(sec_p4.compte)
     url = f"/bureau/{_cle(monde, 'paroisse', 'P4')}/mutations/nouvelle/"
     m1 = monde["m1"]
-    r = client.post(url, {"matricule": m1.matricule})
+    r = client.post(url, {"matricule": m1.matricule}, follow=True)
     html = unescape(r.content.decode())
     assert r.status_code == 200 and "Camarade Test ADJOVI" in html and "P1" in html
     assert m1.telephone not in html and not Mutation.objects.exists()
@@ -38,6 +38,27 @@ def test_paroisse_demande_mutation_en_deux_temps(client, monde, sec_p4):
     assert mut.paroisse_arrivee == monde["P4"] and mut.motif == "Déménagement"
     assert r.status_code == 302 and r.url.endswith(f"/mutations/{mut.pk}/")
     assert "En attente d'avis" in unescape(client.get(r.url).content.decode())
+
+
+def test_apercu_par_redirection_sans_renvoi(client, monde, sec_p4):
+    """Navigation fluide (16/12/2026) : l'aperçu s'affiche après redirection ; le recharger
+    ne renvoie pas le formulaire et ne recompte pas la recherche."""
+    from apps.journal.models import RECHERCHE_MATRICULE, EntreeJournal
+
+    client.force_login(sec_p4.compte)
+    url = f"/bureau/{_cle(monde, 'paroisse', 'P4')}/mutations/nouvelle/"
+    m1 = monde["m1"]
+    r = client.post(url, {"matricule": m1.matricule, "motif": "Déménagement"})
+    assert r.status_code == 302 and r.url == url
+    for _ in range(2):
+        html = unescape(client.get(url).content.decode())
+        assert "Confirmez le membre" in html and m1.nom_complet in html
+        assert 'value="Déménagement"' in html
+    assert EntreeJournal.objects.filter(action=RECHERCHE_MATRICULE).count() == 1
+    r = client.post(url, {"matricule": m1.matricule, "motif": "Déménagement", "confirmer": "1"})
+    assert r.status_code == 302 and Mutation.objects.count() == 1
+    # Après la demande, la page repart d'un formulaire vide.
+    assert "Confirmez le membre" not in unescape(client.get(url).content.decode())
 
 
 def test_nouvelle_mutation_reservee(client, monde):

@@ -317,7 +317,13 @@ def test_payer_pour_confirmer_ne_contourne_pas_la_limite(tresoriers, settings, o
     for m in (m1, m3):
         c.post("/tresorerie/payer-pour/", {"matricule": m.matricule, "confirmer": "1"})
     assert EntreeJournal.objects.filter(action=RECHERCHE_MATRICULE).count() == 2
-    html = _h(c.post("/tresorerie/payer-pour/", {"matricule": "2015-01AS-9999", "confirmer": "1"}))
+    html = _h(
+        c.post(
+            "/tresorerie/payer-pour/",
+            {"matricule": "2015-01AS-9999", "confirmer": "1"},
+            follow=True,
+        )
+    )
     assert "trop de recherches" in html.lower()
     # Mais la personne déjà cherchée aujourd'hui peut toujours être payée (pas recomptée).
     html = _h(c.get("/tresorerie/payer-pour/", {"matricule": m1.matricule}))
@@ -334,7 +340,10 @@ def test_payer_pour_refuse_une_cotisation_non_proposee(tresoriers, compte_techni
         "/tresorerie/payer-pour/",
         {"matricule": m1.matricule, "confirmer": "1", "speciale": amende.pk, "montant": "2000"},
     )
-    assert r.status_code == 200 and not Paiement.objects.exists()
+    assert not Paiement.objects.exists()
+    # Navigation fluide (16/12/2026) : retour à la page de recherche (GET), sans renvoi.
+    assert r.status_code == 302 and r.url == f"/tresorerie/payer-pour/?matricule={m1.matricule}"
+    assert "pas possible pour ce membre" in _h(c.get(r.url))
 
 
 def test_quittance_porte_le_filigrane_paye(tresoriers, compte_technique):

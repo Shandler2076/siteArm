@@ -27,6 +27,26 @@
       }
     }());
   </script>
+  <script nonce="{{ request.csp_nonce }}">
+    /* Navigation fluide (16/12/2026) : au retour arrière, au rechargement ou après « ← Retour »,
+       pas d'apparition des cartes ni de fondu entre les pages (la page est déjà connue). */
+    (function () {
+      try {
+        var nav = performance.getEntriesByType("navigation")[0];
+        var type = nav ? nav.type : "";
+        var activation = window.navigation && window.navigation.activation;
+        var calme = type === "back_forward" || type === "reload" || sessionStorage.getItem("sans-animation") === "1"
+          || (activation && ["traverse", "reload", "replace"].indexOf(activation.navigationType) !== -1);
+        sessionStorage.removeItem("sans-animation");
+        if (calme) document.documentElement.classList.add("sans-animation");
+        window.addEventListener("pagereveal", function (e) {
+          if (!e.viewTransition || !document.documentElement.classList.contains("sans-animation")) return;
+          e.viewTransition.ready.catch(function () {});  // le refus « transition sautée » est voulu
+          e.viewTransition.skipTransition();
+        });
+      } catch (erreur) { /* navigateur ancien : animations normales */ }
+    }());
+  </script>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   <link rel="stylesheet" href="{% static 'css/ameliorations-site.css' %}">
   <link rel="stylesheet" href="{% static 'css/logo3d-splash.css' %}">
@@ -88,9 +108,10 @@
   </header>
   <div class="disposition{% if afficher_menu %} disposition--menu{% endif %}">
     {% if afficher_menu %}{% include "_menu.html" %}<div class="voile" data-action="fermer-menu"></div>{% endif %}
-    <main class="page{% block classe_page %}{% endblock %}" id="contenu" tabindex="-1">
+    <main class="page{% block classe_page %}{% endblock %}" id="contenu" tabindex="-1"{% if page_accueil %} data-titre-page="Ma page"{% endif %}>
       {% if afficher_menu and not page_accueil %}
-        <p class="retour-ligne"><a class="retour" href="{% url 'accueil' %}" data-action="retour">← Retour</a></p>
+        {# Navigation fluide (16/12/2026) : site.js mène à la page d'où l'on vient ; sinon, à la page parente déclarée par la page (blocs parent / parent_titre). #}
+        <p class="retour-ligne"><a class="retour" href="{% block parent %}{% url 'accueil' %}{% endblock %}" data-parent-titre="{% block parent_titre %}Ma page{% endblock %}" data-action="retour">← Retour</a></p>
       {% endif %}
       {% if messages %}
         {% for message in messages %}<p class="message message--{{ message.tags }}">{{ message }}</p>{% endfor %}

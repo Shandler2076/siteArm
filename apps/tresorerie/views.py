@@ -5,12 +5,14 @@ Droits : le gardien des périmètres (`unites_tresorerie`, `est_tresorier_nation
 """
 
 import datetime
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.bureaux.perimetre import (
@@ -153,6 +155,13 @@ def payer_pour(request):
             )
         else:
             return _vers_plateforme(p)
+    if request.method == "POST":
+        # Navigation fluide (16/12/2026) : retour à la recherche par une page normale (GET),
+        # pour que « Précédent » ou « Recharger » ne renvoient pas le formulaire.
+        adresse = reverse("tresorerie:payer_pour")
+        if matricule:
+            adresse += "?" + urlencode({"matricule": matricule})
+        return redirect(adresse)
     return render(
         request,
         "tresorerie/payer_pour.html",

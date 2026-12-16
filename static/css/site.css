@@ -639,8 +639,12 @@ a.bouton { text-decoration: none; text-align: center; }
 
 /* 7. Passage d'une page à l'autre : fondu (navigateurs récents, ex. Chrome sur Android). */
 @view-transition { navigation: auto; }
-::view-transition-old(root) { animation: .18s ease both fondu-sortie; }
-::view-transition-new(root) { animation: .25s ease both fondu; }
+::view-transition-old(root) { animation: .12s ease both fondu-sortie; }
+::view-transition-new(root) { animation: .15s ease both fondu; }
+/* Navigation fluide (16/12/2026) : rien ne se rejoue au retour arrière ni au rechargement. */
+.sans-animation .page > *, .sans-animation .tuile, .sans-animation .vitrine-chiffres > div { animation: none !important; }
+/* Confirmation discrète après une case enregistrée sans recharger la page. */
+.attente--fait::before { display: none; }
 @keyframes fondu-sortie { to { opacity: 0; } }
 
 /* 8. Attente visible (PDF, aperçu, envoi) : petit bandeau qui tourne. */

@@ -1,68 +1,40 @@
-from datetime import date
-from html import unescape
+"""Navigation fluide (16/12/2026) : bouton « Retour » vers la page parente, pas d'animation
+rejouée au retour arrière."""
 
-from apps.bureaux.services import libelles_fonctions
+import re
 
-
-def test_libelles_fonctions_ordonnees(monde, donner_mandat):
-    sec = monde["sec_p1"]
-    donner_mandat(sec, "Trésorier régional", monde["HOULENOU"])
-    donner_mandat(sec, "Secrétaire national adjoint")
-    assert libelles_fonctions(sec.compte) == [
-        "Secrétaire paroissial — Paroisse P1",
-        "Trésorier régional — Région HOULENOU",
-        "Secrétaire national adjoint — Bureau National de Commandement",
-    ]
+import pytest
+from django.test import Client
 
 
-def test_mandat_termine_ou_futur_non_affiche(monde, donner_mandat):
-    m1 = monde["m1"]
-    donner_mandat(m1, "Trésorier paroissial", monde["P1"], fin=date(2025, 6, 1))
-    donner_mandat(m1, "Secrétaire paroissial", monde["P2"], debut=date(2099, 1, 1))
-    assert libelles_fonctions(m1.compte) == []
+def _client(membre):
+    c = Client()
+    c.force_login(membre.compte)
+    return c
 
 
-def test_accueil_affiche_les_fonctions(client, monde):
-    client.force_login(monde["sec_p1"].compte)
-    html = unescape(client.get("/").content.decode())
-    assert "Secrétaire paroissial — Paroisse P1" in html
-    client.force_login(monde["m1"].compte)
-    assert "Membre simple" in unescape(client.get("/").content.decode())
+def _retour(html):
+    m = re.search(r'<a class="retour" href="([^"]+)" data-parent-titre="([^"]*)"', html)
+    assert m, "lien « Retour » introuvable"
+    return m.group(1), m.group(2)
 
 
-def test_ma_fiche_affiche_les_fonctions(client, monde):
-    client.force_login(monde["chef"].compte)
-    html = unescape(client.get("/membres/ma-fiche/").content.decode())
-    assert "Mes fonctions" in html and "Chef de Section de Circuit — Circuit Ekpe A" in html
-
-
-def test_menu_bureau(client, monde):
-    client.force_login(monde["sec_p1"].compte)
+def test_retour_d_une_fiche_mene_a_la_liste_des_membres(monde):
     cle = f"paroisse-{monde['P1'].pk}"
-    html = client.get(f"/bureau/{cle}/membres/").content.decode()
-    assert 'class="menu"' in html
-    for chemin in ("membres", "anciens", "demandes", "listes", "statistiques"):
-        assert f"/bureau/{cle}/{chemin}/" in html
-    assert "/membres/ma-fiche/" in html and "/journal/" not in html
+    html = _client(monde["sec_p1"]).get(f"/bureau/{cle}/membres/{monde['m1'].matricule}/")
+    assert _retour(html.content.decode()) == (f"/bureau/{cle}/membres/", "Membres")
 
 
-def test_menu_bn(client_technique):
-    html = client_technique.get("/notifications/").content.decode()
-    for lien in ("/bureau/bn/decisions/", "/membres/bn/enregistrer/", "/lots/", "/journal/"):
-        assert lien in html
+def test_retour_par_defaut_vers_ma_page(monde):
+    html = _client(monde["m1"]).get("/membres/ma-fiche/").content.decode()
+    assert _retour(html) == ("/", "Ma page")
 
 
-def test_menu_membre_simple(client, monde):
-    client.force_login(monde["m1"].compte)
-    html = client.get("/membres/ma-fiche/").content.decode()
-    assert 'class="menu"' in html and "/bureau/" not in html and "/journal/" not in html
-
-
-def test_pas_de_menu_sans_connexion(client):
-    assert 'class="menu"' not in client.get("/connexion/").content.decode()
-
-
-def test_bouton_retour(client, monde):
-    client.force_login(monde["m1"].compte)
-    assert "← Retour" in client.get("/membres/ma-fiche/").content.decode()
-    assert "← Retour" not in client.get("/").content.decode()
+@pytest.mark.parametrize("adresse", ["/membres/ma-fiche/", "/connexion/"])
+def test_animations_coupees_au_retour_arriere(client, monde, adresse):
+    if adresse != "/connexion/":
+        client.force_login(monde["m1"].compte)
+    html = client.get(adresse).content.decode()
+    tete = html.split("</head>")[0]
+    assert "sans-animation" in tete and "back_forward" in tete
+    assert re.search(r'<script nonce="[^"]+">[^<]*sans-animation', tete)

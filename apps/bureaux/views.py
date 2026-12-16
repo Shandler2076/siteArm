@@ -1,3 +1,5 @@
+import time
+
 from django import forms
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -16,6 +18,9 @@ from apps.bureaux.perimetre import (
     unites_verification,
 )
 from apps.membres.verification import MOTIFS, carte_de
+
+CLE_VERIFICATION = "verification_membre"
+DUREE_RESULTAT = 10 * 60  # secondes
 
 
 @login_required
@@ -115,7 +120,10 @@ class VerifierForm(forms.Form):
 
 @login_required
 def verifier(request):
-    """Carte d'identité réduite d'un membre, par matricule exact et avec motif (journalisé)."""
+    """Carte d'identité réduite d'un membre, par matricule exact et avec motif (journalisé).
+
+    Navigation fluide (16/12/2026) : après la vérification, on redirige (Post/Redirect/Get) ;
+    le résultat est gardé 10 minutes dans la session de son auteur, sans rejournaliser."""
     unites = unites_verification(request.user)
     if not unites:
         raise PermissionDenied
@@ -129,11 +137,20 @@ def verifier(request):
         carte = carte_de(d["matricule"])
         details = {"motif": d["motif"], "precision": d.get("precision", "").strip()}
         if carte is None:
-            introuvable = True
             details["saisi"] = d["matricule"][:20]
         else:
             details["membre"] = carte.matricule
         journaliser(request.user, VERIFICATION_MEMBRE, unite=unites[0].cle, **details)
+        request.session[CLE_VERIFICATION] = {
+            "matricule": carte.matricule if carte else "",
+            "a": time.time(),
+        }
+        return redirect(request.path)
+    if request.method == "GET":
+        dernier = request.session.get(CLE_VERIFICATION)
+        if dernier and time.time() - dernier.get("a", 0) < DUREE_RESULTAT:
+            carte = carte_de(dernier["matricule"]) if dernier["matricule"] else None
+            introuvable = carte is None
     return render(
         request,
         "bureaux/verifier.html",
