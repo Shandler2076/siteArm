@@ -4,6 +4,8 @@ from django.contrib import admin
 from django.shortcuts import redirect
 from django.urls import include, path
 
+from apps.securite import views as securite_views
+
 admin.site.site_header = "Armée du Salut — Gestion"
 admin.site.site_title = "Armée du Salut — Gestion"
 admin.site.index_title = "Administration"
@@ -37,6 +39,7 @@ urlpatterns = [
     path("tresorerie/", include("apps.tresorerie.urls")),
     path("courrier/", include("apps.courrier.urls")),
     path("securite/", include("apps.securite.urls")),
+    path("authentifier/", securite_views.authentifier, name="authentifier"),
     path("", include("apps.publications.urls")),
     path("", include("apps.comptes.urls")),
 ]

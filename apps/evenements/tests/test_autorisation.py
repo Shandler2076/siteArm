@@ -157,3 +157,14 @@ def pendant_l_evenement(monkeypatch):
     monkeypatch.setattr(
         v, "maintenant", lambda: timezone.make_aware(datetime.datetime(2026, 12, 24, 10, 0))
     )
+
+
+def test_code_court_de_l_autorisation(monde, conv):
+    """16/12/2026 : code de vérification sous le QR, saisi sur /authentifier/."""
+    from apps.securite.codes import afficher_code
+
+    assert conv.code and len(conv.code) == 12
+    r = _client().get("/authentifier/", {"code": afficher_code(conv.code)})
+    assert r.status_code == 302 and r["Location"] == f"/evenements/verifier/{conv.jeton}/"
+    pdf = _client(monde["m1"]).get(f"/evenements/autorisation/{conv.pk}.pdf")
+    assert afficher_code(conv.code) in _texte(pdf.content)

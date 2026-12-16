@@ -44,6 +44,7 @@ from apps.membres.pdf import (
     STATIQUE,
     _polices,
 )
+from apps.securite.codes import adresse_authentifier, afficher_code
 
 LOGO_EN_TETE = LOGO_CONGREGATION_SANS_TEXTE  # triangle et deux anges, sans texte (18/11/2026)
 
@@ -388,7 +389,8 @@ def _bloc_signature(courrier, st, marge=MARGE) -> list:
         gauche = [
             _qr(courrier, 24 * mm),
             Paragraph(
-                "Authenticité : scannez ce code, ou ouvrez la page de vérification du site.",
+                "Authenticité : scannez ce code, ou saisissez le code de vérification "
+                f"<b>{afficher_code(courrier.code)}</b> sur {escape(adresse_authentifier())}",
                 st["petit"],
             ),
         ]

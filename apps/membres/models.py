@@ -14,6 +14,7 @@ from django.utils import timezone
 from apps.membres.grades import Grade
 from apps.membres.stockage import stockage_prive
 from apps.organisation.models import Circuit, Paroisse, Region
+from apps.securite.codes import nouveau_code
 
 
 class Sexe(models.TextChoices):
@@ -271,6 +272,15 @@ class FicheEmise(models.Model):
     membre = models.ForeignKey(Membre, on_delete=models.PROTECT, related_name="fiches_emises")
     numero = models.CharField("numéro", max_length=20, unique=True, null=True, blank=True)
     jeton = models.CharField("jeton de vérification", max_length=64, unique=True)
+    code = models.CharField(
+        "code de vérification",
+        max_length=12,
+        unique=True,
+        null=True,
+        blank=True,
+        default=nouveau_code,
+        editable=False,
+    )
     emise_le = models.DateTimeField("émise le", default=timezone.now)
     emise_par = models.ForeignKey(
         settings.AUTH_USER_MODEL,

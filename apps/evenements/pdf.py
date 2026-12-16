@@ -23,6 +23,7 @@ from apps.membres.pdf import (
     _image_photo,
     _polices,
 )
+from apps.securite.codes import afficher_code
 
 LARGEUR, HAUTEUR = 85 * mm, 120 * mm
 BORDEAUX = colors.HexColor("#8E1F35")
@@ -111,7 +112,11 @@ def dessiner_carte(c: canvas.Canvas, convocation, x: float, y: float) -> None:
     c.drawImage(_qr(convocation), x + LARGEUR - 32 * mm, haut - 51 * mm, 28 * mm, 28 * mm)
     c.setFillColor(GRIS)
     c.setFont("Sans", 6)
-    c.drawCentredString(x + LARGEUR - 19 * mm, haut - 55 * mm, "Scanner pour vérifier")
+    c.drawCentredString(x + LARGEUR - 19 * mm, haut - 54 * mm, "Scanner pour vérifier")
+    # Code court (16/12/2026) : à saisir sur /authentifier/ si le QR est abîmé.
+    c.setFillColor(MARINE)
+    c.setFont("Sans-Gras", 6.5)
+    c.drawCentredString(x + LARGEUR - 19 * mm, haut - 57 * mm, afficher_code(convocation.code))
     # Identité
     largeur_texte = LARGEUR - 8 * mm
     ty = haut - 62 * mm
