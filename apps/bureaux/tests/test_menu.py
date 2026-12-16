@@ -225,3 +225,16 @@ def test_gestes_du_menu_dans_le_script():
     js = (Path(settings.BASE_DIR) / "static/js/site.js").read_text(encoding="utf-8")
     assert "function menuFluide(" in js and "[data-recherche-menu]" in js
     assert 'querySelectorAll("#menu").forEach(menuFluide)' in js
+
+
+def test_intertitres_du_menu_en_rouge():
+    """Décision du 16/12/2026 : les intertitres (Registre, Listes, Grades, Bureaux et droits,
+    Publications…) sont en rouge bordeaux pour bien les distinguer des liens."""
+    import re
+    from pathlib import Path
+
+    from django.conf import settings
+
+    css = (Path(settings.BASE_DIR) / "static/css/site.css").read_text()
+    regle = re.search(r"\.menu__section \{[^}]*\}", css).group(0)
+    assert "color: var(--bordeaux)" in regle

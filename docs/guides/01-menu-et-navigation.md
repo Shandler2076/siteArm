@@ -42,7 +42,7 @@ Les **notifications** sont sous la **cloche** 🔔 de l'en-tête.
 - **Une seule rubrique est ouverte à la fois** : en ouvrir une referme les autres. La rubrique de
   la page en cours reste ouverte.
 - Une rubrique qui n'a **qu'une page** s'ouvre directement, sans dossier à déplier.
-- Dans une longue rubrique, de petits **intertitres** (Registre, Listes, Grades…) aident à lire.
+- Dans une longue rubrique, de petits **intertitres en rouge** (Registre, Listes, Grades, Bureaux et droits, Publications…) séparent les groupes de pages.
 - La page où vous êtes est **mise en évidence** : fond bleu marine, barre dorée à gauche.
 - **Mon espace** vient en dernier pour les responsables ; pour un membre simple, c'est la seule
   rubrique, déjà ouverte.

@@ -1174,8 +1174,10 @@ a.bouton { text-decoration: none; text-align: center; }
 .menu__direct:hover { background: var(--surface-survol); }
 .menu__direct.actif { background: var(--marine); color: #fff; box-shadow: inset 5px 0 0 var(--or); }
 .menu__direct.actif .icone { color: var(--or); }
-.menu__section { margin: 8px 10px 2px; font-size: .7rem; font-weight: 800; letter-spacing: .07em;
-  text-transform: uppercase; color: var(--gris); }
+/* Intertitres (Registre, Listes, Grades, Bureaux et droits, Publications…) en rouge bordeaux,
+   avec un filet, pour bien les distinguer des liens (16/12/2026). */
+.menu__section { margin: 12px 10px 4px; padding-bottom: 3px; border-bottom: 1px solid rgba(142, 31, 53, .25);
+  font-size: .74rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--bordeaux); }
 .menu__bas { margin-top: 14px; padding: 10px 4px 0; border-top: 1px solid var(--bordure); display: grid; gap: 2px; }
 .menu__bas a { padding: 6px 8px; border-radius: 8px; color: var(--gris); font-size: .88rem; text-decoration: none; }
 .menu__bas a:hover { background: var(--surface-survol); color: var(--marine-texte); }
@@ -1188,7 +1190,9 @@ a.bouton { text-decoration: none; text-align: center; }
 :root:is([data-theme="sombre"], [data-theme="contraste"]) .menu__a-faire-titre,
 :root:is([data-theme="sombre"], [data-theme="contraste"]) .menu__titre .icone,
 :root:is([data-theme="sombre"], [data-theme="contraste"]) .menu__direct .icone { color: var(--or); }
+:root:is([data-theme="sombre"], [data-theme="contraste"]) .menu__section { color: #F08CA0; border-bottom-color: rgba(240, 140, 160, .35); }
 @media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] .menu__section { color: #F08CA0; border-bottom-color: rgba(240, 140, 160, .35); }
   :root[data-theme="auto"] .menu__a-faire-titre,
   :root[data-theme="auto"] .menu__titre .icone,
   :root[data-theme="auto"] .menu__direct .icone { color: var(--or); }
