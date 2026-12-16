@@ -1239,3 +1239,5 @@ a.bouton { text-decoration: none; text-align: center; }
 .fiches-aide a:hover, .fiches-aide a:focus-visible { border-left-color: var(--bordeaux); }
 .fiches-aide span { color: #5A6578; font-size: .92rem; }
 .fiche-aide__etapes li { margin: 6px 0; }
+.authentifier { text-align: left; }
+.authentifier__formulaire input { font-size: 1.15rem; letter-spacing: .08em; text-transform: uppercase; }

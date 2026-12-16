@@ -161,7 +161,7 @@ jour auprès de l'APDP.
 | Identification | Nom, prénoms, sexe, date et lieu de naissance, situation matrimoniale, matricule | Obligatoire (sauf lieu de naissance et situation matrimoniale) | Fiche d'adhésion transmise par la paroisse et la région au BNC |
 | Pièce d'identité | NPI et/ou photo du CIP | Facultatif ; photo du CIP visible du seul BNC | Membre / BNC |
 | Photo d'identité | Photo en tenue de l'Armée du Salut | Facultatif ; validée par le BNC | Le membre lui-même |
-| Coordonnées | Téléphone, WhatsApp, e-mail, quartier, ville, profession | Téléphone obligatoire, le reste facultatif | Membre |
+| Coordonnées | Téléphone, WhatsApp, e-mail (et l'adresse confirmée par le lien reçu), quartier, ville, profession | Téléphone obligatoire, le reste facultatif | Membre |
 | Personne à contacter | Nom et téléphone | Facultatif | Membre |
 | Vie dans le mouvement | Année, paroisse et région d'intégration ; affectations successives ; fonctions et mandats ; catégorie ; statut ; grade et historique des grades (date, mode, référence de la décision) | Obligatoire | BNC et bureaux |
 | Événements nationaux | Disponibilité et volontariat rapportés par l'unité ; quota attribué à l'unité ; candidature, décisions de validation/retrait et historique ; affectation à une section ou liste d'attente ; convocation (événement, section), présence, autorisation avec code de vérification | Avis facultatif selon l'événement ; une candidature est enregistrée seulement pour un membre proposé par son unité | Avis : responsables habilités de la paroisse, du circuit et de la région pour leurs périmètres respectifs ; BNC pour l'ensemble du pays. Convocation : BNC et membre concerné. Vérification QR : contrôleur, limitée aux éléments imprimés sur l'autorisation |
@@ -191,7 +191,7 @@ publicitaire ou de mesure d'audience.
 | Bureau National de Commandement (titulaires d'une fonction nationale de gestion) | Toutes les fiches | Direction du mouvement |
 | Mainteneur du site | Accès technique, pour le fonctionnement et la maintenance | Maintenance, sous l'autorité du BNC |
 | Hébergeur (sous-traitant) | Stockage technique, sans exploitation des données | Hébergement |
-| Prestataire d'envoi des e-mails de notification (sous-traitant, si utilisé) | Adresse e-mail et texte de la notification | Envoi des notifications |
+| Prestataire d'envoi des e-mails de notification (sous-traitant, si utilisé) | Adresse e-mail et texte de la notification | Envoi des notifications (seulement vers une adresse confirmée par le membre) et du lien de confirmation |
 | Chef et Secrétaire d'un bureau (vérification hors périmètre) | Carte réduite d'un membre désigné par son matricule exact, avec motif journalisé | Identifier un membre en visite ou mis en cause |
 | Responsables des bureaux destinataires d'un courrier (Chef, Secrétaire ; Président, Secrétaire national) | Courriers adressés à leur bureau, nom du signataire ; le Bureau national ne voit pas les courriers échangés entre les autres niveaux ni ceux adressés par un bureau à ses membres | Correspondance officielle |
 | Toute personne qui scanne le QR code d'une fiche d'identification | Authentique ou non, matricule, statut, numéro et date d'émission de la fiche (jamais le nom, la photo, le téléphone ni la date de naissance) | Repérer une fausse fiche d'identification |
