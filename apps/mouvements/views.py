@@ -265,6 +265,23 @@ def demandes_du_membre(membre):
     return mutations.prefetch_related("avis"), signalements
 
 
+def a_des_demandes(membre) -> bool:
+    """Une demande concerne-t-elle le membre ? (une seule requête : le menu l'appelle partout)"""
+    from django.db.models import Exists, OuterRef
+
+    from apps.membres.models import Membre
+
+    mutations = Mutation.objects.filter(membre=OuterRef("pk"))
+    signalements = Signalement.objects.filter(membre=OuterRef("pk")).exclude(
+        type=TypeSignalement.DECES
+    )
+    return (
+        Membre.objects.filter(pk=membre.pk)
+        .filter(Exists(mutations) | Exists(signalements))
+        .exists()
+    )
+
+
 @login_required
 def mes_demandes(request):
     """« Mes demandes » : où en sont les demandes qui me concernent, étape par étape.

@@ -383,13 +383,10 @@ def _mon_espace(user) -> list[Lien]:
     membre = _membre(user)
     if membre is None:
         return []
-    from apps.mouvements.views import demandes_du_membre
+    from apps.mouvements.views import a_des_demandes
 
-    mutations, signalements = demandes_du_membre(membre)
     demandes = (
-        [Lien("Mes demandes", reverse("membres:mes_demandes"))]
-        if mutations.exists() or signalements.exists()
-        else []
+        [Lien("Mes demandes", reverse("membres:mes_demandes"))] if a_des_demandes(membre) else []
     )
     return [
         Lien("Ma fiche et mon parcours", reverse("membres:ma_fiche")),
