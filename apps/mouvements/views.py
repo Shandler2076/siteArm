@@ -255,3 +255,42 @@ def signaler_vue(request, cle, matricule, type_signalement):
             "titre": LIBELLES_ACTIONS[type_signalement],
         },
     )
+
+
+def demandes_du_membre(membre):
+    """Demandes qui concernent le membre lui-même (16/12/2026) : ses mutations, et ses
+    signalements de démission ou de réhabilitation (jamais un signalement de décès)."""
+    mutations = membre.mutations.select_related("paroisse_depart", "paroisse_arrivee")
+    signalements = membre.signalements.exclude(type=TypeSignalement.DECES)
+    return mutations.prefetch_related("avis"), signalements
+
+
+def a_des_demandes(membre) -> bool:
+    """Une demande concerne-t-elle le membre ? (une seule requête : le menu l'appelle partout)"""
+    from django.db.models import Exists, OuterRef
+
+    from apps.membres.models import Membre
+
+    mutations = Mutation.objects.filter(membre=OuterRef("pk"))
+    signalements = Signalement.objects.filter(membre=OuterRef("pk")).exclude(
+        type=TypeSignalement.DECES
+    )
+    return (
+        Membre.objects.filter(pk=membre.pk)
+        .filter(Exists(mutations) | Exists(signalements))
+        .exists()
+    )
+
+
+@login_required
+def mes_demandes(request):
+    """« Mes demandes » : où en sont les demandes qui me concernent, étape par étape.
+    Les dates seulement : ni le sens ni le commentaire des avis des bureaux."""
+    from apps.membres.views_membre import membre_de
+
+    mutations, signalements = demandes_du_membre(membre_de(request))
+    return render(
+        request,
+        "mouvements/mes_demandes.html",
+        {"mutations": mutations, "signalements": signalements},
+    )

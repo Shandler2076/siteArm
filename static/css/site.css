@@ -1212,3 +1212,32 @@ a.bouton { text-decoration: none; text-align: center; }
 .photo-accueil__ligne { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 .photo-accueil__ligne .champ { flex: 1 1 90px; }
 .pagination { display: flex; gap: 14px; justify-content: center; align-items: center; }
+
+/* Suivi des demandes étape par étape (16/12/2026) */
+.suivi { list-style: none; margin: 14px 0; padding: 0; }
+.suivi__etape { position: relative; display: flex; gap: 12px; padding: 0 0 14px 0; }
+.suivi__etape:not(:last-child)::before { content: ""; position: absolute; left: 8px; top: 20px; bottom: 0;
+  width: 2px; background: #DDE3EE; }
+.suivi__point { flex: none; width: 18px; height: 18px; border-radius: 50%; margin-top: 2px;
+  border: 2px solid #9AA6B8; background: var(--fond); }
+.suivi__texte { display: flex; flex-direction: column; }
+.suivi__etat { font-size: .9rem; color: #5A6578; }
+.suivi__etape--faite .suivi__point { background: var(--marine); border-color: var(--marine); }
+.suivi__etape--faite:not(:last-child)::before { background: var(--marine); }
+.suivi__etape--en_cours .suivi__point { background: var(--or); border-color: var(--or); }
+.suivi__etape--en_cours .suivi__etat { color: var(--marine); font-weight: 600; }
+.suivi__etape--refusee .suivi__point, .suivi__etape--annulee .suivi__point { background: var(--bordeaux);
+  border-color: var(--bordeaux); }
+.suivi__etape--sautee .suivi__point { border-style: dashed; }
+.demande-suivie { border-top: 1px solid #DDE3EE; padding-top: 10px; margin-top: 10px; }
+
+/* Fiches « Comment faire… » (16/12/2026) */
+.fiches-aide { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.fiches-aide a { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid #DDE3EE;
+  border-left: 5px solid var(--or); border-radius: 10px; background: #fff; text-decoration: none; color: var(--marine); }
+.fiches-aide a:hover, .fiches-aide a:focus-visible { border-left-color: var(--bordeaux); }
+.fiches-aide span { color: #5A6578; font-size: .92rem; }
+.fiche-aide__etapes li { margin: 6px 0; }
+.authentifier { text-align: left; }
+.authentifier__formulaire input { font-size: 1.15rem; letter-spacing: .08em; text-transform: uppercase; }

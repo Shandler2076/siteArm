@@ -14,5 +14,7 @@
 4. Pour une simple information, vous restez sur la liste.
 5. Le bouton **« Tout marquer comme lu »** vide le compteur d'un coup.
 
-Si vous avez un e-mail enregistré, les notifications vous sont aussi envoyées par e-mail. **Aucun
+Si vous avez un e-mail enregistré **et confirmé** (lien reçu par e-mail, ou « Mes coordonnées →
+Recevoir le lien de confirmation »), les notifications vous sont aussi envoyées par e-mail. Une
+adresse non confirmée, ou modifiée, ne reçoit rien tant qu'elle n'est pas confirmée. **Aucun
 mot de passe n'est jamais envoyé par e-mail.**

@@ -12,6 +12,7 @@ from django.db import models
 from django.db.models import Q
 
 from apps.membres.stockage import stockage_prive
+from apps.securite.codes import nouveau_code
 
 
 def _compte(nom, related_name="+"):
@@ -191,6 +192,15 @@ class Courrier(models.Model):
     date_abandon = models.DateTimeField("abandonné le", null=True, blank=True)
     version = models.PositiveIntegerField("version", default=1)
     jeton = models.CharField("jeton de vérification", max_length=64, unique=True, default=_jeton)
+    code = models.CharField(
+        "code de vérification",
+        max_length=12,
+        unique=True,
+        null=True,
+        blank=True,
+        default=nouveau_code,
+        editable=False,
+    )
 
     class Meta:
         verbose_name = "courrier"

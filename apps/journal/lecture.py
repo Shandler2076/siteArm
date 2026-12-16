@@ -137,6 +137,8 @@ def lire(entrees) -> list[Ligne]:
         if a == j.COORDONNEES:
             champs = ", ".join(d.get("changements", {})) if d.get("changements") else ""
             return f"A modifié les coordonnées de {m}" + (f" ({champs})." if champs else ".")
+        if a == j.EMAIL_CONFIRME:
+            return f"A confirmé l'adresse e-mail de {m} (lien reçu par e-mail)."
         if a == j.MUTATION_DEMANDEE:
             return f"A demandé la mutation de {m} (demande n° {d.get('mutation')})."
         if a == j.MUTATION_AVIS:

@@ -561,3 +561,27 @@ def test_fichiers_importes_telecharges_pas_ouverts(bn):
         r = moi.get(url)
         assert r.status_code == 200 and r["Content-Disposition"].startswith("attachment")
         assert r["X-Content-Type-Options"] == "nosniff"
+
+
+def test_code_court_du_courrier_envoye(envoye):
+    """16/12/2026 : code de vérification sous le QR, saisi sur /authentifier/."""
+    from apps.courrier.pdf import courrier_pdf
+    from apps.securite.codes import afficher_code
+
+    assert envoye.code and len(envoye.code) == 12
+    r = Client().get("/authentifier/", {"code": afficher_code(envoye.code)})
+    assert r.status_code == 302 and r["Location"] == f"/courrier/verifier/{envoye.jeton}/"
+    assert afficher_code(envoye.code) in _texte_pdf(courrier_pdf(envoye))
+
+
+def test_code_court_d_un_projet_non_envoye_refuse(bn):
+    c = s.preparer(
+        unite=NATIONAL,
+        nature="lettre",
+        objet="Projet",
+        texte="Texte",
+        bureaux=[f"paroisse-{bn['P1'].pk}"],
+        par=bn["sn"].compte,
+    )
+    r = Client().get("/authentifier/", {"code": c.code})
+    assert r.status_code == 200 and "Aucun document ne correspond" in _html(r)

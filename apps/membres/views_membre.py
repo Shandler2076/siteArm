@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST
 
 from apps.membres.forms import FormulaireCoordonnees, FormulairePhoto
 from apps.membres.models import EtatPhoto, Membre, PhotoIdentite
@@ -53,8 +54,52 @@ def mes_coordonnees(request):
 
             journaliser(request.user, COORDONNEES, membre=membre.matricule, changements=changements)
         messages.success(request, "Vos coordonnées ont été mises à jour.")
+        if "email" in changements and membre.email:
+            from apps.membres.courriel import envoyer_confirmation
+
+            envoyer_confirmation(membre)
+            messages.info(
+                request,
+                f"Un lien de confirmation a été envoyé à {membre.email} : ouvrez-le pour "
+                "recevoir les notifications par e-mail.",
+            )
         return redirect("membres:ma_fiche")
-    return render(request, "membres/mes_coordonnees.html", {"form": form})
+    from apps.membres.courriel import email_confirme
+
+    return render(
+        request,
+        "membres/mes_coordonnees.html",
+        {"form": form, "membre": membre, "email_confirme": email_confirme(membre)},
+    )
+
+
+@login_required
+@require_POST
+def envoyer_lien_email(request):
+    from apps.membres.courriel import envoyer_confirmation
+
+    membre = membre_de(request)
+    if envoyer_confirmation(membre):
+        messages.success(
+            request, f"Un lien de confirmation a été envoyé à {membre.email}. Pensez aux spams."
+        )
+    else:
+        messages.info(
+            request,
+            "Un lien vient déjà d'être envoyé : patientez deux minutes avant d'en redemander.",
+        )
+    return redirect("membres:mes_coordonnees")
+
+
+def confirmer_email(request, jeton):
+    """Lien reçu par e-mail : public (on ne demande pas de se connecter pour confirmer)."""
+    from apps.membres.courriel import confirmer
+
+    membre = confirmer(jeton)
+    reponse = render(request, "membres/confirmer_email.html", {"membre_confirme": membre})
+    reponse["Cache-Control"] = "no-store"
+    reponse["X-Robots-Tag"] = "noindex"
+    return reponse
 
 
 @login_required

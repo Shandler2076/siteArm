@@ -14,6 +14,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 from apps.membres.models import Membre
+from apps.securite.codes import adresse_authentifier, afficher_code
 
 MARINE = colors.HexColor("#14284B")
 ROUGE = colors.HexColor("#B3122E")
@@ -234,13 +235,17 @@ def dessiner_fiche(c: canvas.Canvas, membre: Membre, mot_de_passe: str | None, f
     tx = qx + qc + 4 * mm
     c.setFillColor(MARINE)
     c.setFont("Sans-Gras", 10)
-    c.drawString(tx, qy + 16.5 * mm, f"Fiche n° {fiche.numero}")
+    c.drawString(tx, qy + 20 * mm, f"Fiche n° {fiche.numero}")
     c.setFont("Sans", 9)
-    c.drawString(tx, qy + 12 * mm, f"Émise le {emise:%d/%m/%Y} à {emise:%H:%M}")
+    c.drawString(tx, qy + 15.8 * mm, f"Émise le {emise:%d/%m/%Y} à {emise:%H:%M}")
+    # Code court (16/12/2026) : saisi sur /authentifier/ si le QR est abîmé.
+    c.setFont("Sans-Gras", 9)
+    c.drawString(tx, qy + 11.6 * mm, f"Code de vérification : {afficher_code(fiche.code)}")
     c.setFillColor(GRIS)
     c.setFont("Sans", 8)
-    c.drawString(tx, qy + 6.5 * mm, "Scannez le code pour vérifier l'authenticité.")
-    c.drawString(tx, qy + 2.5 * mm, "Une fiche réimprimée remplace les précédentes.")
+    c.drawString(tx, qy + 7.6 * mm, "Scannez le code pour vérifier l'authenticité, ou saisissez")
+    c.drawString(tx, qy + 4 * mm, f"le code de vérification sur {adresse_authentifier()}")
+    c.drawString(tx, qy + 0.4 * mm, "Une fiche réimprimée remplace les précédentes.")
 
     # Informations
     a = membre.affectation_actuelle

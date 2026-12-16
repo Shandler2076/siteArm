@@ -139,7 +139,7 @@ def test_pied_de_page_sans_lien_mort(client, db):
     html = _html(client)
     pied = html[html.index('<footer class="pied"') : html.index("</footer>")]
     liens = [x.split('"', 1)[0] for x in pied.split('href="')[1:]]
-    assert liens == ["/protection-des-donnees/"]
+    assert liens == ["/aide/", "/authentifier/", "/protection-des-donnees/"]
     for lien in liens:
         assert client.get(lien).status_code == 200
     for absent in ("/mentions-legales/", "/accessibilite/", "/contact/"):

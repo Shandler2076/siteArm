@@ -10,8 +10,14 @@ SUJET = "Armée du Salut — notification"
 journal = logging.getLogger(__name__)
 
 
+def _email_confirme(membre) -> bool:
+    from apps.membres.courriel import email_confirme
+
+    return email_confirme(membre)
+
+
 def notifier(comptes: Iterable, message: str, lien: str = "") -> int:
-    """Une notification par compte actif distinct, et un email si le membre en a un."""
+    """Une notification par compte actif distinct, et un e-mail si son adresse est confirmée."""
     vus, creees = set(), 0
     for compte in comptes:
         if compte is None or compte.pk in vus or not compte.is_active:
@@ -19,7 +25,9 @@ def notifier(comptes: Iterable, message: str, lien: str = "") -> int:
         vus.add(compte.pk)
         Notification.objects.create(destinataire=compte, message=message[:300], lien=lien)
         creees += 1
-        email = getattr(getattr(compte, "membre", None), "email", "")
+        membre = getattr(compte, "membre", None)
+        # Seulement vers une adresse confirmée (16/12/2026) : sinon, la cloche seulement.
+        email = membre.email if membre is not None and _email_confirme(membre) else ""
         if email:
             corps = message + (f"\n\n{settings.SITE_URL.rstrip('/')}{lien}" if lien else "")
             try:

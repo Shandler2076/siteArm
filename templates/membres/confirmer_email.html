@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titre %}Confirmation de l'adresse e-mail{% endblock %}
+{% block contenu %}
+<section class="carte verification">
+  {% if membre_confirme %}
+    <p class="verification__etat verification__etat--ok">Adresse e-mail confirmée</p>
+    <p>Merci. Vous recevrez désormais les notifications du site à l'adresse
+      <strong>{{ membre_confirme.email }}</strong>.</p>
+  {% else %}
+    <p class="verification__etat verification__etat--non">Ce lien n'est plus valable</p>
+    <p>Le lien est faux, a plus de 7 jours, ou votre adresse a changé depuis son envoi.
+      Connectez-vous, puis demandez un nouveau lien depuis « Mes coordonnées ».</p>
+  {% endif %}
+  <p><a class="bouton" href="/">Aller au site</a></p>
+</section>
+{% endblock %}

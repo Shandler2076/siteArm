@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titre %}Authentifier un document{% endblock %}
+{% block contenu %}
+<section class="carte verification authentifier">
+  <h1>Authentifier un document</h1>
+  <p>Fiche d'identification, autorisation d'un événement ou courrier officiel : sous le code QR
+    de chaque document émis par le site figure un <strong>code de vérification</strong> de
+    12 caractères (par exemple <code>AB12-CD34-EF56</code>). Si le code QR est abîmé, ou si
+    vous ne pouvez pas le scanner, saisissez ce code ici.</p>
+  <form method="get" action="{% url 'authentifier' %}" class="authentifier__formulaire">
+    <label class="champ champ--requis">
+      <span>Code de vérification</span>
+      <input id="code" name="code" value="{{ saisie }}" required maxlength="40"
+             autocomplete="off" autocapitalize="characters" spellcheck="false"
+             inputmode="text" placeholder="AB12-CD34-EF56">
+    </label>
+    <button type="submit" class="bouton">Vérifier</button>
+  </form>
+  {% if erreur %}
+    <p class="alerte" role="alert">{{ erreur }}</p>
+  {% endif %}
+  <p class="aide">Le site indique seulement si le document a bien été émis par lui, avec le
+    strict nécessaire pour le comparer au papier. Les tirets et les espaces ne comptent pas ; la
+    lettre O se lit comme un zéro. En cas de doute, adressez-vous au bureau de votre paroisse.</p>
+</section>
+{% endblock %}

@@ -149,3 +149,75 @@ def code(request):
         if erreur.startswith("Code") and _echec(request):
             return redirect("connexion")
     return render(request, "securite/code.html", {"erreur": erreur, "suivant": _suivant(request)})
+
+
+# --- Authentifier un document (16/12/2026, inspiré de service-public.bj) -------------------
+
+ESSAIS_MAX = 30  # saisies de code par adresse et par fenêtre
+FENETRE_ESSAIS = 10 * 60  # secondes
+
+
+def _document_par_code(code: str) -> str | None:
+    """Adresse de la page de vérification du document qui porte ce code, ou None.
+
+    Seuls les documents réellement émis : fiche inscrite au registre, autorisation, courrier
+    envoyé (jamais un projet). Chaque page de vérification applique ensuite ses propres règles
+    (valable ou non, et le strict minimum affiché).
+    """
+    from django.urls import reverse
+
+    from apps.courrier.models import Courrier, Etat
+    from apps.evenements.models import Convocation
+    from apps.membres.models import FicheEmise
+
+    fiche = FicheEmise.objects.filter(code=code).only("jeton").first()
+    if fiche:
+        return reverse("membres:verifier", args=[fiche.jeton])
+    convocation = Convocation.objects.filter(code=code).only("jeton").first()
+    if convocation:
+        return reverse("evenements:verifier", args=[convocation.jeton])
+    courrier = Courrier.objects.filter(code=code, etat=Etat.ENVOYE).only("jeton").first()
+    if courrier:
+        return reverse("courrier:verifier", args=[courrier.jeton])
+    return None
+
+
+def authentifier(request):
+    """Page publique : on saisit le code imprimé sous le QR d'un document."""
+    from django.core.cache import cache
+
+    from apps.comptes.securite import adresse_ip
+    from apps.securite.codes import normaliser_code
+
+    saisie = (request.GET.get("code") or "").strip()[:40]
+    erreur, statut = "", 200
+    if saisie:
+        cle = f"authentifier:{adresse_ip(request)}"
+        cache.add(cle, 0, FENETRE_ESSAIS)
+        try:
+            essais = cache.incr(cle)
+        except ValueError:  # entrée expirée entre-temps
+            cache.set(cle, 1, FENETRE_ESSAIS)
+            essais = 1
+        code = normaliser_code(saisie)
+        if essais > ESSAIS_MAX:
+            erreur, statut = "Trop d'essais. Réessayez dans quelques minutes.", 429
+        elif not code:
+            erreur = (
+                "Le code de vérification compte 12 caractères (chiffres et lettres), "
+                "par exemple AB12-CD34-EF56."
+            )
+        else:
+            adresse = _document_par_code(code)
+            if adresse:
+                return redirect(adresse)
+            erreur = (
+                "Aucun document ne correspond à ce code. Vérifiez chaque caractère : "
+                "si le code est juste, le document n'a pas été émis par le site."
+            )
+    reponse = render(
+        request, "securite/authentifier.html", {"saisie": saisie, "erreur": erreur}, status=statut
+    )
+    reponse["Cache-Control"] = "no-store"
+    reponse["X-Robots-Tag"] = "noindex"
+    return reponse

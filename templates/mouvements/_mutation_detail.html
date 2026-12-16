@@ -1,5 +1,6 @@
 <p class="matricule">{{ mutation.membre.matricule }}</p>
 <h2>{{ mutation.membre.nom_complet }}</h2>
+{% include "mouvements/_suivi.html" with demande=mutation %}
 <dl class="fiche">
   <dt>État</dt><dd><span class="pastille">{{ mutation.get_etat_display }}</span></dd>
   <dt>Départ</dt><dd>{{ mutation.paroisse_depart.nom }}</dd>

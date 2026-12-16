@@ -113,6 +113,7 @@ def test_echec_d_email_journalise_sans_bloquer(territoire, nouveau_membre, monke
 
     m = nouveau_membre(territoire["P1"], "Mail")
     m.email = "m@exemple.bj"
+    m.email_confirme = "m@exemple.bj"  # e-mail seulement vers une adresse confirmée
     m.save()
 
     def panne(*a, **k):

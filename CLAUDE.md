@@ -142,6 +142,14 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
   l'accueil (`Information`, épinglée, date de fin, image, PDF) ; droit `publications.publier` :
   Président et Secrétaire national d'office, sinon case `droit_publications` ; menu Administration
   → Publications ; guide 15.
+- Inspirés de service-public.bj (16/12/2026) : code de vérification court (`securite/codes.py`,
+  champ `code` de `FicheEmise`, `Convocation`, `Courrier`) imprimé sous chaque QR et page publique
+  `/authentifier/` (`securite/views.py::authentifier`, essais limités par adresse, jamais par
+  numéro de fiche) ; confirmation de l'e-mail (`membres/courriel.py`, `Membre.email_confirme`,
+  lien signé 7 jours ; `notifier` n'envoie d'e-mail qu'à une adresse confirmée) ; suivi des
+  demandes (`mouvements/suivi.py`, frise `_suivi.html`, « Mes demandes » du membre : dates
+  seulement, jamais le contenu des avis) ; fiches « Comment faire… » (`comptes/aide.py`, `/aide/`,
+  publiques) : toute règle qui change s'y reporte.
 - Catégories : exclusives ; pas de signalement « catégorie » ; `statuts.admettre_comme_actif`
   (sympathisant → actif, BNC) et `corriger_categorie` (BN).
 

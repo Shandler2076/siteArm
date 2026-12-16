@@ -14,6 +14,7 @@ from django.utils import timezone
 from apps.membres.grades import Grade
 from apps.membres.stockage import stockage_prive
 from apps.organisation.models import Circuit, Paroisse, Region
+from apps.securite.codes import nouveau_code
 
 
 class Sexe(models.TextChoices):
@@ -76,6 +77,8 @@ class Membre(models.Model):
         "WhatsApp", max_length=20, blank=True, validators=[valider_telephone]
     )
     email = models.EmailField("email", blank=True)
+    # Adresse confirmée par le lien reçu (16/12/2026) ; une autre adresse = non confirmée.
+    email_confirme = models.EmailField("adresse e-mail confirmée", blank=True, editable=False)
     quartier = models.CharField("quartier", max_length=150, blank=True)
     ville = models.CharField("ville", max_length=100, blank=True)
     # Autres
@@ -142,6 +145,11 @@ class Membre(models.Model):
             # pour un compte de transition (démarrage du site).
             ("enregistrer", "Enregistrer des membres (Bureau National de Commandement)"),
         ]
+
+    @property
+    def email_est_confirme(self) -> bool:
+        """L'adresse actuelle a été confirmée par le lien reçu (16/12/2026)."""
+        return bool(self.email) and self.email.lower() == (self.email_confirme or "").lower()
 
     def __str__(self) -> str:
         return f"{self.matricule} — {self.nom_complet}"
@@ -271,6 +279,15 @@ class FicheEmise(models.Model):
     membre = models.ForeignKey(Membre, on_delete=models.PROTECT, related_name="fiches_emises")
     numero = models.CharField("numéro", max_length=20, unique=True, null=True, blank=True)
     jeton = models.CharField("jeton de vérification", max_length=64, unique=True)
+    code = models.CharField(
+        "code de vérification",
+        max_length=12,
+        unique=True,
+        null=True,
+        blank=True,
+        default=nouveau_code,
+        editable=False,
+    )
     emise_le = models.DateTimeField("émise le", default=timezone.now)
     emise_par = models.ForeignKey(
         settings.AUTH_USER_MODEL,

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titre %}Comment faire… — Armée du Salut{% endblock %}
+{% block contenu %}
+<section class="carte">
+  <h1>Comment faire…</h1>
+  <p class="aide">Les démarches les plus courantes, en quelques lignes : qui s'en occupe, ce qu'il
+    faut, les étapes et qui décide. Pour toute autre question, adressez-vous au bureau de votre
+    paroisse.</p>
+  <ul class="fiches-aide">
+    {% for f in fiches %}
+      <li><a href="{% url 'fiche_aide' f.slug %}"><strong>{{ f.titre }}</strong><span>{{ f.resume }}</span></a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

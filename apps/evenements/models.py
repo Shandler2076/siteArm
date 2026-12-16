@@ -14,6 +14,8 @@ from django.core.exceptions import PermissionDenied
 from django.db import models
 from django.db.models import Q
 
+from apps.securite.codes import nouveau_code
+
 
 def _compte(nom):
     return models.ForeignKey(
@@ -181,6 +183,15 @@ class Convocation(models.Model):
     poste = models.CharField("poste au bureau d'organisation", max_length=100, blank=True)
     active = models.BooleanField("active", default=True)
     jeton = models.CharField("jeton de vérification", max_length=64, unique=True)
+    code = models.CharField(
+        "code de vérification",
+        max_length=12,
+        unique=True,
+        null=True,
+        blank=True,
+        default=nouveau_code,
+        editable=False,
+    )
     presence = models.CharField(
         "présence", max_length=10, choices=Presence.choices, default="", blank=True
     )

@@ -9,6 +9,7 @@ from apps.notifications.services import notifier
 def test_notifier_sans_doublon_et_email(territoire, nouveau_membre):
     m = nouveau_membre(territoire["P1"], "Mail")
     m.email = "m@exemple.bj"
+    m.email_confirme = "m@exemple.bj"  # e-mail seulement vers une adresse confirmée (16/12/2026)
     m.save()
     assert notifier([m.compte, m.compte], "Bonjour", "/x/") == 1
     assert mail.outbox[0].to == ["m@exemple.bj"] and "Bonjour" in mail.outbox[0].body
