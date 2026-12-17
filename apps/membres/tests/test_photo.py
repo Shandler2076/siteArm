@@ -177,7 +177,9 @@ def test_cadrage_trop_serre_refuse(client_membre):
     assert not PhotoIdentite.objects.exists()
 
 
-@pytest.mark.parametrize("cadrage", ["n'importe quoi", "0,0,0", "0.8,0,0.4,0.5", "-1,0,0.4,0.5"])
+@pytest.mark.parametrize(
+    "cadrage", ["n'importe quoi", "0,0,0", "0.9,0,0.4,0.5", "-1,0,0.4,0.5", "0,0,0,0.5"]
+)
 def test_cadrage_invalide_refuse(client_membre, cadrage):
     fichier = SimpleUploadedFile("p.jpg", _image_reperes(), "image/jpeg")
     r = client_membre.post(DEPOT, {"fichier": fichier, "cadrage": cadrage})
@@ -209,3 +211,21 @@ def test_photo_agrandie_en_cliquant(client_membre, client_bn, membre_enregistre)
         if adresse == FILE_BN:
             continue  # plus de photo en attente : la file est vide
         assert f'href="/membres/photos/{p.pk}/" data-agrandir' in html, adresse
+
+
+def test_cadrage_peut_deborder_de_la_photo(client_membre):
+    """17/12/2026 : pour ramener dans l'ovale un visage près du bord, le cadre peut déborder de
+    la photo ; la partie hors photo est remplie de blanc."""
+    r = client_membre.post(
+        DEPOT,
+        {
+            "fichier": SimpleUploadedFile("p.jpg", _image_reperes(1000, 1000), "image/jpeg"),
+            "cadrage": "-0.2,0,0.4,0.5",
+        },
+    )
+    assert r.status_code == 302
+    with Image.open(PhotoIdentite.objects.get().fichier) as im:
+        assert im.size == (400, 500)
+        assert min(im.getpixel((20, 250))) > 230  # blanc ajouté à gauche
+        rouge = im.getpixel((250, 50))  # le coin rouge, décalé de 200 px
+        assert rouge[0] > 150 and rouge[1] < 100

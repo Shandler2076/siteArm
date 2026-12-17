@@ -134,6 +134,19 @@
 }
 .cadreur__zoom { display: flex; align-items: center; gap: var(--s-2); width: min(280px, 80vw); }
 .cadreur__zoom input { flex: 1; }
+.cadreur__zoom button, .cadreur__fleches button {
+  width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--marine);
+  background: #fff; color: var(--marine); font-size: 1.2rem; line-height: 1; cursor: pointer;
+}
+.cadreur__fleches {
+  display: grid; grid-template-columns: repeat(3, 44px); grid-template-areas: ". h ." "g . d" ". b .";
+  gap: 4px;
+}
+.cadreur__fleches [data-pas="0,-30"] { grid-area: h; }
+.cadreur__fleches [data-pas="-30,0"] { grid-area: g; }
+.cadreur__fleches [data-pas="30,0"] { grid-area: d; }
+.cadreur__fleches [data-pas="0,30"] { grid-area: b; }
+.cadreur__cadre { background: #fff; }
 .cadreur .bouton { width: auto; min-width: 160px; }
 a[data-agrandir] { display: inline-block; cursor: zoom-in; }
 .visionneuse {
@@ -168,3 +181,14 @@ a[data-agrandir] { display: inline-block; cursor: zoom-in; }
 .profil > .matricule { display: table; margin-inline: auto; }
 .profil__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .profil__actions .bouton { width: auto; }
+
+/* 9. Photos dans la recherche des bureaux (17/12/2026) */
+.liste-membres a:has(.vignette) { display: flex; align-items: center; gap: 12px; }
+.vignette {
+  flex: none; width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
+  object-position: center 30%; border: 2px solid var(--or); background: #DFE5EE;
+}
+.liste-membres__texte { display: block; min-width: 0; }
+.liste-membres .liste-membres__texte { color: inherit; font-size: inherit; }
+/* Le filigrane ne passe pas sur les photos (cadrage, profil, vignettes). */
+.cadreur__cadre, .profil__photo, a[data-agrandir], .vignette, .avatar { position: relative; z-index: 16; }

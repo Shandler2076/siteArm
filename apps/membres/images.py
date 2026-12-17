@@ -1,6 +1,7 @@
 """Contrôle et préparation des photos d'identité déposées par les membres."""
 
 import io
+import math
 import warnings
 
 from django.core.files.base import ContentFile
@@ -9,6 +10,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 TAILLE_MAX = 5 * 1024 * 1024
 COTE_MIN = 300
 COTE_MAX_STOCKE = 800
+COTE_AVANT_CADRAGE = 2000
 FORMATS = {"JPEG", "PNG"}
 # Pillow ne doit même pas essayer de lire un autre format (moins de surface d'attaque).
 FORMATS_IMAGES = ("JPEG", "PNG")
@@ -33,17 +35,36 @@ def lire_cadrage(texte: str) -> tuple[float, float, float, float] | None:
         g, h, larg, haut = (float(x) for x in texte.split(","))
     except ValueError as e:
         raise PhotoInvalide("Cadrage invalide : choisissez de nouveau la photo.") from e
-    marge = 1e-3
+    # 17/12/2026 : le cadre peut déborder de la photo (visage près d'un bord), mais son centre
+    # reste sur la photo ; la partie hors photo est remplie de blanc.
     if not (
-        0 <= g < 1
-        and 0 <= h < 1
-        and 0 < larg <= 1
-        and 0 < haut <= 1
-        and g + larg <= 1 + marge
-        and h + haut <= 1 + marge
+        all(math.isfinite(v) for v in (g, h, larg, haut))
+        and 0 < larg <= 2
+        and 0 < haut <= 2
+        and 0 <= g + larg / 2 <= 1
+        and 0 <= h + haut / 2 <= 1
     ):
         raise PhotoInvalide("Cadrage invalide : choisissez de nouveau la photo.")
     return g, h, larg, haut
+
+
+def _decouper(image, cadrage):
+    """Garde la zone choisie ; ce qui dépasse de la photo devient blanc."""
+    g, h, larg, haut = cadrage
+    w, ht = image.size
+    boite = (round(g * w), round(h * ht), round((g + larg) * w), round((h + haut) * ht))
+    largeur, hauteur = boite[2] - boite[0], boite[3] - boite[1]
+    if largeur < LARGEUR_MIN_CADRE or hauteur < HAUTEUR_MIN_CADRE:
+        raise PhotoInvalide(
+            "Le cadrage est trop serré : zoomez un peu moins (ou envoyez une photo plus grande)."
+        )
+    if boite[0] >= 0 and boite[1] >= 0 and boite[2] <= w and boite[3] <= ht:
+        return image.crop(boite)
+    fond = Image.new("RGB", (largeur, hauteur), (255, 255, 255))
+    dedans = (max(0, boite[0]), max(0, boite[1]), min(w, boite[2]), min(ht, boite[3]))
+    if dedans[0] < dedans[2] and dedans[1] < dedans[3]:
+        fond.paste(image.crop(dedans), (dedans[0] - boite[0], dedans[1] - boite[1]))
+    return fond
 
 
 def verifier_et_preparer_photo(fichier, cadrage=None) -> ContentFile:
@@ -71,20 +92,9 @@ def verifier_et_preparer_photo(fichier, cadrage=None) -> ContentFile:
         raise PhotoInvalide("La photo est trop petite (300 × 300 pixels minimum).")
     image = ImageOps.exif_transpose(image).convert("RGB")
     if cadrage:
-        g, h, larg, haut = cadrage
-        w, ht = image.size
-        boite = (
-            round(g * w),
-            round(h * ht),
-            min(w, round((g + larg) * w)),
-            min(ht, round((h + haut) * ht)),
-        )
-        image = image.crop(boite)
-        if image.width < LARGEUR_MIN_CADRE or image.height < HAUTEUR_MIN_CADRE:
-            raise PhotoInvalide(
-                "Le cadrage est trop serré : zoomez un peu moins "
-                "(ou envoyez une photo plus grande)."
-            )
+        # Réduite d'abord : un cadre qui déborde ne crée jamais une image démesurée.
+        image.thumbnail((COTE_AVANT_CADRAGE, COTE_AVANT_CADRAGE))
+        image = _decouper(image, cadrage)
     image.thumbnail((COTE_MAX_STOCKE, COTE_MAX_STOCKE))
     sortie = io.BytesIO()
     image.save(sortie, "JPEG", quality=85)  # sans métadonnées (exif non recopié)

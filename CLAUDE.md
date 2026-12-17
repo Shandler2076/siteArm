@@ -162,7 +162,10 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
 - Photo d'identité (16/12/2026) : cadrage par le membre (`site.js::cadreurPhoto`, champ caché
   `cadrage` « g,h,l,ht » en fractions, découpe dans `images.py::verifier_et_preparer_photo`,
   minimum 240 × 300 px) ; clic = visionneuse (`a[data-agrandir]`, `<dialog class="visionneuse">`),
-  sans élargir les droits (`views_fichiers.photo`). Accueil : titres des blocs centrés et soulignés,
+  droits (`views_fichiers.photo`) : le membre, le BN, et depuis le 17/12/2026 les bureaux pour la
+  photo VALIDÉE de leur périmètre (`_bureau_voit` → `perimetre.peut_voir_membre` ; vignettes dans
+  la recherche `bureaux/membres.html`, photo sur la fiche). Le cadre peut déborder de la photo
+  (centre sur la photo, ≤ 2× ; blanc ajouté ; flèches et +/− en plus du glisser). Accueil : titres des blocs centrés et soulignés,
   pied centré.
 - Avatar et « Mon profil » (17/12/2026) : `composants/avatar.html` (en-tête + tête du menu,
   contexte `mon_avatar` dans `bureaux/context_processors.py` : photo validée sinon silhouette) ;

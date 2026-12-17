@@ -187,7 +187,7 @@ publicitaire ou de mesure d'audience.
 | Destinataire | Données accessibles | Justification |
 |---|---|---|
 | Le membre lui-même | Toute sa fiche | Droit d'accès |
-| Bureaux de paroisse, de circuit et de région (titulaires d'une fonction de gestion) | Fiches des membres de leur seul périmètre, **sans la photo du CIP** | Organisation locale du mouvement |
+| Bureaux de paroisse, de circuit et de région (titulaires d'une fonction de gestion) | Fiches des membres de leur seul périmètre, avec la photo d'identité **validée** (depuis le 17/12/2026, pour reconnaître le membre dans la recherche), **sans la photo du CIP** | Organisation locale du mouvement |
 | Bureau National de Commandement (titulaires d'une fonction nationale de gestion) | Toutes les fiches | Direction du mouvement |
 | Mainteneur du site | Accès technique, pour le fonctionnement et la maintenance | Maintenance, sous l'autorité du BNC |
 | Hébergeur (sous-traitant) | Stockage technique, sans exploitation des données | Hébergement |
