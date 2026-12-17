@@ -8,7 +8,7 @@
 
   <h2>Sauvegarde</h2>
   {% if not sauvegarde.suivie %}
-    <p class="message message--error">La sauvegarde automatique n'est pas suivie sur ce serveur (réglage <code>DJANGO_ETAT_SAUVEGARDE</code>). Voir le guide de maintenance, § 20.</p>
+    <p class="message message--error">La sauvegarde automatique n'est pas suivie sur ce serveur (réglage <code>DJANGO_ETAT_SAUVEGARDE</code>). Voir le guide de maintenance, § 26.</p>
   {% elif not sauvegarde.date %}
     <p class="message message--error" role="alert">Aucune sauvegarde trouvée : prévenez le mainteneur.</p>
   {% else %}
