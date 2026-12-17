@@ -44,16 +44,58 @@ def _mandats_de_gestion(jour: datetime.date | None = None):
     )
 
 
-def unites_gerees(compte, jour: datetime.date | None = None) -> list[Unite]:
+# --- Mandats du compte, lus une fois par requête (diagnostic du 17/12/2026, P2) ------------------
+# Les règles ne changent pas : chaque fonction ci-dessous filtre la même liste (mandats en cours
+# du compte) au lieu de relancer sa propre requête. La liste est gardée sur l'objet compte (qui
+# ne vit que le temps d'une requête HTTP) et oubliée dès qu'un mandat, une fonction ou un membre
+# change (`_generation`, signaux de bureaux/apps.py).
+_generation = 0
+
+
+def oublier_mandats_memorises(*args, **kwargs) -> None:
+    global _generation
+    _generation += 1
+
+
+def mandats_du_compte(compte, jour: datetime.date | None = None) -> list[Mandat]:
+    """Mandats en cours (au jour donné, aujourd'hui par défaut) du compte, avec leur fonction,
+    leur unité et le membre. Une seule requête par requête HTTP pour aujourd'hui."""
     if not getattr(compte, "is_authenticated", False) or not compte.is_active:
         return []
-    mandats = (
-        _mandats_de_gestion(jour)
-        .filter(membre__compte=compte)
-        .select_related("fonction", "paroisse", "circuit", "region")
+
+    def lire(j):
+        return list(
+            Mandat.objects.en_cours(j)
+            .filter(membre__compte=compte)
+            .select_related("fonction", "membre", "paroisse", "circuit", "region")
+        )
+
+    if jour is not None:
+        return lire(jour)
+    from django.utils import timezone
+
+    cle = (_generation, timezone.localdate())
+    memo = getattr(compte, "_mandats_memo", None)
+    if memo is None or memo[0] != cle:
+        memo = (cle, lire(None))
+        compte._mandats_memo = memo
+    return memo[1]
+
+
+def _mandats_actifs(compte, jour: datetime.date | None = None) -> list[Mandat]:
+    return [m for m in mandats_du_compte(compte, jour) if m.membre.statut == Statut.ACTIF]
+
+
+def _trier(unites) -> list[Unite]:
+    return sorted(set(unites), key=lambda u: (ORDRE[u.niveau], u.objet.nom if u.objet else ""))
+
+
+def unites_gerees(compte, jour: datetime.date | None = None) -> list[Unite]:
+    return _trier(
+        Unite(m.fonction.niveau, m.unite)
+        for m in _mandats_actifs(compte, jour)
+        if m.fonction.droit_gerer
     )
-    unites = {Unite(m.fonction.niveau, m.unite) for m in mandats}
-    return sorted(unites, key=lambda u: (ORDRE[u.niveau], u.objet.nom if u.objet else ""))
 
 
 def est_bn(compte, jour: datetime.date | None = None) -> bool:
@@ -61,10 +103,9 @@ def est_bn(compte, jour: datetime.date | None = None) -> bool:
         return False
     if compte.is_superuser:
         return True
-    return (
-        _mandats_de_gestion(jour)
-        .filter(membre__compte=compte, fonction__niveau=Niveau.NATIONAL)
-        .exists()
+    return any(
+        m.fonction.droit_gerer and m.fonction.niveau == Niveau.NATIONAL
+        for m in _mandats_actifs(compte, jour)
     )
 
 
@@ -74,7 +115,6 @@ def peut_gerer_avis_evenement(compte, unite: Unite | None = None) -> bool:
         return False
     if compte.is_superuser:
         return True
-    from apps.membres.models import Statut
 
     if unite is None or unite.niveau == Niveau.NATIONAL:
         niveau, noms = Niveau.NATIONAL, ("Secrétaire national", "Secrétaire national adjoint")
@@ -89,16 +129,11 @@ def peut_gerer_avis_evenement(compte, unite: Unite | None = None) -> bool:
         if not noms:
             return False
         filtre = {niveau: unite.objet}
-    return (
-        Mandat.objects.en_cours()
-        .filter(
-            membre__compte=compte,
-            membre__statut=Statut.ACTIF,
-            fonction__niveau=niveau,
-            fonction__nom__in=noms,
-            **filtre,
-        )
-        .exists()
+    return any(
+        m.fonction.niveau == niveau
+        and m.fonction.nom in noms
+        and all(getattr(m, f"{k}_id") == v.pk for k, v in filtre.items())
+        for m in _mandats_actifs(compte)
     )
 
 
@@ -139,15 +174,14 @@ def unites_cotisations(compte, jour: datetime.date | None = None) -> list[Unite]
     """Unités dont le compte voit et gère les cotisations (gestion ou trésorier ; BN = national)."""
     if not getattr(compte, "is_authenticated", False) or not compte.is_active:
         return []
-    mandats = (
-        _mandats_cotisations(jour)
-        .filter(membre__compte=compte)
-        .select_related("fonction", "paroisse", "circuit", "region")
-    )
-    unites = {Unite(m.fonction.niveau, m.unite) for m in mandats}
+    unites = {
+        Unite(m.fonction.niveau, m.unite)
+        for m in _mandats_actifs(compte, jour)
+        if m.fonction.droit_gerer or m.fonction.nom.startswith("Trésorier")
+    }
     if compte.is_superuser:
         unites.add(Unite(Niveau.NATIONAL, None))
-    return sorted(unites, key=lambda u: (ORDRE[u.niveau], u.objet.nom if u.objet else ""))
+    return _trier(unites)
 
 
 def unite_cotisations_depuis_cle(compte, cle: str) -> Unite:
@@ -214,20 +248,11 @@ FONCTIONS_VERIFICATION = (
 
 def unites_verification(compte, jour: datetime.date | None = None) -> list[Unite]:
     """Bureaux d'où le compte peut vérifier l'identité d'un membre hors de son périmètre."""
-    if not getattr(compte, "is_authenticated", False) or not compte.is_active:
-        return []
-    mandats = (
-        Mandat.objects.en_cours(jour)
-        .filter(
-            membre__compte=compte,
-            membre__statut=Statut.ACTIF,
-            fonction__nom__in=FONCTIONS_VERIFICATION,
-        )
-        .exclude(fonction__niveau=Niveau.NATIONAL)
-        .select_related("fonction", "paroisse", "circuit", "region")
+    return _trier(
+        Unite(m.fonction.niveau, m.unite)
+        for m in _mandats_actifs(compte, jour)
+        if m.fonction.nom in FONCTIONS_VERIFICATION and m.fonction.niveau != Niveau.NATIONAL
     )
-    unites = {Unite(m.fonction.niveau, m.unite) for m in mandats}
-    return sorted(unites, key=lambda u: (ORDRE[u.niveau], u.objet.nom if u.objet else ""))
 
 
 def titulaires_cotisations(unite: Unite, jour: datetime.date | None = None) -> QuerySet[Compte]:
@@ -337,12 +362,11 @@ def unites_tresorerie(compte, jour: datetime.date | None = None) -> list[tuple[U
     if not getattr(compte, "is_authenticated", False) or not compte.is_active:
         return []
     noms = (*TRESORIERS_LOCAUX.values(), *FONCTIONS_CHEF, *SECRETAIRES_LOCAUX)
-    mandats = (
-        Mandat.objects.en_cours(jour)
-        .filter(membre__compte=compte, membre__statut=Statut.ACTIF, fonction__nom__in=noms)
-        .exclude(fonction__niveau=Niveau.NATIONAL)
-        .select_related("fonction", "paroisse", "circuit", "region")
-    )
+    mandats = [
+        m
+        for m in _mandats_actifs(compte, jour)
+        if m.fonction.nom in noms and m.fonction.niveau != Niveau.NATIONAL
+    ]
     resultat: dict[Unite, bool] = {}
     for m in mandats:
         unite = Unite(m.fonction.niveau, m.unite)
@@ -364,19 +388,9 @@ def peut_voir_tresorerie(compte, unite: Unite) -> bool:
 def fonctions_nationales(compte) -> frozenset:
     """Noms des fonctions nationales en cours du compte (une requête, gardée sur le compte le
     temps de la requête HTTP)."""
-    if not getattr(compte, "is_authenticated", False) or not compte.is_active:
-        return frozenset()
-    if not hasattr(compte, "_fonctions_nationales"):
-        compte._fonctions_nationales = frozenset(
-            Mandat.objects.en_cours()
-            .filter(
-                membre__compte=compte,
-                membre__statut=Statut.ACTIF,
-                fonction__niveau=Niveau.NATIONAL,
-            )
-            .values_list("fonction__nom", flat=True)
-        )
-    return compte._fonctions_nationales
+    return frozenset(
+        m.fonction.nom for m in _mandats_actifs(compte) if m.fonction.niveau == Niveau.NATIONAL
+    )
 
 
 def _a_fonction_nationale(compte, noms) -> bool:
@@ -428,17 +442,7 @@ DROITS_PAR_CASE = {
 
 def droits_nationaux(compte) -> set[str]:
     """Toutes les permissions nationales d'un compte, d'après ses mandats en cours."""
-    if not getattr(compte, "is_authenticated", False) or not compte.is_active:
-        return set()
-    mandats = (
-        Mandat.objects.en_cours()
-        .filter(
-            membre__compte=compte,
-            membre__statut=Statut.ACTIF,
-            fonction__niveau=Niveau.NATIONAL,
-        )
-        .select_related("fonction")
-    )
+    mandats = [m for m in _mandats_actifs(compte) if m.fonction.niveau == Niveau.NATIONAL]
     droits: set[str] = set()
     for m in mandats:
         f = m.fonction
@@ -515,11 +519,7 @@ def peut_deposer_signature(compte, jour: datetime.date | None = None) -> bool:
     if not getattr(compte, "is_authenticated", False) or not compte.is_active:
         return False
     noms = (*SIGNATAIRES_TITULAIRES.values(), *SIGNATAIRES_PO.values())
-    return (
-        Mandat.objects.en_cours(jour)
-        .filter(membre__compte=compte, membre__statut=Statut.ACTIF, fonction__nom__in=noms)
-        .exists()
-    )
+    return any(m.fonction.nom in noms for m in _mandats_actifs(compte, jour))
 
 
 def unites_inferieures(unite: Unite, actives: bool = True) -> list[Unite]:

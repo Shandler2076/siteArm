@@ -221,3 +221,19 @@ def authentifier(request):
     reponse["Cache-Control"] = "no-store"
     reponse["X-Robots-Tag"] = "noindex"
     return reponse
+
+
+@login_required
+def sante(request):
+    """« Santé du site » (diagnostic du 17/12/2026) : Bureau National de Commandement."""
+    from django.core.exceptions import PermissionDenied
+
+    from apps.securite.sante import etat_sauvegarde, qualite, securite
+
+    if not request.user.has_perm("membres.gerer_membres"):
+        raise PermissionDenied
+    return render(
+        request,
+        "securite/sante.html",
+        {"sauvegarde": etat_sauvegarde(), "securite": securite(), "qualite": qualite()},
+    )

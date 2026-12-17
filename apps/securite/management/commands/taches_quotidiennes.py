@@ -20,12 +20,19 @@ TACHES = [
 journal = logging.getLogger("siteArm.taches")
 
 
+# Le lundi, en plus : résumé de sécurité de la semaine au BNC (diagnostic du 17/12/2026, S4).
+TACHES_DU_LUNDI = ["resume_securite"]
+
+
 class Command(BaseCommand):
-    help = "Lance toutes les tâches quotidiennes du site."
+    help = "Lance toutes les tâches quotidiennes du site (et celles du lundi)."
 
     def handle(self, *args, **options):
+        from django.utils import timezone
+
         echecs = []
-        for nom in TACHES:
+        lundi = timezone.localdate().weekday() == 0
+        for nom in TACHES + (TACHES_DU_LUNDI if lundi else []):
             try:
                 call_command(nom)
             except Exception:  # noqa: BLE001 — chaque tâche est indépendante

@@ -5,7 +5,6 @@ DOSSIER=/srv/siteArm
 VENV=/srv/siteArm/venv
 # Chaque nuit à 02 h 30 : sauvegarde chiffrée + copie hors de l'hébergeur.
 30 2 * * * cd $DOSSIER && bash deploiement/serveur/sauvegarde_nocturne.sh >> journaux/sauvegarde.log 2>&1 || echo "Sauvegarde en échec, voir journaux/sauvegarde.log"
-# Chaque matin à 06 h 10 : échéances, sanctions, rappels, courriers, entretien.
+# Chaque matin à 06 h 10 : échéances, sanctions, rappels, courriers, entretien ;
+# le lundi, en plus, le résumé de sécurité de la semaine au BNC.
 10 6 * * * cd $DOSSIER && $VENV/bin/python manage.py taches_quotidiennes
-# Chaque lundi à 07 h 20 : résumé de sécurité de la semaine au BNC.
-20 7 * * 1 cd $DOSSIER && $VENV/bin/python manage.py resume_securite

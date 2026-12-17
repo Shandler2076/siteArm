@@ -54,3 +54,19 @@ def test_taches_quotidiennes_lance_tout(db, monkeypatch):
         "entretien",
     ]:
         assert nom in lancees
+
+
+def test_resume_de_securite_le_lundi(db, monkeypatch):
+    import datetime as dt
+
+    import apps.securite.management.commands.taches_quotidiennes as module
+
+    lancees = []
+    monkeypatch.setattr(module, "call_command", lambda nom, *a, **k: lancees.append(nom))
+    monkeypatch.setattr("django.utils.timezone.localdate", lambda: dt.date(2026, 12, 21))
+    call_command("taches_quotidiennes")
+    assert "resume_securite" in lancees
+    lancees.clear()
+    monkeypatch.setattr("django.utils.timezone.localdate", lambda: dt.date(2026, 12, 22))
+    call_command("taches_quotidiennes")
+    assert "resume_securite" not in lancees

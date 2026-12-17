@@ -182,6 +182,11 @@ def refuser_verification(compte, *, unite: str, saisi: str) -> None:
     ).exists()
     limite = settings.LIMITE_VERIFICATIONS_JOUR
     journaliser(compte, VERIFICATION_REFUSEE, unite=unite, saisi=saisi[:20], limite=limite)
+    import logging
+
+    logging.getLogger("siteArm.securite").warning(
+        "Vérification refusée (limite de %s par jour) pour le compte %s", limite, compte.pk
+    )
     if premier:
         membre = getattr(compte, "membre", None)
         qui = membre.nom_complet if membre is not None else compte.get_username()

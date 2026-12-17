@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block titre %}Santé du site — Armée du Salut{% endblock %}
+{% block contenu %}
+<section class="carte">
+  <h1>Santé du site</h1>
+  <p class="aide">Ce que le Bureau National de Commandement surveille : la sauvegarde, la sécurité
+    des {{ securite.jours }} derniers jours et la qualité des fiches. Un résumé arrive aussi chaque lundi dans les notifications.</p>
+
+  <h2>Sauvegarde</h2>
+  {% if not sauvegarde.suivie %}
+    <p class="message message--error">La sauvegarde automatique n'est pas suivie sur ce serveur (réglage <code>DJANGO_ETAT_SAUVEGARDE</code>). Voir le guide de maintenance, § 20.</p>
+  {% elif not sauvegarde.date %}
+    <p class="message message--error" role="alert">Aucune sauvegarde trouvée : prévenez le mainteneur.</p>
+  {% else %}
+    <p class="{% if sauvegarde.trop_ancienne %}message message--error{% else %}message message--success{% endif %}">Dernière sauvegarde : {{ sauvegarde.date|date:"d/m/Y à H:i" }}{% if sauvegarde.trop_ancienne %} — trop ancienne (plus de 36 heures) : prévenez le mainteneur{% endif %}.</p>
+  {% endif %}
+
+  <h2>Sécurité ({{ securite.jours }} derniers jours)</h2>
+  <dl class="fiche">
+    <dt>Échecs de connexion</dt><dd>{{ securite.echecs }}</dd>
+    <dt>Comptes bloqués</dt><dd>{{ securite.bloques }}</dd>
+    <dt>Vérifications de membres</dt><dd>{{ securite.verifications }} (refusées, limite atteinte : {{ securite.refus }})</dd>
+  </dl>
+  {% if securite.adresses %}
+  <h3>Adresses aux échecs les plus nombreux</h3>
+  <ul>{% for a in securite.adresses %}<li>{{ a.ip_address }} : {{ a.nb }} échec{{ a.nb|pluralize }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if securite.par_compte %}
+  <h3>Vérifications par compte</h3>
+  <ul>{% for v in securite.par_compte %}<li>{{ v.auteur_identifiant }} : {{ v.nb }}</li>{% endfor %}</ul>
+  <p class="aide">Le détail (qui, quel membre, quel motif) est dans le <a href="{% url 'journal:liste' %}">journal</a>.</p>
+  {% endif %}
+
+  <h2>Qualité des fiches (membres actifs)</h2>
+  <p class="aide">Chaque nombre ouvre la liste des membres concernés.</p>
+  <ul>
+    {% for manque, nb in qualite.national.cases %}
+    <li><a href="{% url 'bureaux:membres' 'national' %}?manque={{ manque }}">{{ nb }}</a> {% for k, v in qualite.manques.items %}{% if k == manque %}{{ v }}{% endif %}{% endfor %}</li>
+    {% endfor %}
+  </ul>
+  <div class="tableau-defilant">
+    <table class="tableau tableau--souple">
+      <thead><tr><th>Région</th>{% for c in qualite.colonnes %}<th>{{ c|capfirst }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for r in qualite.regions %}
+        <tr><td>{{ r.unite.libelle }}</td>{% for manque, nb in r.cases %}<td><a href="{% url 'bureaux:membres' r.unite.cle %}?manque={{ manque }}">{{ nb }}</a></td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <h3>Doublons probables</h3>
+  {% if qualite.doublons %}
+  <p class="aide">Même nom, mêmes prénoms et même date de naissance : vérifiez s'il s'agit de la même personne.</p>
+  <ul>{% for groupe in qualite.doublons %}<li>{% for m in groupe %}<a href="{% url 'membres:bn_fiche' m.matricule %}">{{ m.matricule }}</a> {{ m.nom_complet }}{% if not forloop.last %} · {% endif %}{% endfor %}</li>{% endfor %}</ul>
+  {% else %}<p class="aide">Aucun.</p>{% endif %}
+</section>
+{% endblock %}

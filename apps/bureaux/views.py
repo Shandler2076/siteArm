@@ -47,13 +47,16 @@ def membres(request, cle):
     q = (request.GET.get("q") or "").strip()
     if q:
         qs = qs.filter(Q(matricule__icontains=q) | Q(nom__icontains=q) | Q(prenoms__icontains=q))
-    from apps.membres.models import EtatPhoto
+    from apps.bureaux.qualite import MANQUES, filtrer_manque
 
-    # 17/12/2026 : repérer les membres sans photo validée, pour les relancer.
-    sans_photo_qs = membres_visibles(unite).exclude(photos__etat=EtatPhoto.ACCEPTEE)
-    sans_photo = request.GET.get("sans_photo") == "1"
-    if sans_photo:
-        qs = qs.exclude(photos__etat=EtatPhoto.ACCEPTEE)
+    # 17/12/2026 : repérer les fiches incomplètes (photo, date de naissance…) pour les relancer.
+    # « sans_photo=1 » (premier lien) = « manque=photo ».
+    manque = "photo" if request.GET.get("sans_photo") == "1" else request.GET.get("manque", "")
+    if manque not in MANQUES:
+        manque = ""
+    if manque:
+        qs = filtrer_manque(qs, manque)
+    nb_sans_photo = filtrer_manque(membres_visibles(unite), "photo").count()
     from django.db.models import Prefetch
 
     from apps.membres.models import EtatPhoto, PhotoIdentite
@@ -74,8 +77,9 @@ def membres(request, cle):
             "unite": unite,
             "page": page,
             "q": q,
-            "sans_photo": sans_photo,
-            "nb_sans_photo": sans_photo_qs.count(),
+            "manque": manque,
+            "libelle_manque": MANQUES.get(manque, ""),
+            "nb_sans_photo": nb_sans_photo,
         },
     )
 
