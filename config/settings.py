@@ -131,6 +131,9 @@ DERRIERE_RELAIS = _bool("DJANGO_DERRIERE_RELAIS", False)
 AXES_CLIENT_IP_CALLABLE = "apps.comptes.securite.adresse_ip"
 # Recherches d'un membre par matricule (« payer pour », aperçu de mutation) par compte et par jour.
 LIMITE_RECHERCHES_MATRICULE = int(os.environ.get("DJANGO_LIMITE_RECHERCHES_MATRICULE", "30"))
+# « Vérifier un membre » : matricules différents par compte et par jour (diagnostic du 17/12/2026,
+# décision du mainteneur : 5). Au-delà : refus et alerte au Bureau National de Commandement.
+LIMITE_VERIFICATIONS_JOUR = int(os.environ.get("DJANGO_LIMITE_VERIFICATIONS_JOUR", "5"))
 # axes bloque par identifiant (5 échecs). En plus, une adresse IP est bloquée après
 # LIMITE_ECHECS_PAR_IP échecs, tous identifiants confondus : seuil large, car au Bénin beaucoup
 # d'abonnés mobiles (et les cybercafés) partagent une même adresse.

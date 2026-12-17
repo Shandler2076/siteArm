@@ -17,7 +17,14 @@ from apps.bureaux.perimetre import (
     unites_gerees,
     unites_verification,
 )
-from apps.membres.verification import MOTIFS, carte_de
+from apps.membres.verification import (
+    MOTIFS,
+    carte_de,
+    cle_verification,
+    refuser_verification,
+    verification_permise,
+    verifications_restantes,
+)
 
 CLE_VERIFICATION = "verification_membre"
 DUREE_RESULTAT = 10 * 60  # secondes
@@ -155,13 +162,17 @@ def verifier(request):
     if not unites:
         raise PermissionDenied
     form = VerifierForm(request.POST or None)
-    carte, introuvable = None, False
+    carte, introuvable, refus = None, False, False
     if request.method == "POST" and form.is_valid():
         from apps.journal.models import VERIFICATION_MEMBRE
         from apps.journal.services import journaliser
 
         d = form.cleaned_data
         carte = carte_de(d["matricule"])
+        if not verification_permise(request.user, cle_verification(d["matricule"], carte)):
+            refuser_verification(request.user, unite=unites[0].cle, saisi=d["matricule"])
+            request.session[CLE_VERIFICATION] = {"refus": True, "a": time.time()}
+            return redirect(request.path)
         details = {"motif": d["motif"], "precision": d.get("precision", "").strip()}
         if carte is None:
             details["saisi"] = d["matricule"][:20]
@@ -178,10 +189,23 @@ def verifier(request):
     if request.method == "GET":
         dernier = request.session.get(CLE_VERIFICATION)
         if dernier and time.time() - dernier.get("a", 0) < DUREE_RESULTAT:
-            carte = carte_de(dernier["matricule"]) if dernier["matricule"] else None
-            introuvable = carte is None
+            if dernier.get("refus"):
+                refus = True
+                del request.session[CLE_VERIFICATION]  # message affiché une seule fois
+            else:
+                carte = carte_de(dernier["matricule"]) if dernier["matricule"] else None
+                introuvable = carte is None
+    from django.conf import settings
+
     return render(
         request,
         "bureaux/verifier.html",
-        {"form": form, "carte": carte, "introuvable": introuvable},
+        {
+            "form": form,
+            "carte": carte,
+            "introuvable": introuvable,
+            "refus": refus,
+            "restantes": verifications_restantes(request.user),
+            "limite": settings.LIMITE_VERIFICATIONS_JOUR,
+        },
     )

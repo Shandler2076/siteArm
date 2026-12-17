@@ -129,6 +129,11 @@ def lire(entrees) -> list[Ligne]:
                 return f"A cherché à vérifier le matricule « {d.get('saisi', '')} » (introuvable)."
             sans_photo = ", sans photo pour confirmer" if d.get("sans_photo") else ""
             return f"A vérifié l'identité de {m} (motif : {motif}{precision}{sans_photo})."
+        if a == j.VERIFICATION_REFUSEE:
+            return (
+                f"N'a pas pu vérifier le matricule « {d.get('saisi', '')} » : limite de "
+                f"{d.get('limite', '')} vérifications par jour atteinte."
+            )
         if a == j.PHOTO_DECISION:
             if d.get("decision") == "accepter":
                 return f"A accepté la photo d'identité de {m}."

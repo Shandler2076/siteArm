@@ -12,6 +12,10 @@ Exception encadrée à la règle du gardien des périmètres :
   Ni téléphone ni adresse du membre, jamais le NPI ni la photo du CIP.
 - 17/12/2026 : sexe et âge (jamais la date de naissance) pour recouper ; sans photo validée,
   alerte « Identité NON confirmée par photo » et `sans_photo` au journal.
+- 17/12/2026 (diagnostic S1) : au plus `LIMITE_VERIFICATIONS_JOUR` (5) matricules différents
+  par compte et par jour ; revoir un matricule déjà vérifié le même jour ne compte pas. Au-delà :
+  refus, `VERIFICATION_REFUSEE` au journal, et alerte au Bureau National de Commandement une
+  fois par jour et par compte.
 """
 
 import base64
@@ -126,3 +130,64 @@ def age_en_annees(naissance, aujourdhui=None) -> str:
     j = aujourdhui or datetime.date.today()
     ans = j.year - naissance.year - ((j.month, j.day) < (naissance.month, naissance.day))
     return f"{ans} an{'s' if ans > 1 else ''}"
+
+
+# --- Limite du jour (diagnostic du 17/12/2026, S1) -------------------------------------------
+
+
+def _debut_du_jour():
+    from django.utils import timezone
+
+    return timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
+
+
+def cle_verification(saisi: str, carte: "Carte | None") -> str:
+    return carte.matricule if carte is not None else (saisi or "").strip().upper()[:20]
+
+
+def matricules_verifies_du_jour(compte) -> set[str]:
+    from apps.journal.models import VERIFICATION_MEMBRE, EntreeJournal
+
+    entrees = EntreeJournal.objects.filter(
+        action=VERIFICATION_MEMBRE, auteur=compte, date__gte=_debut_du_jour()
+    ).values_list("details", flat=True)
+    return {(d.get("membre") or d.get("saisi") or "").upper() for d in entrees}
+
+
+def verifications_restantes(compte) -> int:
+    from django.conf import settings
+
+    return max(0, settings.LIMITE_VERIFICATIONS_JOUR - len(matricules_verifies_du_jour(compte)))
+
+
+def verification_permise(compte, cle: str) -> bool:
+    from django.conf import settings
+
+    faites = matricules_verifies_du_jour(compte)
+    return cle in faites or len(faites) < settings.LIMITE_VERIFICATIONS_JOUR
+
+
+def refuser_verification(compte, *, unite: str, saisi: str) -> None:
+    """Inscrit le refus au journal ; au premier refus du jour, alerte le Bureau National."""
+    from django.conf import settings
+
+    from apps.bureaux.models import Niveau
+    from apps.bureaux.perimetre import Unite
+    from apps.journal.models import VERIFICATION_REFUSEE, EntreeJournal
+    from apps.journal.services import journaliser
+    from apps.notifications.services import notifier_unite
+
+    premier = not EntreeJournal.objects.filter(
+        action=VERIFICATION_REFUSEE, auteur=compte, date__gte=_debut_du_jour()
+    ).exists()
+    limite = settings.LIMITE_VERIFICATIONS_JOUR
+    journaliser(compte, VERIFICATION_REFUSEE, unite=unite, saisi=saisi[:20], limite=limite)
+    if premier:
+        membre = getattr(compte, "membre", None)
+        qui = membre.nom_complet if membre is not None else compte.get_username()
+        notifier_unite(
+            Unite(Niveau.NATIONAL, None),
+            f"{qui} a atteint la limite des vérifications de membres ({limite} par jour) et "
+            "continue d'essayer. Voir le journal.",
+            "/journal/",
+        )
