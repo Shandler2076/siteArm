@@ -1,3 +1,4 @@
+# ruff: noqa: F811 — fixtures des bureaux importées pour ce fichier
 """Diagnostic du 17/12/2026, P1 : les vignettes (listes, avatar) sont de vraies miniatures
 légères, gardées en cache privé une heure, avec les mêmes droits que la photo."""
 
