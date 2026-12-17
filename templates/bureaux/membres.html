@@ -17,7 +17,7 @@
     {% for m in page %}
       <li>
         <a href="{% url 'bureaux:fiche_membre' unite.cle m.matricule %}">
-          {% with p=m.photos_validees|first %}{% if p %}<img class="vignette" src="{% url 'membres:photo' p.pk %}" alt="" loading="lazy">{% else %}<img class="vignette vignette--defaut" src="{% static 'img/avatar-defaut.svg' %}" alt="">{% endif %}{% endwith %}
+          {% with p=m.photos_validees|first %}{% if p %}<img class="vignette" src="{% url 'membres:miniature' p.pk %}" alt="" loading="lazy">{% else %}<img class="vignette vignette--defaut" src="{% static 'img/avatar-defaut.svg' %}" alt="">{% endif %}{% endwith %}
           <span class="liste-membres__texte">
           <strong>{{ m.nom_complet }}</strong>
           <span>{{ m.matricule }} · {{ m.get_statut_display }}</span>

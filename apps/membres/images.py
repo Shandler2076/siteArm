@@ -101,6 +101,44 @@ def verifier_et_preparer_photo(fichier, cadrage=None) -> ContentFile:
     return ContentFile(sortie.getvalue(), name="photo.jpg")
 
 
+COTE_MINIATURE = (128, 160)  # 4:5, comme le cadre de la photo
+
+
+def faire_miniature(fichier) -> ContentFile:
+    """Vignette JPEG légère (128 × 160 au plus, quelques Ko) d'une photo déjà nettoyée."""
+    fichier.seek(0)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", Image.DecompressionBombWarning)
+        image = Image.open(fichier, formats=FORMATS_IMAGES)
+        image.load()
+    image = image.convert("RGB")
+    image.thumbnail(COTE_MINIATURE)
+    sortie = io.BytesIO()
+    image.save(sortie, "JPEG", quality=80, optimize=True)
+    return ContentFile(sortie.getvalue(), name="miniature.jpg")
+
+
+def assurer_miniature(photo) -> bool:
+    """Crée la miniature d'une PhotoIdentite si elle manque. Faux si la photo est illisible."""
+    if photo.miniature:
+        return True
+    try:
+        with photo.fichier.open("rb") as f:
+            contenu = faire_miniature(f)
+    except (
+        UnidentifiedImageError,
+        OSError,
+        SyntaxError,
+        ValueError,
+        Image.DecompressionBombError,
+        Image.DecompressionBombWarning,
+    ):
+        return False
+    photo.miniature.save(f"{photo.pk}.jpg", contenu, save=False)
+    type(photo).objects.filter(pk=photo.pk).update(miniature=photo.miniature.name)
+    return True
+
+
 MESSAGE_CIP = (
     "Format refusé : la photo du CIP doit être un fichier JPEG, PNG ou PDF (5 Mo au plus)."
 )

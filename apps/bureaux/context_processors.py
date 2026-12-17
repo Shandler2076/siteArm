@@ -47,7 +47,7 @@ def _avatar(user) -> dict:
     photo = membre.photo_acceptee
     return {
         "lien": reverse("membres:mon_profil"),
-        "photo": reverse("membres:photo", args=[photo.pk]) if photo else "",
+        "photo": reverse("membres:miniature", args=[photo.pk]) if photo else "",
     }
 
 
