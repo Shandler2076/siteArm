@@ -216,6 +216,9 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
 - Sauvegarde complète chiffrée (code en git bundle, dumpdata + pg_dump, fichiers privés, .env ; gpg
   AES-256) : `deploiement/alwaysdata/sauvegarder.sh` ; restauration : `docs/guide-maintenance.md` § 20.
 - Récapitulatif de tout le projet : `docs/recapitulatif-du-projet.md` (+ PDF), à tenir à jour.
+- Diagnostic à chaque lot de modifications (demande du mainteneur, 17/12/2026) :
+  `docs/diagnostics/AAAA-MM-JJ-diagnostic.md` — sécurité, lenteur, données, entretien ; mesures
+  (requêtes par page, poids), `check --deploy`, `pip-audit`, `bandit` ; points ouverts repris.
 
 ## Protection des données (APDP)
 - Dossier de demande d'autorisation (traitement + transfert hors Bénin, art. 391) :
