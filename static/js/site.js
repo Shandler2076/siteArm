@@ -296,8 +296,12 @@
     if (!selecteur) return;
     var conteneur = selecteur.closest(".selecteur-theme") || selecteur.parentNode;
     var themes = ["auto", "clair", "sombre", "contraste", "sepia"];
-    var theme = document.documentElement.dataset.theme || "clair";
-    selecteur.value = themes.indexOf(theme) !== -1 ? theme : "clair";
+    function afficher() {
+      var theme = document.documentElement.dataset.theme || "clair";
+      selecteur.value = themes.indexOf(theme) !== -1 ? theme : "clair";
+    }
+    afficher();
+    window.addEventListener("pageshow", afficher);
     conteneur.hidden = false;
     selecteur.addEventListener("change", function () {
       document.documentElement.dataset.theme = selecteur.value;
@@ -306,6 +310,7 @@
       } catch (erreur) {
         console.error("La préférence de thème n’a pas pu être mémorisée.", erreur);
       }
+      if ("retourApresChoix" in selecteur.dataset) retourApresChoix(selecteur);
     });
   }
 
@@ -473,6 +478,17 @@
     if (cible) { lien.href = cible.url; lien.dataset.fil = "1"; } else { delete lien.dataset.fil; }
     var nom = cible ? cible.titre : lien.dataset.parentTitre;
     if (nom) lien.textContent = "← Retour : " + nom;
+  }
+  /* 17/12/2026 : un réglage qui s'applique tout de suite (le thème) ramène seul à la page
+     d'où l'on venait, déjà au nouveau thème ; plus besoin d'appuyer sur « Retour ». */
+  function retourApresChoix(champ) {
+    var texte = champ.options[champ.selectedIndex].text;
+    attendre("Thème « " + texte + " » appliqué. Retour à la page précédente…", true);
+    clearTimeout(champ.minuteurRetour);
+    champ.minuteurRetour = setTimeout(function () {
+      var lien = document.querySelector('a.retour[data-action="retour"]');
+      if (lien) lien.click(); else window.location.assign("/");
+    }, 900);
   }
   function retourner(e, lien) {
     if (!lien.dataset.fil) return;  // pas de fil : le lien mène à la page parente
@@ -650,6 +666,127 @@
     });
   }
 
+  /* ---- Photo : cadrage sur le visage avant l'envoi (16/12/2026) ----
+     Le membre fait glisser la photo dans un cadre 4:5 (ovale de guidage) et zoome ; on écrit
+     « gauche,haut,largeur,hauteur » (fractions de l'image) dans le champ caché, et le serveur
+     découpe (apps/membres/images.py). Sans JavaScript, la photo entière est gardée. */
+  function cadreurPhoto(champ) {
+    var cache = champ.form && champ.form.elements[champ.dataset.cadrage];
+    if (!cache) return;
+    var aide = champ.form.querySelector(".cadreur__aide");
+    var boite = document.createElement("div");
+    boite.className = "cadreur";
+    boite.hidden = true;
+    boite.innerHTML =
+      '<div class="cadreur__cadre" tabindex="0" aria-label="Photo à cadrer : glissez pour déplacer">' +
+      '<img alt="" draggable="false"><span class="cadreur__ovale" aria-hidden="true"></span></div>' +
+      '<label class="cadreur__zoom">Zoom <input type="range" min="1" max="4" step="0.01" value="1"></label>' +
+      '<button type="button" class="bouton bouton--secondaire">Recentrer</button>';
+    champ.closest("label").after(boite);
+    var cadre = boite.querySelector(".cadreur__cadre");
+    var img = boite.querySelector("img");
+    var curseur = boite.querySelector("input");
+    var W = 0, H = 0, base = 1, zoom = 1, x = 0, y = 0, url = null;
+
+    function dims() { var r = cadre.getBoundingClientRect(); return { l: r.width, h: r.height }; }
+    function borner() {
+      var d = dims(), e = base * zoom;
+      x = Math.min(0, Math.max(d.l - W * e, x));
+      y = Math.min(0, Math.max(d.h - H * e, y));
+    }
+    function dessiner() {
+      borner();
+      var d = dims(), e = base * zoom;
+      img.style.width = W * e + "px";
+      img.style.height = H * e + "px";
+      img.style.transform = "translate(" + x + "px," + y + "px)";
+      var f = function (n) { return Math.max(0, Math.min(1, n)).toFixed(4); };
+      cache.value = [f(-x / (W * e)), f(-y / (H * e)), f(d.l / (W * e)), f(d.h / (H * e))].join(",");
+    }
+    function recentrer() {
+      var d = dims();
+      base = Math.max(d.l / W, d.h / H);
+      zoom = 1; curseur.value = 1;
+      x = (d.l - W * base) / 2; y = (d.h - H * base) / 2;
+      dessiner();
+    }
+    function zoomer(nouveau, cx, cy) {
+      var d = dims();
+      if (cx === undefined) { cx = d.l / 2; cy = d.h / 2; }
+      nouveau = Math.max(1, Math.min(4, nouveau));
+      var r = nouveau / zoom;
+      x = cx - (cx - x) * r; y = cy - (cy - y) * r;
+      zoom = nouveau; curseur.value = nouveau;
+      dessiner();
+    }
+    champ.addEventListener("change", function () {
+      cache.value = "";
+      if (url) URL.revokeObjectURL(url);
+      var f = champ.files && champ.files[0];
+      if (!f || !/^image\/(jpeg|png)$/.test(f.type)) { boite.hidden = true; if (aide) aide.hidden = true; return; }
+      url = URL.createObjectURL(f);
+      img.onload = function () {
+        W = img.naturalWidth; H = img.naturalHeight;
+        boite.hidden = false; if (aide) aide.hidden = false;
+        recentrer();
+      };
+      img.onerror = function () { boite.hidden = true; };
+      img.src = url;
+    });
+    var tire = null;
+    cadre.addEventListener("pointerdown", function (e) {
+      tire = { px: e.clientX, py: e.clientY, x: x, y: y };
+      cadre.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    cadre.addEventListener("pointermove", function (e) {
+      if (!tire) return;
+      x = tire.x + e.clientX - tire.px; y = tire.y + e.clientY - tire.py;
+      dessiner();
+    });
+    ["pointerup", "pointercancel"].forEach(function (t) { cadre.addEventListener(t, function () { tire = null; }); });
+    cadre.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      var r = cadre.getBoundingClientRect();
+      zoomer(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1), e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+    cadre.addEventListener("keydown", function (e) {
+      var pas = { ArrowLeft: [10, 0], ArrowRight: [-10, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] }[e.key];
+      if (pas) { e.preventDefault(); x += pas[0]; y += pas[1]; dessiner(); }
+      else if (e.key === "+" || e.key === "-") { e.preventDefault(); zoomer(zoom * (e.key === "+" ? 1.1 : 1 / 1.1)); }
+    });
+    curseur.addEventListener("input", function () { zoomer(parseFloat(curseur.value)); });
+    boite.querySelector("button").addEventListener("click", recentrer);
+    window.addEventListener("resize", function () { if (!boite.hidden) recentrer(); });
+  }
+
+  /* ---- Photo agrandie au clic (16/12/2026) : a[data-agrandir] ouvre une visionneuse.
+     L'adresse est celle de la photo, déjà protégée par les droits (views_fichiers.photo). */
+  var visionneuse = null;
+  function ouvrirVisionneuse(adresse, texte) {
+    if (!visionneuse) {
+      visionneuse = document.createElement("dialog");
+      visionneuse.className = "visionneuse";
+      visionneuse.innerHTML = '<img alt=""><button type="button" class="visionneuse__fermer" aria-label="Fermer">×</button>';
+      visionneuse.addEventListener("click", function (e) {
+        if (e.target === visionneuse || e.target.closest(".visionneuse__fermer")) visionneuse.close();
+      });
+      visionneuse.addEventListener("close", function () { visionneuse.querySelector("img").removeAttribute("src"); });
+      document.body.appendChild(visionneuse);
+    }
+    var img = visionneuse.querySelector("img");
+    img.src = adresse;
+    img.alt = texte || "Photo";
+    visionneuse.showModal();
+  }
+  document.addEventListener("click", function (e) {
+    var lien = e.target.closest && e.target.closest("a[data-agrandir]");
+    if (!lien || e.ctrlKey || e.metaKey || e.shiftKey || typeof HTMLDialogElement === "undefined") return;
+    e.preventDefault();
+    var i = lien.querySelector("img");
+    ouvrirVisionneuse(lien.getAttribute("href"), i && i.alt);
+  });
+
   document.addEventListener("DOMContentLoaded", function () {
     preparerRetour(noterPage());
     retablirDefilement();
@@ -660,6 +797,7 @@
     document.querySelectorAll(".diaporama").forEach(diaporama);
     document.querySelectorAll('input[type="password"]').forEach(voirMotDePasse);
     document.querySelectorAll('input[data-format="matricule"]').forEach(formatMatricule);
+    document.querySelectorAll("input[type=file][data-cadrage]").forEach(cadreurPhoto);
     document.querySelectorAll("form").forEach(cascade);
     document.querySelectorAll(".deroulant").forEach(deroulant);
     document.querySelectorAll("input[data-filtre]").forEach(filtreListe);

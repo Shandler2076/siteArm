@@ -10,6 +10,9 @@
   <form method="post" enctype="multipart/form-data" novalidate>
     {% csrf_token %}
     {% include "membres/_champ.html" with champ=form.fichier %}
+    {{ form.cadrage }}
+    <p class="aide cadreur__aide" hidden>Faites glisser la photo pour placer votre visage dans l'ovale ;
+      le curseur rapproche ou éloigne. Seule la partie dans le cadre sera envoyée.</p>
     <button type="submit" class="bouton">Envoyer ma photo</button>
   </form>
 </section>

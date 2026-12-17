@@ -7,6 +7,7 @@ app_name = "membres"
 
 urlpatterns = [
     path("ma-fiche/", views_membre.ma_fiche, name="ma_fiche"),
+    path("mon-profil/", views_membre.mon_profil, name="mon_profil"),
     path("verifier/<str:jeton>/", views_verification.verifier_fiche, name="verifier"),
     path("ma-fiche/coordonnees/", views_membre.mes_coordonnees, name="mes_coordonnees"),
     path(

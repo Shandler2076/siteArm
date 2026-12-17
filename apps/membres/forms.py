@@ -177,13 +177,24 @@ class FormulairePhoto(forms.Form):
     fichier = forms.FileField(
         label="Photo en tenue",
         help_text="JPEG ou PNG, 5 Mo au plus, au moins 300 × 300 pixels.",
-        widget=forms.ClearableFileInput(attrs={"accept": "image/jpeg,image/png"}),
+        # Cadrage sur le visage avant l'envoi (16/12/2026, site.js::cadreurPhoto).
+        widget=forms.ClearableFileInput(
+            attrs={"accept": "image/jpeg,image/png", "data-cadrage": "cadrage"}
+        ),
     )
+    # « gauche,haut,largeur,hauteur » en fractions de la photo, rempli par le cadreur.
+    cadrage = forms.CharField(required=False, widget=forms.HiddenInput, max_length=60)
 
-    def clean_fichier(self):
-        from apps.membres.images import PhotoInvalide, verifier_et_preparer_photo
+    def clean(self):
+        from apps.membres.images import PhotoInvalide, lire_cadrage, verifier_et_preparer_photo
 
+        donnees = super().clean()
+        fichier = donnees.get("fichier")
+        if fichier is None:
+            return donnees
         try:
-            return verifier_et_preparer_photo(self.cleaned_data["fichier"])
+            cadrage = lire_cadrage(donnees.get("cadrage", ""))
+            donnees["fichier"] = verifier_et_preparer_photo(fichier, cadrage)
         except PhotoInvalide as e:
-            raise forms.ValidationError(str(e)) from e
+            self.add_error("fichier", str(e))
+        return donnees

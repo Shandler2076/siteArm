@@ -16,7 +16,7 @@
   {% if carte %}
   <div class="carte-identite">
     <div class="carte-identite__portrait">
-      {% if carte.photo %}<img src="{{ carte.photo }}" alt="Photo d'identité">{% else %}<div class="carte-identite__sans-photo">Photo à venir</div>{% endif %}
+      {% if carte.photo %}<a href="{{ carte.photo }}" data-agrandir title="Voir en grand"><img src="{{ carte.photo }}" alt="Photo d'identité"></a>{% else %}<div class="carte-identite__sans-photo">Photo à venir</div>{% endif %}
       {% if carte.fonctions %}<ul class="carte-identite__fonctions">{% for f in carte.fonctions %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
     </div>
     <div>

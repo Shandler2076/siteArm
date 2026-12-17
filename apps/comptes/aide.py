@@ -194,7 +194,8 @@ FICHES: tuple[Fiche, ...] = (
         ),
         etapes=(
             "Coordonnées : ouvrez « Mes coordonnées », corrigez, puis enregistrez.",
-            "Photo : ouvrez « Ma photo » et envoyez une photo d'identité récente (JPEG ou PNG).",
+            "Photo : ouvrez « Ma photo », choisissez une photo d'identité récente (JPEG ou PNG), "
+            "faites-la glisser pour placer votre visage dans l'ovale, puis envoyez.",
             "Nom, date de naissance, intégration : adressez-vous au bureau de votre paroisse.",
         ),
         decide=(

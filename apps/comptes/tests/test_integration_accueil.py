@@ -165,3 +165,37 @@ def test_aucune_trace_de_l_antivirus():
         and mot in f.read_text(encoding="utf-8", errors="ignore").lower()
     ]
     assert fautifs == []
+
+
+def test_accueil_titres_centres_et_soulignes_pied_centre():
+    """Décision du 16/12/2026 : sur l'accueil, « Notre mission », « Notre organisation »,
+    « L'espace des membres » et « Informations » sont centrés et soulignés ; le pied de page
+    (nom, devise et les trois liens) est centré."""
+    import re
+    from pathlib import Path
+
+    from django.conf import settings
+
+    css = (Path(settings.BASE_DIR) / "static/css/ameliorations-site.css").read_text()
+    titres = re.search(r"\.vitrine-bloc > h2 \{[^}]*\}", css).group(0)
+    assert "text-align: center" in titres
+    assert "text-decoration: underline" in titres
+    pied = re.search(r"\.pied__contenu \{[^}]*\}", css).group(0)
+    assert "text-align: center" in pied
+    liens = re.search(r"\.pied ul \{[^}]*\}", css).group(0)
+    assert "justify-content: center" in liens
+
+
+def test_theme_reapplique_au_retour_et_retour_apres_choix(client):
+    """17/12/2026 : au retour arrière, la page reprend le thème choisi (cache du navigateur) ;
+    dans « Paramètres », le choix du thème ramène à la page d'où l'on venait."""
+    from pathlib import Path
+
+    from django.conf import settings
+
+    base = (Path(settings.BASE_DIR) / "templates/base.html").read_text()
+    assert 'addEventListener("pageshow"' in base.split("theme-site")[1].split("</script>")[0]
+    param = (Path(settings.BASE_DIR) / "templates/comptes/parametres.html").read_text()
+    assert '<select id="theme-selection" data-retour-apres-choix>' in param
+    js = (Path(settings.BASE_DIR) / "static/js/site.js").read_text()
+    assert "retourApresChoix" in js

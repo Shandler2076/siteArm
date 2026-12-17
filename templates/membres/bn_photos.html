@@ -6,9 +6,9 @@
   {% for p in photos %}
     <article class="photo-a-valider">
       <div class="photos-comparees">
-        <figure><img class="photo" src="{% url 'membres:photo' p.pk %}" alt="Nouvelle photo"><figcaption>Nouvelle</figcaption></figure>
+        <figure><a href="{% url 'membres:photo' p.pk %}" data-agrandir title="Voir en grand"><img class="photo" src="{% url 'membres:photo' p.pk %}" alt="Nouvelle photo"></a><figcaption>Nouvelle</figcaption></figure>
         {% with ancienne=p.membre.photo_acceptee %}{% if ancienne %}
-        <figure><img class="photo" src="{% url 'membres:photo' ancienne.pk %}" alt="Photo actuelle"><figcaption>Actuelle</figcaption></figure>
+        <figure><a href="{% url 'membres:photo' ancienne.pk %}" data-agrandir title="Voir en grand"><img class="photo" src="{% url 'membres:photo' ancienne.pk %}" alt="Photo actuelle"></a><figcaption>Actuelle</figcaption></figure>
         {% endif %}{% endwith %}
       </div>
       <p><strong>{{ p.membre.matricule }}</strong> — {{ p.membre.nom_complet }}<br><small>Déposée le {{ p.date_depot|date:"d/m/Y à H:i" }}</small></p>

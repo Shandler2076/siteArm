@@ -15,3 +15,22 @@ Touchez le nom d'un membre dans une liste : sa fiche s'ouvre avec des **onglets*
   Le bouton doré est l'année affichée.
 - ✓ payé · … en attente · ! dû, non payé · — non dû.
 - « Total versé en … » correspond à l'année affichée.
+
+## La photo d'identité (16/12/2026)
+- **Cadrer avant d'envoyer** : dans « Ma photo », après le choix du fichier, la photo apparaît
+  dans un cadre avec un ovale. Faites-la glisser (doigt ou souris) pour placer le visage dans
+  l'ovale ; le curseur « Zoom » (ou la molette) rapproche ou éloigne ; « Recentrer » revient au
+  départ. Seule la partie dans le cadre est envoyée. Un cadrage trop serré est refusé (zoomez
+  moins).
+- **Voir en grand** : un clic sur la photo l'ouvre en grand ; on ferme par ×, Échap ou un clic
+  à côté. Mêmes droits qu'avant : le membre lui-même et le Bureau National de Commandement
+  (fiche du membre, photos à valider, vérification d'un membre).
+
+## Mon profil et l'avatar (17/12/2026)
+- En haut de l'écran et en tête du menu, un **petit rond** montre la photo validée du membre
+  connecté, ou une silhouette par défaut tant qu'il n'y en a pas (comme dans les messageries).
+- Un clic dessus ouvre **Mon profil** : la photo en grand (clic pour l'agrandir), le nom, le
+  matricule, le grade, la paroisse, le téléphone, l'e-mail et les fonctions, avec les boutons
+  « Changer ma photo », « Modifier mes coordonnées », « Ma fiche complète » et « Paramètres ».
+- Une nouvelle photo apparaît dans le rond après sa validation par le Bureau National de
+  Commandement. Un compte sans fiche de membre ouvre les Paramètres.

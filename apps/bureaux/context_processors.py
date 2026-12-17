@@ -16,6 +16,7 @@ def bureaux(request):
         "espace_national": SimpleLazyObject(lambda: est_bn(user)),
         "nb_decisions": SimpleLazyObject(lambda: _nb_decisions(user)),
         "mes_fonctions": SimpleLazyObject(lambda: _fonctions(user)),
+        "mon_avatar": SimpleLazyObject(lambda: _avatar(user)),
     }
     menu = SimpleLazyObject(lambda: construire_menu(request))
     contexte["menu"] = menu
@@ -33,6 +34,21 @@ def _nb_decisions(user) -> int:
         Mutation.objects.filter(etat__in=EN_COURS).count()
         + Signalement.objects.filter(etat=EtatDemande.BN).count()
     )
+
+
+def _avatar(user) -> dict:
+    """Petit rond du membre connecté (17/12/2026) : sa photo validée, sinon l'avatar par
+    défaut ; un clic mène à « Mon profil » (ou aux Paramètres pour un compte sans membre)."""
+    from django.urls import reverse
+
+    membre = getattr(user, "membre", None)
+    if membre is None:
+        return {"lien": reverse("parametres"), "photo": ""}
+    photo = membre.photo_acceptee
+    return {
+        "lien": reverse("membres:mon_profil"),
+        "photo": reverse("membres:photo", args=[photo.pk]) if photo else "",
+    }
 
 
 def _fonctions(user) -> list[str]:

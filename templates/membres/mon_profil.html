@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titre %}Mon profil — Armée du Salut{% endblock %}
+{% block contenu %}
+<section class="carte profil">
+  <div class="profil__photo">
+    {% if photo %}
+      <a href="{% url 'membres:photo' photo.pk %}" data-agrandir title="Voir en grand"><img src="{% url 'membres:photo' photo.pk %}" alt="Ma photo"></a>
+    {% else %}
+      <span class="avatar avatar--defaut avatar--grand" aria-hidden="true"><img src="{% static 'img/avatar-defaut.svg' %}" alt=""></span>
+    {% endif %}
+    <a class="bouton bouton--secondaire" href="{% url 'membres:ma_photo' %}">Changer ma photo</a>
+    {% if photo_en_attente %}<p class="aide">Nouvelle photo en attente de validation par le Bureau National de Commandement.</p>{% endif %}
+  </div>
+  <h1>{{ membre.nom_complet }}</h1>
+  <p class="matricule">{{ membre.matricule }}</p>
+  <dl class="fiche">
+    <dt>Grade</dt><dd>{{ membre.get_grade_display|default:"Non renseigné" }}</dd>
+    <dt>Catégorie</dt><dd>{{ membre.get_categorie_display }}</dd>
+    {% if affectation %}<dt>Paroisse</dt><dd>{{ affectation.paroisse.nom }} — {{ affectation.circuit_a_date }} — {{ affectation.region_a_date.nom }}</dd>{% endif %}
+    <dt>Téléphone</dt><dd>{{ membre.telephone|default:"—" }}</dd>
+    <dt>E-mail</dt><dd>{{ membre.email|default:"—" }}</dd>
+  </dl>
+  {% include "_mes_fonctions.html" with titre="Mes fonctions" %}
+  <p class="profil__actions">
+    <a class="bouton bouton--secondaire" href="{% url 'membres:mes_coordonnees' %}">Modifier mes coordonnées</a>
+    <a class="bouton bouton--secondaire" href="{% url 'membres:ma_fiche' %}">Ma fiche complète et mon parcours</a>
+    <a class="bouton bouton--secondaire" href="{% url 'parametres' %}">Paramètres</a>
+  </p>
+</section>
+{% endblock %}
