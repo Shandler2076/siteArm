@@ -70,3 +70,38 @@ def test_bureau_ne_voit_pas_une_photo_non_validee(monde):
 def test_membre_simple_ne_voit_pas_la_photo_d_un_autre(monde):
     p = _photo(monde["m1"])
     assert _client(monde["m2"]).get(f"/membres/photos/{p.pk}/").status_code == 404
+
+
+def test_photo_en_tete_du_profil_dans_tous_les_onglets(monde):
+    """17/12/2026 : la photo cliquable est en tête du profil trouvé par la recherche, quel que
+    soit l'onglet ouvert (fiche, cotisations…)."""
+    p = _photo(monde["m1"])
+    c = _client(monde["sec_p1"])
+    base = f"/bureau/paroisse-{monde['P1'].pk}/membres/{monde['m1'].matricule}/"
+    for adresse in (base, base + "?rubrique=cotisations"):
+        html = c.get(adresse).content.decode()
+        entete = html.split('class="profil-entete"')[1].split("</header>")[0]
+        assert f'href="/membres/photos/{p.pk}/" data-agrandir' in entete, adresse
+
+
+def test_bnc_voit_la_photo_en_tete_du_profil(monde, compte_technique):
+    """Le BNC cherche dans « Tous les membres » (bureau national) : même profil, même photo."""
+    p = _photo(monde["m3"])
+    c = Client()
+    c.force_login(compte_technique)
+    for adresse in (
+        f"/bureau/national/membres/{monde['m3'].matricule}/",
+        f"/membres/bn/{monde['m3'].matricule}/",
+    ):
+        html = c.get(adresse).content.decode()
+        entete = html.split('class="profil-entete"')[1].split("</header>")[0]
+        assert f'href="/membres/photos/{p.pk}/" data-agrandir' in entete, adresse
+
+
+def test_sans_photo_silhouette_en_tete_du_profil(monde):
+    c = _client(monde["sec_p1"])
+    html = c.get(
+        f"/bureau/paroisse-{monde['P1'].pk}/membres/{monde['m1'].matricule}/"
+    ).content.decode()
+    entete = html.split('class="profil-entete"')[1].split("</header>")[0]
+    assert "img/avatar-defaut.svg" in entete

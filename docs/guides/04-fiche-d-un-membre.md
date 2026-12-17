@@ -40,5 +40,7 @@ Touchez le nom d'un membre dans une liste : sa fiche s'ouvre avec des **onglets*
   déplace jusqu'au centre du cadre ; ce qui dépasse est complété en blanc. En plus du glisser,
   quatre **flèches** déplacent la photo et **+ / −** rapprochent ou éloignent.
 - Dans **Membres** d'un bureau (liste et recherche), chaque membre a sa photo validée en petit
-  rond (ou la silhouette par défaut) ; sa fiche montre la photo, agrandie au clic. Un bureau ne
+  rond (ou la silhouette par défaut) ; le profil ouvert depuis la recherche (bureau ou « Tous
+  les membres » du Bureau National de Commandement) montre la photo en tête, à côté du nom, dans
+  tous les onglets ; un clic l'agrandit. Un bureau ne
   voit que les membres de son périmètre, et jamais une photo en attente ou refusée.

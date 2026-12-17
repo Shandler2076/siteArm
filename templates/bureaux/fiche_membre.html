@@ -5,16 +5,11 @@
 {% block contenu %}
 <section class="carte">
   <p><a href="{% url 'bureaux:membres' unite.cle %}">← {{ unite.libelle }}</a></p>
-  <p class="matricule">{{ membre.matricule }}</p>
-  <h1>{{ membre.nom_complet }}</h1>
+  {% include "membres/_entete_profil.html" %}
   {% include "membres/_rubriques_nav.html" %}
   {% if rubrique == "cotisations" %}{% include "membres/_rubrique_cotisations.html" %}
   {% elif rubrique == "evenements" %}{% include "membres/_rubrique_evenements.html" %}
   {% else %}
-  {# Photo validée, agrandie au clic (17/12/2026) : membres du périmètre seulement (views_fichiers.photo). #}
-  {% with photo=membre.photo_acceptee %}{% if photo %}
-  <a href="{% url 'membres:photo' photo.pk %}" data-agrandir title="Voir en grand"><img class="photo" src="{% url 'membres:photo' photo.pk %}" alt="Photo d'identité"></a>
-  {% endif %}{% endwith %}
   <dl class="fiche">
     <dt>Grade</dt><dd>{{ membre.get_grade_display|default:"Non renseigné" }}{% if membre.date_grade %} <small class="aide">depuis le {{ membre.date_grade|date:"d/m/Y" }}</small>{% endif %}</dd>
     <dt>Catégorie</dt><dd>{{ membre.get_categorie_display }}</dd>
