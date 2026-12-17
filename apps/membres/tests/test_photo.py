@@ -143,3 +143,69 @@ def test_fiche_affiche_la_photo_acceptee(client_membre, client_bn):
     client_bn.post(FILE_BN, {"photo": p.pk, "decision": "accepter"})
     html = client_membre.get("/membres/ma-fiche/").content.decode()
     assert f"/membres/photos/{p.pk}/" in html
+
+
+# --- Cadrage et agrandissement (16/12/2026) -------------------------------------------------
+
+
+def _image_reperes(larg=1000, haut=1000):
+    """Image grise avec un carré rouge en haut à gauche (pour vérifier la zone gardée)."""
+    im = Image.new("RGB", (larg, haut), (128, 128, 128))
+    im.paste((255, 0, 0), (0, 0, 200, 200))
+    b = io.BytesIO()
+    im.save(b, "JPEG", quality=95)
+    return b.getvalue()
+
+
+def test_cadrage_garde_la_zone_choisie_au_format_4_5(client_membre):
+    """Le membre centre son visage : on garde la zone choisie (fractions de l'image)."""
+    fichier = SimpleUploadedFile("p.jpg", _image_reperes(), "image/jpeg")
+    r = client_membre.post(DEPOT, {"fichier": fichier, "cadrage": "0,0,0.4,0.5"})
+    assert r.status_code == 302
+    with PhotoIdentite.objects.get().fichier.open("rb") as f:
+        im = Image.open(f)
+        im.load()
+    assert im.size == (400, 500)  # 4:5, sans agrandissement
+    rouge = im.getpixel((50, 50))
+    assert rouge[0] > 200 and rouge[1] < 60  # le coin rouge est bien dans le cadre
+
+
+def test_cadrage_trop_serre_refuse(client_membre):
+    fichier = SimpleUploadedFile("p.jpg", _image_reperes(), "image/jpeg")
+    r = client_membre.post(DEPOT, {"fichier": fichier, "cadrage": "0.1,0.1,0.08,0.1"})
+    assert r.status_code == 200 and "trop serré" in r.content.decode()
+    assert not PhotoIdentite.objects.exists()
+
+
+@pytest.mark.parametrize("cadrage", ["n'importe quoi", "0,0,0", "0.8,0,0.4,0.5", "-1,0,0.4,0.5"])
+def test_cadrage_invalide_refuse(client_membre, cadrage):
+    fichier = SimpleUploadedFile("p.jpg", _image_reperes(), "image/jpeg")
+    r = client_membre.post(DEPOT, {"fichier": fichier, "cadrage": cadrage})
+    assert r.status_code == 200 and "Cadrage invalide" in r.content.decode()
+
+
+def test_sans_cadrage_la_photo_entiere_est_gardee(client_membre):
+    _envoyer(client_membre, _image(600, 800))
+    with PhotoIdentite.objects.get().fichier.open("rb") as f:
+        assert Image.open(f).size == (600, 800)
+
+
+def test_page_de_depot_propose_le_cadrage(client_membre):
+    html = client_membre.get(DEPOT).content.decode()
+    assert 'data-cadrage="cadrage"' in html and 'name="cadrage"' in html
+
+
+def test_photo_agrandie_en_cliquant(client_membre, client_bn, membre_enregistre):
+    """Visualisation en grand par le membre et par le BN (qui a le droit de voir la photo)."""
+    _envoyer(client_membre)
+    p = PhotoIdentite.objects.get()
+    client_bn.post(FILE_BN, {"photo": p.pk, "decision": "accepter"})
+    for client, adresse in (
+        (client_membre, "/membres/ma-fiche/"),
+        (client_bn, f"/membres/bn/{membre_enregistre.membre.matricule}/"),
+        (client_bn, FILE_BN),
+    ):
+        html = client.get(adresse).content.decode()
+        if adresse == FILE_BN:
+            continue  # plus de photo en attente : la file est vide
+        assert f'href="/membres/photos/{p.pk}/" data-agrandir' in html, adresse

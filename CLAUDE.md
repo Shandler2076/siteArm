@@ -159,6 +159,11 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
   vérifier un membre 10 min, aperçu de mutation 15 min ; payer pour un autre → `?matricule=`) ;
   pas d'animation au retour arrière (script en tête de `base.html`, classe `sans-animation`) ;
   menu : position gardée (`_menu.html`). Guide 01.
+- Photo d'identité (16/12/2026) : cadrage par le membre (`site.js::cadreurPhoto`, champ caché
+  `cadrage` « g,h,l,ht » en fractions, découpe dans `images.py::verifier_et_preparer_photo`,
+  minimum 240 × 300 px) ; clic = visionneuse (`a[data-agrandir]`, `<dialog class="visionneuse">`),
+  sans élargir les droits (`views_fichiers.photo`). Accueil : titres des blocs centrés et soulignés,
+  pied centré.
 - Catégories : exclusives ; pas de signalement « catégorie » ; `statuts.admettre_comme_actif`
   (sympathisant → actif, BNC) et `corriger_categorie` (BN).
 

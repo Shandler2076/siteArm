@@ -6,7 +6,7 @@
   <p class="matricule">{{ membre.matricule }}</p>
   <h1>{{ membre.nom_complet }}</h1>
   {% with photo=membre.photo_acceptee %}
-    {% if photo %}<img class="photo" src="{% url 'membres:photo' photo.pk %}" alt="Ma photo">{% endif %}
+    {% if photo %}<a href="{% url 'membres:photo' photo.pk %}" data-agrandir title="Voir en grand"><img class="photo" src="{% url 'membres:photo' photo.pk %}" alt="Ma photo"></a>{% endif %}
   {% endwith %}
   {% if photo_en_attente %}<p class="aide">Nouvelle photo en attente de validation par le Bureau National de Commandement.</p>{% endif %}
   {% if photo_refusee %}<p class="message message--error">Votre dernière photo a été refusée : {{ photo_refusee.motif_refus }}</p>{% endif %}

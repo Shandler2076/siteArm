@@ -165,3 +165,22 @@ def test_aucune_trace_de_l_antivirus():
         and mot in f.read_text(encoding="utf-8", errors="ignore").lower()
     ]
     assert fautifs == []
+
+
+def test_accueil_titres_centres_et_soulignes_pied_centre():
+    """Décision du 16/12/2026 : sur l'accueil, « Notre mission », « Notre organisation »,
+    « L'espace des membres » et « Informations » sont centrés et soulignés ; le pied de page
+    (nom, devise et les trois liens) est centré."""
+    import re
+    from pathlib import Path
+
+    from django.conf import settings
+
+    css = (Path(settings.BASE_DIR) / "static/css/ameliorations-site.css").read_text()
+    titres = re.search(r"\.vitrine-bloc > h2 \{[^}]*\}", css).group(0)
+    assert "text-align: center" in titres
+    assert "text-decoration: underline" in titres
+    pied = re.search(r"\.pied__contenu \{[^}]*\}", css).group(0)
+    assert "text-align: center" in pied
+    liens = re.search(r"\.pied ul \{[^}]*\}", css).group(0)
+    assert "justify-content: center" in liens

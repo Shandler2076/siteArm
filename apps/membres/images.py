@@ -18,8 +18,39 @@ class PhotoInvalide(ValueError):
     pass
 
 
-def verifier_et_preparer_photo(fichier) -> ContentFile:
-    """Refuse ce qui n'est pas une vraie photo JPEG/PNG correcte ; renvoie un JPEG nettoyé."""
+# Cadrage choisi par le membre (16/12/2026) : on garde au moins ceci en pixels.
+LARGEUR_MIN_CADRE, HAUTEUR_MIN_CADRE = 240, 300
+
+
+def lire_cadrage(texte: str) -> tuple[float, float, float, float] | None:
+    """« gauche,haut,largeur,hauteur » en fractions de l'image (0 à 1). "" → None.
+
+    Lève PhotoInvalide si le texte n'est pas un cadrage possible."""
+    texte = (texte or "").strip()
+    if not texte:
+        return None
+    try:
+        g, h, larg, haut = (float(x) for x in texte.split(","))
+    except ValueError as e:
+        raise PhotoInvalide("Cadrage invalide : choisissez de nouveau la photo.") from e
+    marge = 1e-3
+    if not (
+        0 <= g < 1
+        and 0 <= h < 1
+        and 0 < larg <= 1
+        and 0 < haut <= 1
+        and g + larg <= 1 + marge
+        and h + haut <= 1 + marge
+    ):
+        raise PhotoInvalide("Cadrage invalide : choisissez de nouveau la photo.")
+    return g, h, larg, haut
+
+
+def verifier_et_preparer_photo(fichier, cadrage=None) -> ContentFile:
+    """Refuse ce qui n'est pas une vraie photo JPEG/PNG correcte ; renvoie un JPEG nettoyé.
+
+    `cadrage` (gauche, haut, largeur, hauteur en fractions) : la zone choisie par le membre
+    pour centrer son visage ; elle est découpée ici, sur la photo remise à l'endroit."""
     if fichier.size > TAILLE_MAX:
         raise PhotoInvalide("La photo dépasse 5 Mo.")
     try:
@@ -39,6 +70,21 @@ def verifier_et_preparer_photo(fichier) -> ContentFile:
     if min(image.size) < COTE_MIN:
         raise PhotoInvalide("La photo est trop petite (300 × 300 pixels minimum).")
     image = ImageOps.exif_transpose(image).convert("RGB")
+    if cadrage:
+        g, h, larg, haut = cadrage
+        w, ht = image.size
+        boite = (
+            round(g * w),
+            round(h * ht),
+            min(w, round((g + larg) * w)),
+            min(ht, round((h + haut) * ht)),
+        )
+        image = image.crop(boite)
+        if image.width < LARGEUR_MIN_CADRE or image.height < HAUTEUR_MIN_CADRE:
+            raise PhotoInvalide(
+                "Le cadrage est trop serré : zoomez un peu moins "
+                "(ou envoyez une photo plus grande)."
+            )
     image.thumbnail((COTE_MAX_STOCKE, COTE_MAX_STOCKE))
     sortie = io.BytesIO()
     image.save(sortie, "JPEG", quality=85)  # sans métadonnées (exif non recopié)
