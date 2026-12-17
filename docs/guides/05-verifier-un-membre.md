@@ -46,3 +46,14 @@ non valables. Si un membre perd sa fiche, il suffit de lui en imprimer une nouve
 
 La fiche papier ne prouve rien à elle seule : en cas de doute, scannez le code, ou utilisez
 **Vérifier un membre** avec le matricule.
+
+## Membre sans photo validée (17/12/2026)
+- La carte affiche le **sexe** et l'**âge** (en années, jamais la date de naissance) pour
+  recouper avec la personne présente.
+- Si le membre n'a pas encore de photo validée, un bandeau rouge **« Identité NON confirmée par
+  photo »** apparaît : la personne a pu donner le matricule de quelqu'un d'autre. Avant de lui
+  accorder un droit, appelez le Secrétaire de sa paroisse (contact sur la carte). Le journal
+  indique que la vérification s'est faite sans photo.
+- Pour réduire ces cas : sur « Ma page », un membre sans photo validée voit la tuile « Ma photo
+  d'identité — À ajouter » ; dans **Membres** d'un bureau, le lien **« Sans photo validée (N) »**
+  liste les membres de la zone à relancer.

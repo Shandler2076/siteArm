@@ -113,8 +113,10 @@ par identifiant (matricule) et mot de passe personnel.
    aux paroisses, circuits et régions.
 8. **Vérifier l'identité d'un membre** hors du périmètre d'un bureau (membre en visite, faute
    commise) : seulement le Chef et le Secrétaire d'un bureau, par le matricule exact, avec un motif
-   inscrit au journal, sur une carte réduite (photo, grade, nom, statut, paroisse). Ni téléphone, ni
-   adresse, ni NPI, ni photo du CIP.
+   inscrit au journal, sur une carte réduite (photo, grade, nom, sexe, âge en années, statut,
+   paroisse). Ni téléphone, ni adresse, ni date de naissance, ni NPI, ni photo du CIP. Le sexe et
+   l'âge (depuis le 17/12/2026) permettent de recouper l'identité d'un membre qui n'a pas encore
+   de photo validée ; la carte signale alors « Identité non confirmée par photo ».
 
 9. **Échanger le courrier officiel** entre les bureaux et avec les membres (courriers et
    communiqués numérotés, signés par le Président ou le Chef, ou pour ordre par le Secrétaire),

@@ -40,6 +40,13 @@ def membres(request, cle):
     q = (request.GET.get("q") or "").strip()
     if q:
         qs = qs.filter(Q(matricule__icontains=q) | Q(nom__icontains=q) | Q(prenoms__icontains=q))
+    from apps.membres.models import EtatPhoto
+
+    # 17/12/2026 : repérer les membres sans photo validée, pour les relancer.
+    sans_photo_qs = membres_visibles(unite).exclude(photos__etat=EtatPhoto.ACCEPTEE)
+    sans_photo = request.GET.get("sans_photo") == "1"
+    if sans_photo:
+        qs = qs.exclude(photos__etat=EtatPhoto.ACCEPTEE)
     from django.db.models import Prefetch
 
     from apps.membres.models import EtatPhoto, PhotoIdentite
@@ -53,7 +60,17 @@ def membres(request, cle):
     page = Paginator(qs.prefetch_related("affectations__paroisse", photos), 50).get_page(
         request.GET.get("page")
     )
-    return render(request, "bureaux/membres.html", {"unite": unite, "page": page, "q": q})
+    return render(
+        request,
+        "bureaux/membres.html",
+        {
+            "unite": unite,
+            "page": page,
+            "q": q,
+            "sans_photo": sans_photo,
+            "nb_sans_photo": sans_photo_qs.count(),
+        },
+    )
 
 
 @login_required
@@ -150,6 +167,8 @@ def verifier(request):
             details["saisi"] = d["matricule"][:20]
         else:
             details["membre"] = carte.matricule
+            if not carte.photo:
+                details["sans_photo"] = True
         journaliser(request.user, VERIFICATION_MEMBRE, unite=unites[0].cle, **details)
         request.session[CLE_VERIFICATION] = {
             "matricule": carte.matricule if carte else "",

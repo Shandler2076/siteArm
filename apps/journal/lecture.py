@@ -127,7 +127,8 @@ def lire(entrees) -> list[Ligne]:
             precision = f" : {d['precision']}" if d.get("precision") else ""
             if not d.get("membre"):
                 return f"A cherché à vérifier le matricule « {d.get('saisi', '')} » (introuvable)."
-            return f"A vérifié l'identité de {m} (motif : {motif}{precision})."
+            sans_photo = ", sans photo pour confirmer" if d.get("sans_photo") else ""
+            return f"A vérifié l'identité de {m} (motif : {motif}{precision}{sans_photo})."
         if a == j.PHOTO_DECISION:
             if d.get("decision") == "accepter":
                 return f"A accepté la photo d'identité de {m}."

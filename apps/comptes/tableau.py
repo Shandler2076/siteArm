@@ -35,6 +35,23 @@ def _cotisations(membre) -> dict:
     }
 
 
+def _rappel_photo(membre) -> dict | None:
+    """17/12/2026 : sans photo validée, on ne peut pas confirmer l'identité du membre (en visite
+    dans une autre paroisse, par exemple) ; on le lui rappelle sur « Ma page »."""
+    from apps.membres.models import EtatPhoto
+
+    if membre.photo_acceptee:
+        return None
+    attente = membre.photos.filter(etat=EtatPhoto.EN_ATTENTE).exists()
+    return {
+        "libelle": "Ma photo d'identité",
+        "valeur": "En attente de validation" if attente else "À ajouter",
+        "url": reverse("membres:mon_profil" if attente else "membres:ma_photo"),
+        "variante": "blanc" if attente else "alerte",
+        "texte": True,
+    }
+
+
 def _prochain_evenement(membre) -> dict | None:
     from apps.evenements.models import EtatEvenement
 
@@ -87,6 +104,9 @@ def tuiles(compte) -> list[dict]:
     membre = _membre(compte)
     if membre is not None:
         resultat.append(_cotisations(membre))
+        photo = _rappel_photo(membre)
+        if photo:
+            resultat.append(photo)
         evenement = _prochain_evenement(membre)
         if evenement:
             resultat.append(evenement)
