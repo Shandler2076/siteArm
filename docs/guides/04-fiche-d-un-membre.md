@@ -34,3 +34,13 @@ Touchez le nom d'un membre dans une liste : sa fiche s'ouvre avec des **onglets*
   « Changer ma photo », « Modifier mes coordonnées », « Ma fiche complète » et « Paramètres ».
 - Une nouvelle photo apparaît dans le rond après sa validation par le Bureau National de
   Commandement. Un compte sans fiche de membre ouvre les Paramètres.
+
+## Cadrage plus libre et photos dans les bureaux (17/12/2026)
+- Le visage peut être amené dans l'ovale même s'il est près d'un bord de la photo : la photo se
+  déplace jusqu'au centre du cadre ; ce qui dépasse est complété en blanc. En plus du glisser,
+  quatre **flèches** déplacent la photo et **+ / −** rapprochent ou éloignent.
+- Dans **Membres** d'un bureau (liste et recherche), chaque membre a sa photo validée en petit
+  rond (ou la silhouette par défaut) ; le profil ouvert depuis la recherche (bureau ou « Tous
+  les membres » du Bureau National de Commandement) montre la photo en tête, à côté du nom, dans
+  tous les onglets ; un clic l'agrandit. Un bureau ne
+  voit que les membres de son périmètre, et jamais une photo en attente ou refusée.

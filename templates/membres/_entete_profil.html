@@ -1,0 +1,13 @@
+{% load static %}
+{# En-tête du profil d'un membre trouvé par la recherche (BNC ou bureau, 17/12/2026) : photo validée cliquable pour l'agrandir, sinon silhouette ; visible dans tous les onglets. Droits : views_fichiers.photo. #}
+<header class="profil-entete">
+  {% with photo=membre.photo_acceptee %}{% if photo %}
+  <a class="profil-entete__photo" href="{% url 'membres:photo' photo.pk %}" data-agrandir title="Voir la photo en grand"><img src="{% url 'membres:photo' photo.pk %}" alt="Photo d'identité de {{ membre.nom_complet }}"></a>
+  {% else %}
+  <span class="profil-entete__photo profil-entete__photo--defaut" title="Pas encore de photo validée"><img src="{% static 'img/avatar-defaut.svg' %}" alt=""></span>
+  {% endif %}{% endwith %}
+  <div>
+    <p class="matricule">{{ membre.matricule }}</p>
+    <h1>{{ membre.nom_complet }}</h1>
+  </div>
+</header>

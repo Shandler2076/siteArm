@@ -142,3 +142,75 @@ def test_sans_fonction_rien_sous_la_photo(scene):
     )
     assert m2.nom_complet in html
     assert 'class="carte-identite__fonctions"' not in html
+
+
+# --- 17/12/2026 : identité non confirmée sans photo ; sexe et âge pour recouper ---
+
+
+@pytest.fixture
+def prive(settings, tmp_path):
+    settings.PRIVATE_MEDIA_ROOT = tmp_path
+
+
+def _photo_validee(membre):
+    from django.core.files.base import ContentFile
+
+    from apps.membres.models import EtatPhoto, PhotoIdentite
+
+    p = PhotoIdentite(membre=membre, etat=EtatPhoto.ACCEPTEE)
+    p.fichier.save("p.jpg", ContentFile(b"\xff\xd8photo"), save=False)
+    p.save()
+
+
+def test_sans_photo_alerte_identite_non_confirmee(scene, prive):
+    m1 = scene["m1"]
+    r = _client(scene["sec_p4"]).post(
+        URL, {"matricule": m1.matricule, "motif": "visite"}, follow=True
+    )
+    html = unescape(r.content.decode())
+    assert "Identité NON confirmée par photo" in html
+    assert "appelez le Secrétaire de sa paroisse" in html
+    e = EntreeJournal.objects.filter(action="verification_membre").latest("pk")
+    assert e.details["sans_photo"] is True
+
+
+def test_avec_photo_pas_d_alerte(scene, prive):
+    m1 = scene["m1"]
+    _photo_validee(m1)
+    r = _client(scene["sec_p4"]).post(
+        URL, {"matricule": m1.matricule, "motif": "visite"}, follow=True
+    )
+    assert "Identité NON confirmée" not in unescape(r.content.decode())
+    e = EntreeJournal.objects.filter(action="verification_membre").latest("pk")
+    assert "sans_photo" not in e.details
+
+
+def test_journal_lisible_signale_sans_photo(scene, prive):
+    from apps.journal.lecture import lire
+
+    _client(scene["sec_p4"]).post(URL, {"matricule": scene["m1"].matricule, "motif": "visite"})
+    e = EntreeJournal.objects.filter(action="verification_membre").latest("pk")
+    assert "sans photo" in lire([e])[0].texte
+
+
+def test_sexe_et_age_sur_la_carte(scene, prive):
+    import datetime
+
+    m1 = scene["m1"]
+    m1.date_naissance = datetime.date(1980, 1, 1)
+    m1.save()
+    r = _client(scene["sec_p4"]).post(
+        URL, {"matricule": m1.matricule, "motif": "visite"}, follow=True
+    )
+    html = unescape(r.content.decode())
+    assert "Masculin" in html
+    age = (datetime.date.today() - datetime.date(1980, 1, 1)).days // 365
+    assert f"{age - 1} ans" in html or f"{age} ans" in html
+    assert "01/01/1980" not in html  # jamais la date de naissance complète
+
+
+def test_age_inconnu(scene, prive):
+    r = _client(scene["sec_p4"]).post(
+        URL, {"matricule": scene["m1"].matricule, "motif": "visite"}, follow=True
+    )
+    assert "Âge" in unescape(r.content.decode()) and "inconnu" in r.content.decode()

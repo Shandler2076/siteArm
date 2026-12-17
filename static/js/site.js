@@ -680,19 +680,28 @@
     boite.innerHTML =
       '<div class="cadreur__cadre" tabindex="0" aria-label="Photo à cadrer : glissez pour déplacer">' +
       '<img alt="" draggable="false"><span class="cadreur__ovale" aria-hidden="true"></span></div>' +
-      '<label class="cadreur__zoom">Zoom <input type="range" min="1" max="4" step="0.01" value="1"></label>' +
-      '<button type="button" class="bouton bouton--secondaire">Recentrer</button>';
-    champ.closest("label").after(boite);
+      '<div class="cadreur__fleches" role="group" aria-label="Déplacer la photo">' +
+      '<button type="button" data-pas="0,-30" aria-label="Photo vers le haut">▲</button>' +
+      '<button type="button" data-pas="-30,0" aria-label="Photo vers la gauche">◀</button>' +
+      '<button type="button" data-pas="30,0" aria-label="Photo vers la droite">▶</button>' +
+      '<button type="button" data-pas="0,30" aria-label="Photo vers le bas">▼</button></div>' +
+      '<label class="cadreur__zoom"><button type="button" data-zoom="-1" aria-label="Éloigner">−</button>' +
+      '<input type="range" min="0.5" max="4" step="0.01" value="1" aria-label="Zoom">' +
+      '<button type="button" data-zoom="1" aria-label="Rapprocher">+</button></label>' +
+      '<button type="button" class="bouton bouton--secondaire" data-recentrer>Recentrer</button>';
+    (aide || champ.closest("label")).after(boite);
     var cadre = boite.querySelector(".cadreur__cadre");
     var img = boite.querySelector("img");
     var curseur = boite.querySelector("input");
-    var W = 0, H = 0, base = 1, zoom = 1, x = 0, y = 0, url = null;
+    var W = 0, H = 0, base = 1, zoom = 1, zoomMin = 1, x = 0, y = 0, url = null;
 
     function dims() { var r = cadre.getBoundingClientRect(); return { l: r.width, h: r.height }; }
+    /* 17/12/2026 : on peut amener n'importe quel point de la photo au centre du cadre (même un
+       visage près d'un bord) ; ce qui dépasse de la photo sera blanc. */
     function borner() {
       var d = dims(), e = base * zoom;
-      x = Math.min(0, Math.max(d.l - W * e, x));
-      y = Math.min(0, Math.max(d.h - H * e, y));
+      x = Math.min(d.l / 2, Math.max(d.l / 2 - W * e, x));
+      y = Math.min(d.h / 2, Math.max(d.h / 2 - H * e, y));
     }
     function dessiner() {
       borner();
@@ -700,12 +709,15 @@
       img.style.width = W * e + "px";
       img.style.height = H * e + "px";
       img.style.transform = "translate(" + x + "px," + y + "px)";
-      var f = function (n) { return Math.max(0, Math.min(1, n)).toFixed(4); };
+      var f = function (n) { return n.toFixed(4); };
       cache.value = [f(-x / (W * e)), f(-y / (H * e)), f(d.l / (W * e)), f(d.h / (H * e))].join(",");
     }
     function recentrer() {
       var d = dims();
       base = Math.max(d.l / W, d.h / H);
+      // Dézoom jusqu'à voir toute la photo (le cadre ne dépasse jamais deux fois la photo).
+      zoomMin = Math.max(Math.min(d.l / W, d.h / H) / base, 0.5);
+      curseur.min = zoomMin.toFixed(2);
       zoom = 1; curseur.value = 1;
       x = (d.l - W * base) / 2; y = (d.h - H * base) / 2;
       dessiner();
@@ -713,7 +725,7 @@
     function zoomer(nouveau, cx, cy) {
       var d = dims();
       if (cx === undefined) { cx = d.l / 2; cy = d.h / 2; }
-      nouveau = Math.max(1, Math.min(4, nouveau));
+      nouveau = Math.max(zoomMin, Math.min(4, nouveau));
       var r = nouveau / zoom;
       x = cx - (cx - x) * r; y = cy - (cy - y) * r;
       zoom = nouveau; curseur.value = nouveau;
@@ -756,7 +768,19 @@
       else if (e.key === "+" || e.key === "-") { e.preventDefault(); zoomer(zoom * (e.key === "+" ? 1.1 : 1 / 1.1)); }
     });
     curseur.addEventListener("input", function () { zoomer(parseFloat(curseur.value)); });
-    boite.querySelector("button").addEventListener("click", recentrer);
+    boite.querySelector("[data-recentrer]").addEventListener("click", recentrer);
+    boite.querySelectorAll("[data-pas]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var p = b.dataset.pas.split(",");
+        x += parseFloat(p[0]); y += parseFloat(p[1]); dessiner();
+      });
+    });
+    boite.querySelectorAll("[data-zoom]").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.preventDefault();
+        zoomer(zoom * (b.dataset.zoom === "1" ? 1.15 : 1 / 1.15));
+      });
+    });
     window.addEventListener("resize", function () { if (!boite.hidden) recentrer(); });
   }
 

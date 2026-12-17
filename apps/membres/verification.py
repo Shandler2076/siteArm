@@ -10,6 +10,8 @@ Exception encadrée à la règle du gardien des périmètres :
 - sous la photo, ses fonctions en cours (20/11/2026) : « Trésorier national »,
   « Chef de Section de Circuit — Ekpe A »…
   Ni téléphone ni adresse du membre, jamais le NPI ni la photo du CIP.
+- 17/12/2026 : sexe et âge (jamais la date de naissance) pour recouper ; sans photo validée,
+  alerte « Identité NON confirmée par photo » et `sans_photo` au journal.
 """
 
 import base64
@@ -35,6 +37,9 @@ class Carte:
     photo: str  # data URI de la photo d'identité validée, ou ""
     contact_paroisse: list  # [(nom complet du secrétaire, téléphone)]
     fonctions: list  # fonctions en cours, en clair
+    # 17/12/2026 : pour recouper l'identité quand il n'y a pas de photo (jamais la date complète).
+    sexe: str = ""
+    age: str = "inconnu"
 
 
 def libelle_fonction(mandat) -> str:
@@ -107,4 +112,17 @@ def carte_de(matricule: str) -> Carte | None:
         photo=_photo_validee(membre),
         contact_paroisse=contact,
         fonctions=fonctions_en_cours(membre),
+        sexe=membre.get_sexe_display(),
+        age=age_en_annees(membre.date_naissance),
     )
+
+
+def age_en_annees(naissance, aujourdhui=None) -> str:
+    """« 45 ans » (au jour près), ou « inconnu » sans date de naissance."""
+    import datetime
+
+    if naissance is None:
+        return "inconnu"
+    j = aujourdhui or datetime.date.today()
+    ans = j.year - naissance.year - ((j.month, j.day) < (naissance.month, naissance.day))
+    return f"{ans} an{'s' if ans > 1 else ''}"

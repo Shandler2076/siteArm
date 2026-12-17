@@ -46,9 +46,11 @@
         sessionStorage.removeItem("sans-animation");
         if (calme) document.documentElement.classList.add("sans-animation");
         window.addEventListener("pagereveal", function (e) {
-          if (!e.viewTransition || !document.documentElement.classList.contains("sans-animation")) return;
-          e.viewTransition.ready.catch(function () {});  // le refus « transition sautée » est voulu
-          e.viewTransition.skipTransition();
+          if (!e.viewTransition) return;
+          // Une transition sautée ou interrompue (écran qui tourne, clavier) n'est pas une erreur.
+          e.viewTransition.ready.catch(function () {});
+          e.viewTransition.finished.catch(function () {});
+          if (document.documentElement.classList.contains("sans-animation")) e.viewTransition.skipTransition();
         });
       } catch (erreur) { /* navigateur ancien : animations normales */ }
     }());

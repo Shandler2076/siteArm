@@ -14,6 +14,14 @@
   </form>
   {% if introuvable %}<p class="message message--error">Aucun membre ne porte ce matricule. Vérifiez-le auprès de la personne.</p>{% endif %}
   {% if carte %}
+  {% if not carte.photo %}
+  <div class="message message--error alerte-identite" role="alert">
+    <p><strong>Identité NON confirmée par photo</strong> : ce membre n'a pas encore de photo validée.
+      Une personne peut avoir donné le matricule de quelqu'un d'autre.</p>
+    <p>Avant de lui accorder un droit, appelez le Secrétaire de sa paroisse (contact ci-dessous) et
+      comparez le sexe et l'âge avec la personne présente.</p>
+  </div>
+  {% endif %}
   <div class="carte-identite">
     <div class="carte-identite__portrait">
       {% if carte.photo %}<a href="{{ carte.photo }}" data-agrandir title="Voir en grand"><img src="{{ carte.photo }}" alt="Photo d'identité"></a>{% else %}<div class="carte-identite__sans-photo">Photo à venir</div>{% endif %}
@@ -23,6 +31,8 @@
       <p class="matricule">{{ carte.matricule }}</p>
       <h2>{{ carte.nom_complet }}</h2>
       <dl class="fiche">
+        <dt>Sexe</dt><dd>{{ carte.sexe }}</dd>
+        <dt>Âge</dt><dd>{{ carte.age }}</dd>
         <dt>Statut</dt><dd>{{ carte.statut }}</dd>
         <dt>Catégorie</dt><dd>{{ carte.categorie }}</dd>
         <dt>Paroisse</dt><dd>{{ carte.paroisse }}</dd>

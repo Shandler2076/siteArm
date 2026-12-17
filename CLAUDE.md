@@ -82,7 +82,10 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
 - Notifications : liens par `notifications/services.py::resoudre_lien` (« membre:<matricule> » selon
   les droits) ; clic = lue (`/notifications/<pk>/`).
 - Vérifier un membre hors périmètre : Chef et Secrétaire seulement (`perimetre.unites_verification`),
-  matricule exact, motif journalisé, carte réduite (`membres/verification.py`).
+  matricule exact, motif journalisé, carte réduite (`membres/verification.py`) ; sexe et âge
+  (`age_en_annees`, jamais la date) ; sans photo validée : alerte « Identité NON confirmée par
+  photo » + `sans_photo` au journal (17/12/2026). Relances : tuile « Ma photo d'identité »
+  (`comptes/tableau.py::_rappel_photo`) et filtre `?sans_photo=1` dans `bureaux:membres`.
 - Événements par blocs (20/11/2026, `apps/evenements/blocs.py`) : bureau d'organisation
   (`Evenement.postes_bureau`, `Convocation.poste`, un titulaire par poste), supervision, sections
   (`Role.CHEF_SECTION` unique, `TRAVAILLEUR`), participants (sans section), invitations d'honneur ;
@@ -162,7 +165,11 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
 - Photo d'identité (16/12/2026) : cadrage par le membre (`site.js::cadreurPhoto`, champ caché
   `cadrage` « g,h,l,ht » en fractions, découpe dans `images.py::verifier_et_preparer_photo`,
   minimum 240 × 300 px) ; clic = visionneuse (`a[data-agrandir]`, `<dialog class="visionneuse">`),
-  sans élargir les droits (`views_fichiers.photo`). Accueil : titres des blocs centrés et soulignés,
+  droits (`views_fichiers.photo`) : le membre, le BN, et depuis le 17/12/2026 les bureaux pour la
+  photo VALIDÉE de leur périmètre (`_bureau_voit` → `perimetre.peut_voir_membre` ; vignettes dans
+  la recherche `bureaux/membres.html`, photo cliquable en tête du profil trouvé, tous onglets :
+  `membres/_entete_profil.html`, inclus par `bureaux/fiche_membre.html` et `membres/bn_fiche.html`). Le cadre peut déborder de la photo
+  (centre sur la photo, ≤ 2× ; blanc ajouté ; flèches et +/− en plus du glisser). Accueil : titres des blocs centrés et soulignés,
   pied centré.
 - Avatar et « Mon profil » (17/12/2026) : `composants/avatar.html` (en-tête + tête du menu,
   contexte `mon_avatar` dans `bureaux/context_processors.py` : photo validée sinon silhouette) ;

@@ -113,8 +113,10 @@ par identifiant (matricule) et mot de passe personnel.
    aux paroisses, circuits et régions.
 8. **Vérifier l'identité d'un membre** hors du périmètre d'un bureau (membre en visite, faute
    commise) : seulement le Chef et le Secrétaire d'un bureau, par le matricule exact, avec un motif
-   inscrit au journal, sur une carte réduite (photo, grade, nom, statut, paroisse). Ni téléphone, ni
-   adresse, ni NPI, ni photo du CIP.
+   inscrit au journal, sur une carte réduite (photo, grade, nom, sexe, âge en années, statut,
+   paroisse). Ni téléphone, ni adresse, ni date de naissance, ni NPI, ni photo du CIP. Le sexe et
+   l'âge (depuis le 17/12/2026) permettent de recouper l'identité d'un membre qui n'a pas encore
+   de photo validée ; la carte signale alors « Identité non confirmée par photo ».
 
 9. **Échanger le courrier officiel** entre les bureaux et avec les membres (courriers et
    communiqués numérotés, signés par le Président ou le Chef, ou pour ordre par le Secrétaire),
@@ -187,7 +189,7 @@ publicitaire ou de mesure d'audience.
 | Destinataire | Données accessibles | Justification |
 |---|---|---|
 | Le membre lui-même | Toute sa fiche | Droit d'accès |
-| Bureaux de paroisse, de circuit et de région (titulaires d'une fonction de gestion) | Fiches des membres de leur seul périmètre, **sans la photo du CIP** | Organisation locale du mouvement |
+| Bureaux de paroisse, de circuit et de région (titulaires d'une fonction de gestion) | Fiches des membres de leur seul périmètre, avec la photo d'identité **validée** (depuis le 17/12/2026, pour reconnaître le membre dans la recherche), **sans la photo du CIP** | Organisation locale du mouvement |
 | Bureau National de Commandement (titulaires d'une fonction nationale de gestion) | Toutes les fiches | Direction du mouvement |
 | Mainteneur du site | Accès technique, pour le fonctionnement et la maintenance | Maintenance, sous l'autorité du BNC |
 | Hébergeur (sous-traitant) | Stockage technique, sans exploitation des données | Hébergement |
