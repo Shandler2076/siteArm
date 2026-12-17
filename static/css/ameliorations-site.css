@@ -153,7 +153,6 @@ a[data-agrandir] { display: inline-block; cursor: zoom-in; }
   cursor: pointer;
 }
 .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
-.avatar svg { width: 100%; height: 100%; fill: #8C99AD; }
 .avatar:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
 .menu__qui { display: flex; align-items: center; gap: 10px; }
 .menu__qui > div { min-width: 0; }

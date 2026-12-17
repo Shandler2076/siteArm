@@ -497,7 +497,7 @@ def test_nombre_de_requetes_stable_avec_beaucoup_de_destinataires(
         nouveau_membre(bn["P1"], f"Membre{i}")
     s.transmettre_aux_membres(c, Unite(Niveau.PAROISSE, bn["P1"]), par=bn["sec_p1"].compte)
     m1 = _client(bn["m1"])
-    with django_assert_max_num_queries(40):
+    with django_assert_max_num_queries(42):  # + avatar du membre connecté (17/12/2026)
         assert m1.get(f"/courrier/c/{c.pk}/").status_code == 200
 
 
