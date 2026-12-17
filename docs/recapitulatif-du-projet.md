@@ -142,6 +142,10 @@ neuve**.
 - Journal de toutes les opérations sensibles, non modifiable.
 - Secrets (clé du site, mot de passe de la base) uniquement dans le fichier `.env` du serveur, jamais
   sur GitHub.
+- Diagnostic à chaque lot de modifications (`docs/diagnostics/`). Lot du 17/12/2026 : 5 vérifications
+  de membres par jour et par compte, pages sensibles jamais gardées par le navigateur, journal
+  technique et alerte par e-mail, page « Santé du site » du BNC (sauvegarde, sécurité, fiches
+  incomplètes) et résumé du lundi.
 
 ## 6. Sauvegarder et changer d'ordinateur
 
@@ -157,6 +161,10 @@ Pour avoir **en plus une copie complète sur une clé USB ou un disque dur** :
 
 Le fichier est **chiffré** : code complet avec son historique, données, photos et réglages. Sans la
 phrase de passe, personne ne peut l'ouvrir. Détail et restauration : guide de maintenance, § 20.
+
+Sur le vrai serveur, la sauvegarde est **automatique chaque nuit** (chiffrée avec la clé du BNC,
+copiée chez un second prestataire, gardée 30 jours) et un essai de restauration se fait chaque mois
+sur l'ordinateur du BNC : guide de maintenance, § 26, et `deploiement/serveur/`.
 
 À garder aussi, **sur papier ou dans un gestionnaire de mots de passe** (jamais dans un message) :
 les accès GitHub, alwaysdata (administration et SSH), la base PostgreSQL, le compte technique du site,

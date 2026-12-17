@@ -442,3 +442,71 @@ base neuve : mêmes nombres de membres et d'entrées du journal).
   - Quittances : `Q<année>-<n°>`.
 - **Démo** : `peupler_demo` crée aussi des cotisations spéciales, quelques paiements simulés et des
   numéros fictifs.
+
+
+## 26. Vrai serveur : sauvegarde automatique, surveillance, santé du site (17 décembre 2026)
+
+Les réglages ci-dessous valent chez **tout hébergeur Linux** (serveur privé ou hébergement géré
+avec accès SSH) ; ils ne dépendent pas de l'offre gratuite du site d'essai. Fichiers :
+`deploiement/serveur/` (voir son `LISEZMOI.md`).
+
+### Faire tourner le site
+- `gunicorn.conf.py` : au moins 3 processus (2 par cœur + 1), délai 60 s, processus renouvelés
+  après ~1 000 requêtes. Mesure du 17/12/2026 avec 10 158 membres fictifs : liste nationale en
+  PDF 4 s, statistiques 2,4 s, Excel 0,7 s : un gros export n'occupe qu'un processus quelques
+  secondes, pas besoin de tâche de fond.
+- `siteArm.service` (systemd, durci : écriture seulement dans `prive/` et `journaux/`) et
+  `nginx-siteArm.conf` (HTTPS, limite d'envoi 64 Mo, rafales limitées sur `/connexion/` ;
+  mettre `DJANGO_DERRIERE_RELAIS=True`).
+- `crontab.exemple` : sauvegarde à 02 h 30, `taches_quotidiennes` à 06 h 10 (le lundi, en plus,
+  le résumé de sécurité au BNC).
+
+### Tâches quotidiennes
+`python manage.py taches_quotidiennes` lance tout : échéances des mandats, fin des sanctions,
+rappels de cotisations, courriers abandonnés et programmés, **entretien** (sessions expirées,
+traces de connexion de plus de 90 jours) ; le lundi, `resume_securite`. Une tâche en échec
+n'empêche pas les autres ; la commande finit en erreur (e-mail de cron) et l'écrit au journal
+technique.
+
+### Sauvegarde automatique (chaque nuit)
+1. **Une seule fois, sur l'ordinateur du BNC** (pas sur le serveur) : créer la paire de clés
+   (`gpg --full-generate-key`, RSA 4096 ou ed25519/cv25519, phrase de passe solide) ; exporter la
+   **clé publique** (`gpg --armor --export ADRESSE > cle-sauvegarde-bnc.asc`) ; garder la clé
+   **privée** et sa phrase hors du serveur (deux copies : clé USB au BNC + coffre). Sans elle,
+   aucune sauvegarde ne peut être ouverte.
+2. Sur le serveur : copier `cle-sauvegarde-bnc.asc`, régler dans `.env`
+   `CLE_PUBLIQUE_SAUVEGARDE`, `DESTINATION_SAUVEGARDES`, `COPIE_DISTANTE` (destination **rclone**
+   chez un second prestataire : stockage objet S3, B2, SFTP… ; `rclone config` une fois),
+   `JOURS_GARDER=30`, et `DJANGO_ETAT_SAUVEGARDE=<DESTINATION_SAUVEGARDES>/derniere-sauvegarde.txt`.
+3. `deploiement/serveur/sauvegarde_nocturne.sh` : sauvegarde complète (code, données, base
+   PostgreSQL relue par `pg_restore --list`, fichiers privés, `.env`), chiffrée pour la clé du
+   BNC, contrôlée, copiée hors de l'hébergeur, anciennes copies effacées (ici et là-bas).
+4. **Chaque mois**, sur l'ordinateur du BNC : télécharger la dernière copie et lancer
+   `bash deploiement/serveur/essai_restauration.sh fichier.tar.gz.gpg` (déchiffre, réinstalle le
+   code de la sauvegarde, restaure dans une base jetable, affiche les nombres de membres,
+   d'entrées du journal et de photos) ; comparer avec le site. Essayé le 17/12/2026 sur la copie
+   de démonstration (158 membres, 904 entrées du journal : identiques).
+5. La page **Santé du site** et le résumé du lundi signalent une sauvegarde de plus de 36 heures.
+
+La sauvegarde faite à la main (§ 20) reste possible : `deploiement/serveur/sauvegarder.sh`
+(phrase de passe), ou `deploiement/alwaysdata/sauvegarder.sh` sur le site d'essai.
+
+### Surveillance
+- `DJANGO_ADMINS="Nom <adresse>"` : e-mail à chaque erreur 500 (préfixe « [Armée du Salut —
+  site] »). `DJANGO_DOSSIER_JOURNAUX` : fichier `site.log` tournant (10 × 5 Mo) ; sinon la sortie
+  console (journalctl). Jamais de mot de passe ni de contenu de formulaire.
+- **Administration → Santé du site** (BNC) : dernière sauvegarde ; échecs de connexion, comptes
+  bloqués, adresses les plus insistantes, vérifications de membres par compte et refus (7 jours) ;
+  fiches des membres actifs sans photo validée, sans date de naissance, sans téléphone, sans
+  paroisse actuelle (national et par région ; chaque nombre ouvre la liste filtrée
+  `?manque=…`) ; doublons probables (même nom, prénoms et date de naissance).
+
+### Sécurité ajoutée
+- « Vérifier un membre » : 5 matricules différents par compte et par jour
+  (`DJANGO_LIMITE_VERIFICATIONS_JOUR`) ; au-delà, refus, journal (`verification_refusee`) et
+  alerte au BNC une fois par jour.
+- Pages des fiches, de la carte de vérification et du profil : `no-store` ; autres pages
+  connectées : `private, no-cache` ; déconnexion : `Clear-Site-Data: "cache"`
+  (`securite/envois.py::PAGES_SENSIBLES`).
+- Vignettes : miniature 128 × 160 faite à la validation (`/membres/photos/<pk>/miniature/`,
+  mêmes droits que la photo, cache privé 1 h + ETag).

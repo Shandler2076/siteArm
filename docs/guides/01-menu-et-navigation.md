@@ -26,7 +26,7 @@ De haut en bas :
 | **Cotisations** | Cotisations mensuelles, parts reçues, trésorerie du bureau ; au national : cotisations spéciales, reversements mensuels |
 | **Courrier** | Nouveau courrier, courrier reçu, courriers envoyés ; « En correction » et « Abandonnés » seulement s'il y en a ; courriers à signer, ma signature |
 | **Événements** | Événements nationaux (BN), avis des membres |
-| **Administration** (BN) | Bureaux et droits (actions à valider, installer un bureau, bureaux en place, fonctions et droits, mandats à corriger ou à échéance, déléguer une validation — guide 14), publications (photos de l'accueil, informations — guide 15), journal, réglages (cotisations, numéros des trésoriers, registre des courriers, clavier goun) |
+| **Administration** (BN) | Bureaux et droits (actions à valider, installer un bureau, bureaux en place, fonctions et droits, mandats à corriger ou à échéance, déléguer une validation — guide 14), publications (photos de l'accueil, informations — guide 15), santé du site (sauvegarde, sécurité de la semaine, fiches incomplètes), journal, réglages (cotisations, numéros des trésoriers, registre des courriers, clavier goun) |
 | **Mon espace** | Ma fiche et mon parcours, mes demandes (si une demande vous concerne), ma photo, mes coordonnées, mes cotisations, payer (mobile money), mes événements, mes courriers, comment faire… |
 
 5. **Paramètres** (engrenage) : le **thème du site** (clair, automatique, sombre, contraste
