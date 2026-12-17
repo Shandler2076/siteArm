@@ -184,3 +184,18 @@ def test_accueil_titres_centres_et_soulignes_pied_centre():
     assert "text-align: center" in pied
     liens = re.search(r"\.pied ul \{[^}]*\}", css).group(0)
     assert "justify-content: center" in liens
+
+
+def test_theme_reapplique_au_retour_et_retour_apres_choix(client):
+    """17/12/2026 : au retour arrière, la page reprend le thème choisi (cache du navigateur) ;
+    dans « Paramètres », le choix du thème ramène à la page d'où l'on venait."""
+    from pathlib import Path
+
+    from django.conf import settings
+
+    base = (Path(settings.BASE_DIR) / "templates/base.html").read_text()
+    assert 'addEventListener("pageshow"' in base.split("theme-site")[1].split("</script>")[0]
+    param = (Path(settings.BASE_DIR) / "templates/comptes/parametres.html").read_text()
+    assert '<select id="theme-selection" data-retour-apres-choix>' in param
+    js = (Path(settings.BASE_DIR) / "static/js/site.js").read_text()
+    assert "retourApresChoix" in js

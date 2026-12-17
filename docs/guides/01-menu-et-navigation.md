@@ -68,6 +68,11 @@ visibles.
   formulaire ».
 - Les animations ne se rejouent pas quand vous revenez en arrière, et le menu garde sa position.
 
+## Changer le thème
+Dans **Paramètres**, le thème choisi s'applique aussitôt à tout le site, puis le site vous ramène
+seul à la page d'où vous veniez (déjà au nouveau thème). Les pages reprises par le bouton
+« précédent » du navigateur prennent aussi le nouveau thème (17/12/2026).
+
 ## Se connecter (depuis le 16/12/2026)
 - Dans « Identifiant », tapez **seulement les chiffres** de votre matricule : les tirets et
   « AS » s'ajoutent tout seuls (2015 01 0157 → 2015-01AS-0157).

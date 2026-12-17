@@ -1,7 +1,10 @@
 <nav class="menu" id="menu" aria-label="Menu principal">
   <div class="menu__qui">
+    {% include "composants/avatar.html" %}
+    <div>
     <strong>{{ user.nom_affiche|default:user.identifiant }}</strong>
     {% for f in mes_fonctions %}<span>{{ f }}</span>{% empty %}<span>{% if user.membre %}Membre simple{% else %}Compte technique{% endif %}</span>{% endfor %}
+    </div>
   </div>
   {# Refonte du 15/12/2026 : Ma page, recherche, « À faire », six rubriques avec icônes. #}
   <a class="menu__accueil{% if page_accueil %} actif{% endif %}" href="{% url 'accueil' %}"{% if page_accueil %} aria-current="page"{% endif %}>{% include "composants/icone.html" with nom="accueil" %}<span>Ma page</span></a>

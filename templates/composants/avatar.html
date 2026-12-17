@@ -1,0 +1,2 @@
+{# Avatar du membre connecté (17/12/2026) : photo validée, sinon silhouette par défaut. #}
+<a class="avatar{% if not mon_avatar.photo %} avatar--defaut{% endif %}" href="{{ mon_avatar.lien }}" aria-label="Mon profil" title="Mon profil">{% if mon_avatar.photo %}<img src="{{ mon_avatar.photo }}" alt="">{% else %}<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15" r="7.5"/><path d="M5 37c1.5-8 7.5-12.5 15-12.5S33.5 29 35 37z"/></svg>{% endif %}</a>

@@ -37,6 +37,23 @@ def ma_fiche(request):
 
 
 @login_required
+def mon_profil(request):
+    """« Mon profil » (17/12/2026), ouvert par l'avatar : l'essentiel et de quoi changer sa
+    photo. Seulement le membre connecté ; jamais le NPI."""
+    membre = membre_de(request)
+    return render(
+        request,
+        "membres/mon_profil.html",
+        {
+            "membre": membre,
+            "photo": membre.photo_acceptee,
+            "photo_en_attente": membre.photos.filter(etat=EtatPhoto.EN_ATTENTE).exists(),
+            "affectation": membre.affectation_actuelle,
+        },
+    )
+
+
+@login_required
 def mes_coordonnees(request):
     membre = membre_de(request)
     form = FormulaireCoordonnees(request.POST or None, instance=membre)

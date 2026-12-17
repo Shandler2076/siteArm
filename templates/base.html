@@ -17,14 +17,20 @@
   <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/logo-armee-du-salut.png' %}">
   <script nonce="{{ request.csp_nonce }}">
     (function () {
-      try {
-        var theme = window.localStorage.getItem("theme-site");
-        if (["auto", "clair", "sombre", "contraste", "sepia"].indexOf(theme) !== -1) {
-          document.documentElement.dataset.theme = theme;
+      function appliquer() {
+        try {
+          var theme = window.localStorage.getItem("theme-site");
+          if (["auto", "clair", "sombre", "contraste", "sepia"].indexOf(theme) !== -1) {
+            document.documentElement.dataset.theme = theme;
+          }
+        } catch (erreur) {
+          console.error("La préférence de thème enregistrée est inaccessible.", erreur);
         }
-      } catch (erreur) {
-        console.error("La préférence de thème enregistrée est inaccessible.", erreur);
       }
+      appliquer();
+      /* 17/12/2026 : une page reprise du cache au retour arrière gardait l'ancien thème. */
+      window.addEventListener("pageshow", appliquer);
+      window.addEventListener("storage", function (e) { if (e.key === "theme-site") appliquer(); });
     }());
   </script>
   <script nonce="{{ request.csp_nonce }}">
@@ -96,6 +102,7 @@
     {% endif %}
     {% if user.is_authenticated %}
       <div class="entete__actions">
+        {% include "composants/avatar.html" %}
         <a class="cloche" href="{% url 'notifications:liste' %}" aria-label="Notifications">🔔{% if notifications_non_lues %}<span class="cloche__nombre">{{ notifications_non_lues }}</span>{% endif %}</a>
         <form method="post" action="{% url 'deconnexion' %}">
           {% csrf_token %}

@@ -296,8 +296,12 @@
     if (!selecteur) return;
     var conteneur = selecteur.closest(".selecteur-theme") || selecteur.parentNode;
     var themes = ["auto", "clair", "sombre", "contraste", "sepia"];
-    var theme = document.documentElement.dataset.theme || "clair";
-    selecteur.value = themes.indexOf(theme) !== -1 ? theme : "clair";
+    function afficher() {
+      var theme = document.documentElement.dataset.theme || "clair";
+      selecteur.value = themes.indexOf(theme) !== -1 ? theme : "clair";
+    }
+    afficher();
+    window.addEventListener("pageshow", afficher);
     conteneur.hidden = false;
     selecteur.addEventListener("change", function () {
       document.documentElement.dataset.theme = selecteur.value;
@@ -306,6 +310,7 @@
       } catch (erreur) {
         console.error("La préférence de thème n’a pas pu être mémorisée.", erreur);
       }
+      if ("retourApresChoix" in selecteur.dataset) retourApresChoix(selecteur);
     });
   }
 
@@ -473,6 +478,17 @@
     if (cible) { lien.href = cible.url; lien.dataset.fil = "1"; } else { delete lien.dataset.fil; }
     var nom = cible ? cible.titre : lien.dataset.parentTitre;
     if (nom) lien.textContent = "← Retour : " + nom;
+  }
+  /* 17/12/2026 : un réglage qui s'applique tout de suite (le thème) ramène seul à la page
+     d'où l'on venait, déjà au nouveau thème ; plus besoin d'appuyer sur « Retour ». */
+  function retourApresChoix(champ) {
+    var texte = champ.options[champ.selectedIndex].text;
+    attendre("Thème « " + texte + " » appliqué. Retour à la page précédente…", true);
+    clearTimeout(champ.minuteurRetour);
+    champ.minuteurRetour = setTimeout(function () {
+      var lien = document.querySelector('a.retour[data-action="retour"]');
+      if (lien) lien.click(); else window.location.assign("/");
+    }, 900);
   }
   function retourner(e, lien) {
     if (!lien.dataset.fil) return;  // pas de fil : le lien mène à la page parente

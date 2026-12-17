@@ -164,6 +164,11 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
   minimum 240 × 300 px) ; clic = visionneuse (`a[data-agrandir]`, `<dialog class="visionneuse">`),
   sans élargir les droits (`views_fichiers.photo`). Accueil : titres des blocs centrés et soulignés,
   pied centré.
+- Avatar et « Mon profil » (17/12/2026) : `composants/avatar.html` (en-tête + tête du menu,
+  contexte `mon_avatar` dans `bureaux/context_processors.py` : photo validée sinon silhouette) ;
+  clic → `/membres/mon-profil/` (`views_membre.mon_profil`, jamais le NPI ; compte sans membre →
+  Paramètres). Thème : réappliqué au `pageshow` (`base.html`) ; dans Paramètres, choix =
+  retour automatique (`site.js::retourApresChoix`, `data-retour-apres-choix`).
 - Catégories : exclusives ; pas de signalement « catégorie » ; `statuts.admettre_comme_actif`
   (sympathisant → actif, BNC) et `corriger_categorie` (BN).
 
