@@ -332,6 +332,8 @@ def construire_menu(request) -> list[Groupe]:
     if deux_cles._a_la_fonction(user, "Président"):
         bureaux.append(Lien("Déléguer une validation", reverse("bureaux:bn_delegations")))
     controle = []
+    if gestion_bn:
+        controle.append(Lien("Santé du site", reverse("securite:sante")))
     if user.has_perm("journal.voir"):
         controle.append(Lien("Journal", reverse("journal:liste")))
     if user.is_superuser:

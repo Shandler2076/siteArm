@@ -1,0 +1,24 @@
+# Service systemd du site (serveur Linux). Copier dans /etc/systemd/system/siteArm.service,
+# adapter User, WorkingDirectory et les chemins, puis :
+#   systemctl daemon-reload && systemctl enable --now siteArm
+[Unit]
+Description=Site de gestion des membres — Armée du Salut du Bénin
+After=network.target postgresql.service
+
+[Service]
+User=siteArm
+Group=siteArm
+WorkingDirectory=/srv/siteArm
+# Réglages secrets dans /srv/siteArm/.env (lu par le site lui-même, droits 600).
+ExecStart=/srv/siteArm/venv/bin/gunicorn -c deploiement/serveur/gunicorn.conf.py config.wsgi
+Restart=on-failure
+RestartSec=5
+# Durcissement : le site n'écrit que dans ses dossiers de fichiers privés et de journaux.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/siteArm/prive /srv/siteArm/journaux
+
+[Install]
+WantedBy=multi-user.target

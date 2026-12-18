@@ -17,7 +17,14 @@ from apps.bureaux.perimetre import (
     unites_gerees,
     unites_verification,
 )
-from apps.membres.verification import MOTIFS, carte_de
+from apps.membres.verification import (
+    MOTIFS,
+    carte_de,
+    cle_verification,
+    refuser_verification,
+    verification_permise,
+    verifications_restantes,
+)
 
 CLE_VERIFICATION = "verification_membre"
 DUREE_RESULTAT = 10 * 60  # secondes
@@ -40,13 +47,16 @@ def membres(request, cle):
     q = (request.GET.get("q") or "").strip()
     if q:
         qs = qs.filter(Q(matricule__icontains=q) | Q(nom__icontains=q) | Q(prenoms__icontains=q))
-    from apps.membres.models import EtatPhoto
+    from apps.bureaux.qualite import MANQUES, filtrer_manque
 
-    # 17/12/2026 : repérer les membres sans photo validée, pour les relancer.
-    sans_photo_qs = membres_visibles(unite).exclude(photos__etat=EtatPhoto.ACCEPTEE)
-    sans_photo = request.GET.get("sans_photo") == "1"
-    if sans_photo:
-        qs = qs.exclude(photos__etat=EtatPhoto.ACCEPTEE)
+    # 17/12/2026 : repérer les fiches incomplètes (photo, date de naissance…) pour les relancer.
+    # « sans_photo=1 » (premier lien) = « manque=photo ».
+    manque = "photo" if request.GET.get("sans_photo") == "1" else request.GET.get("manque", "")
+    if manque not in MANQUES:
+        manque = ""
+    if manque:
+        qs = filtrer_manque(qs, manque)
+    nb_sans_photo = filtrer_manque(membres_visibles(unite), "photo").count()
     from django.db.models import Prefetch
 
     from apps.membres.models import EtatPhoto, PhotoIdentite
@@ -67,8 +77,9 @@ def membres(request, cle):
             "unite": unite,
             "page": page,
             "q": q,
-            "sans_photo": sans_photo,
-            "nb_sans_photo": sans_photo_qs.count(),
+            "manque": manque,
+            "libelle_manque": MANQUES.get(manque, ""),
+            "nb_sans_photo": nb_sans_photo,
         },
     )
 
@@ -131,12 +142,22 @@ def reinitialiser(request, cle, matricule):
 
 class VerifierForm(forms.Form):
     matricule = forms.CharField(
-        label="Matricule exact", max_length=20, help_text="Ex. 2015-01AS-0157 (pas de nom)."
+        label="Matricule exact",
+        max_length=20,
+        help_text="Tapez les chiffres : 2015010157 devient 2015-01AS-0157 (pas de nom).",
+        widget=forms.TextInput(
+            attrs={"data-format": "matricule", "inputmode": "numeric", "autocomplete": "off"}
+        ),
     )
     motif = forms.ChoiceField(
         label="Motif de la vérification", choices=[("", "— Choisir —"), *MOTIFS]
     )
     precision = forms.CharField(label="Précision du motif", max_length=200, required=False)
+
+    def clean_matricule(self):
+        from apps.comptes.models import normaliser_identifiant
+
+        return normaliser_identifiant(self.cleaned_data["matricule"])
 
     def clean(self):
         d = super().clean()
@@ -155,13 +176,17 @@ def verifier(request):
     if not unites:
         raise PermissionDenied
     form = VerifierForm(request.POST or None)
-    carte, introuvable = None, False
+    carte, introuvable, refus = None, False, False
     if request.method == "POST" and form.is_valid():
         from apps.journal.models import VERIFICATION_MEMBRE
         from apps.journal.services import journaliser
 
         d = form.cleaned_data
         carte = carte_de(d["matricule"])
+        if not verification_permise(request.user, cle_verification(d["matricule"], carte)):
+            refuser_verification(request.user, unite=unites[0].cle, saisi=d["matricule"])
+            request.session[CLE_VERIFICATION] = {"refus": True, "a": time.time()}
+            return redirect(request.path)
         details = {"motif": d["motif"], "precision": d.get("precision", "").strip()}
         if carte is None:
             details["saisi"] = d["matricule"][:20]
@@ -178,10 +203,23 @@ def verifier(request):
     if request.method == "GET":
         dernier = request.session.get(CLE_VERIFICATION)
         if dernier and time.time() - dernier.get("a", 0) < DUREE_RESULTAT:
-            carte = carte_de(dernier["matricule"]) if dernier["matricule"] else None
-            introuvable = carte is None
+            if dernier.get("refus"):
+                refus = True
+                del request.session[CLE_VERIFICATION]  # message affiché une seule fois
+            else:
+                carte = carte_de(dernier["matricule"]) if dernier["matricule"] else None
+                introuvable = carte is None
+    from django.conf import settings
+
     return render(
         request,
         "bureaux/verifier.html",
-        {"form": form, "carte": carte, "introuvable": introuvable},
+        {
+            "form": form,
+            "carte": carte,
+            "introuvable": introuvable,
+            "refus": refus,
+            "restantes": verifications_restantes(request.user),
+            "limite": settings.LIMITE_VERIFICATIONS_JOUR,
+        },
     )

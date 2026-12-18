@@ -6,7 +6,13 @@ from apps.organisation.widgets import ListeAvecRecherche
 
 
 class NouvelleMutationForm(forms.Form):
-    matricule = forms.CharField(label="Matricule du membre", max_length=20)
+    matricule = forms.CharField(
+        label="Matricule du membre",
+        max_length=20,
+        widget=forms.TextInput(
+            attrs={"data-format": "matricule", "inputmode": "numeric", "autocomplete": "off"}
+        ),
+    )
     paroisse_arrivee = forms.ModelChoiceField(
         label="Paroisse d'arrivée",
         queryset=Paroisse.objects.filter(active=True).order_by("nom"),
@@ -14,6 +20,11 @@ class NouvelleMutationForm(forms.Form):
         widget=ListeAvecRecherche,
     )
     motif = forms.CharField(label="Motif (facultatif)", max_length=300, required=False)
+
+    def clean_matricule(self):
+        from apps.comptes.models import normaliser_identifiant
+
+        return normaliser_identifiant(self.cleaned_data["matricule"])
 
     def __init__(self, *args, national: bool = False, **kwargs):
         super().__init__(*args, **kwargs)

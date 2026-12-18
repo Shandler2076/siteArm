@@ -243,6 +243,11 @@ class EtatPhoto(models.TextChoices):
 class PhotoIdentite(models.Model):
     membre = models.ForeignKey(Membre, on_delete=models.PROTECT, related_name="photos")
     fichier = models.ImageField("photo", storage=stockage_prive, upload_to="photos/")
+    # Diagnostic du 17/12/2026 (P1) : vignette légère pour les listes et l'avatar, faite à la
+    # validation (ou au premier affichage pour les photos plus anciennes).
+    miniature = models.ImageField(
+        "miniature", storage=stockage_prive, upload_to="photos/miniatures/", blank=True
+    )
     etat = models.CharField(
         "état", max_length=20, choices=EtatPhoto.choices, default=EtatPhoto.EN_ATTENTE
     )

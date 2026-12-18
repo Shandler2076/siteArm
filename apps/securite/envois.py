@@ -60,6 +60,37 @@ class EntetesDeSecurite:
 
         request.csp_nonce = secrets.token_urlsafe(18)
         reponse = self.get_response(request)
+        _cache(request, reponse)
         reponse.headers.setdefault("Permissions-Policy", PERMISSIONS_POLICY)
         reponse.headers.setdefault("Content-Security-Policy", politique_contenus(request.csp_nonce))
         return reponse
+
+
+# --- Cache des pages (diagnostic du 17/12/2026, S3) -------------------------------------------
+# Pages qui montrent l'identité, les coordonnées ou la photo d'un membre : jamais gardées par le
+# navigateur. Les autres pages d'un compte connecté sont gardées mais revérifiées à chaque
+# affichage (le retour arrière reste fluide). À la déconnexion, le cache du site est effacé.
+PAGES_SENSIBLES = frozenset(
+    {
+        "bureaux:verifier",
+        "bureaux:fiche_membre",
+        "membres:bn_fiche",
+        "membres:ma_fiche",
+        "membres:mon_profil",
+        "membres:mes_coordonnees",
+    }
+)
+
+
+def _cache(request, reponse) -> None:
+    correspondance = getattr(request, "resolver_match", None)
+    vue = correspondance.view_name if correspondance else ""
+    if vue == "deconnexion" and request.method == "POST":
+        reponse.headers["Clear-Site-Data"] = '"cache"'
+    utilisateur = getattr(request, "user", None)
+    if not getattr(utilisateur, "is_authenticated", False) or "Cache-Control" in reponse.headers:
+        return
+    if vue in PAGES_SENSIBLES:
+        reponse.headers["Cache-Control"] = "private, no-store, max-age=0"
+    elif reponse.headers.get("Content-Type", "").startswith("text/html"):
+        reponse.headers["Cache-Control"] = "private, no-cache"

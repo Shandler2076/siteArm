@@ -1,0 +1,24 @@
+# Réglages du programme « Récupérer les sauvegardes » (ordinateur du BNC).
+# Copiez ce fichier en « reglages.txt » dans le même dossier, puis complétez.
+# Le mainteneur du site vous donne SERVEUR, UTILISATEUR, DOSSIER_DISTANT et ADRESSE_SITE.
+# AUCUN mot de passe ici : la connexion se fait par la clé créée par installer.ps1.
+
+# Adresse du serveur du site et compte de copie (lecture seule)
+SERVEUR=serveur.exemple.bj
+PORT=22
+UTILISATEUR=bnc-copie
+DOSSIER_DISTANT=/siteArm
+
+# Dossier sur le disque de sauvegarde du BNC (lettre du disque à vérifier dans l'Explorateur)
+DOSSIER_LOCAL=E:\Sauvegardes-siteArm
+
+# Adresse du site (pour signaler « copie reçue »)
+ADRESSE_SITE=https://site.exemple.bj
+
+# Conservation sur le disque : toutes les copies des 30 derniers jours,
+# puis la première copie de chaque mois pendant 12 mois.
+JOURS_GARDER=30
+MOIS_GARDER=12
+
+# Place minimale à garder libre sur le disque (en Go)
+ESPACE_MIN_GO=5

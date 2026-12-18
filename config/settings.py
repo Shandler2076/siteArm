@@ -7,7 +7,7 @@ from pathlib import Path
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 
-from config.env import charger_env
+from config.env import charger_env, configuration_journaux, lire_admins
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 # Fichier .env facultatif (hébergeur) ; les variables d'environnement ont la priorité.
@@ -131,6 +131,9 @@ DERRIERE_RELAIS = _bool("DJANGO_DERRIERE_RELAIS", False)
 AXES_CLIENT_IP_CALLABLE = "apps.comptes.securite.adresse_ip"
 # Recherches d'un membre par matricule (« payer pour », aperçu de mutation) par compte et par jour.
 LIMITE_RECHERCHES_MATRICULE = int(os.environ.get("DJANGO_LIMITE_RECHERCHES_MATRICULE", "30"))
+# « Vérifier un membre » : matricules différents par compte et par jour (diagnostic du 17/12/2026,
+# décision du mainteneur : 5). Au-delà : refus et alerte au Bureau National de Commandement.
+LIMITE_VERIFICATIONS_JOUR = int(os.environ.get("DJANGO_LIMITE_VERIFICATIONS_JOUR", "5"))
 # axes bloque par identifiant (5 échecs). En plus, une adresse IP est bloquée après
 # LIMITE_ECHECS_PAR_IP échecs, tous identifiants confondus : seuil large, car au Bénin beaucoup
 # d'abonnés mobiles (et les cybercafés) partagent une même adresse.
@@ -217,6 +220,18 @@ EMAIL_HOST_PASSWORD = os.environ.get("DJANGO_EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = _bool("DJANGO_EMAIL_USE_TLS", False)
 EMAIL_USE_SSL = _bool("DJANGO_EMAIL_USE_SSL", False)
 EMAIL_TIMEOUT = 10  # secondes : un serveur lent ne bloque pas les pages
+# Journal technique et alertes (diagnostic du 17/12/2026, S4). DJANGO_ADMINS : « Nom <adresse>,
+# … » prévenus par e-mail de chaque erreur 500 ; DJANGO_DOSSIER_JOURNAUX : dossier du fichier
+# tournant site.log (vide = console seulement, ce que lit le gestionnaire de l'hébergeur).
+ADMINS = lire_admins(os.environ.get("DJANGO_ADMINS", ""))
+SERVER_EMAIL = os.environ.get("DJANGO_SERVER_EMAIL", DEFAULT_FROM_EMAIL)
+EMAIL_SUBJECT_PREFIX = "[Armée du Salut — site] "
+# Fichier écrit par chaque sauvegarde (deploiement/serveur/sauvegarder.sh), lu par la page
+# « Santé du site » et le résumé du lundi ; vide = sauvegarde non suivie sur ce serveur.
+FICHIER_ETAT_SAUVEGARDE = os.environ.get("DJANGO_ETAT_SAUVEGARDE", "")
+# Jeton du programme Windows du BNC qui signale « copie reçue » (vide = fonction coupée).
+JETON_COPIE_BNC = os.environ.get("DJANGO_JETON_COPIE_BNC", "")
+LOGGING = configuration_journaux(os.environ.get("DJANGO_DOSSIER_JOURNAUX", ""))
 if DEBUG and not os.environ.get("DJANGO_EMAIL_HOST"):
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 

@@ -36,6 +36,10 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
   par `apps/membres/views_fichiers.py` (404 si pas le droit).
 - Gardien des périmètres : `apps/bureaux/perimetre.py` est le SEUL endroit qui décide qui voit
   quels membres (unites_gerees, membres_visibles, unite_depuis_cle…). Toute nouvelle vue passe par lui.
+  Mandats du compte lus une fois par requête (`mandats_du_compte`, mémo sur l'objet compte, oublié
+  par signal à chaque changement de Mandat/Fonction/Membre) : filtrer cette liste, pas de requête.
+- Cache : `securite/envois.py::PAGES_SENSIBLES` (no-store) ; pages connectées `private, no-cache` ;
+  déconnexion `Clear-Site-Data`. Vignettes : `membres:miniature` (128 × 160, cache privé 1 h).
 - Droits BNC : `apps/bureaux/backends.py::MandatBackend` traduit un mandat national de gestion en
   permissions `membres.gerer_membres` / `membres.voir_cip` (vérifier avec `has_perm`).
 - Notifications : `apps/notifications/services.py::notifier` / `notifier_unite`.
@@ -81,7 +85,9 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
   l'inscription sur le site ; lots : colonne facultative). Bienvenue au nouveau membre sans mot de passe.
 - Notifications : liens par `notifications/services.py::resoudre_lien` (« membre:<matricule> » selon
   les droits) ; clic = lue (`/notifications/<pk>/`).
-- Vérifier un membre hors périmètre : Chef et Secrétaire seulement (`perimetre.unites_verification`),
+- Vérifier un membre hors périmètre : 5 matricules différents/jour/compte (`LIMITE_VERIFICATIONS_JOUR`,
+  `verification.py::verification_permise`, refus `VERIFICATION_REFUSEE` + alerte BNC 1×/jour) ;
+  Chef et Secrétaire seulement (`perimetre.unites_verification`),
   matricule exact, motif journalisé, carte réduite (`membres/verification.py`) ; sexe et âge
   (`age_en_annees`, jamais la date) ; sans photo validée : alerte « Identité NON confirmée par
   photo » + `sans_photo` au journal (17/12/2026). Relances : tuile « Ma photo d'identité »
@@ -138,7 +144,7 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
   (`views_bn.bureaux_en_place`, composition `bn_bureau`). Cotisations : mois dus depuis janvier de
   l'année d'intégration (`cotisations/regles.py::debut_cotisations`), pas depuis l'inscription.
   Événements : « passés » = tenus (convocations envoyées) ; « non aboutis » à part. Menu : lien
-  « Accueil » (`/site/`) et « Ma page » dans Mon espace ; œil dans la case de tout mot de passe (`site.js::voirMotDePasse`, 16/12/2026) ; connexion : on tape les chiffres du matricule, tirets et « AS » ajoutés (`site.js::formatMatricule`, `data-format="matricule"` ; côté serveur `comptes/models.py::normaliser_identifiant`).
+  « Accueil » (`/site/`) et « Ma page » dans Mon espace ; œil dans la case de tout mot de passe (`site.js::voirMotDePasse`, 16/12/2026) ; connexion : on tape les chiffres du matricule, tirets et « AS » ajoutés (`site.js::formatMatricule`, `data-format="matricule"` ; côté serveur `comptes/models.py::normaliser_identifiant`) ; de même (18/12/2026) pour tout champ qui attend un matricule exact : vérifier, demande de mutation, payer pour un autre, installer/pourvoir/remplacer, délégation (test `bureaux/tests/test_saisie_matricule.py`) ; PAS dans les recherches « matricule ou nom ».
 - Publications (15/12/2026, `apps/publications`, `services.py` SEUL point d'écriture) : photos du
   diaporama de l'accueil (`PhotoAccueil`, stockage privé servi par `accueil/photos/<pk>/`, accord
   attesté obligatoire, image nettoyée : EXIF retiré, 1920 px) et espace « Informations » en bas de
@@ -216,6 +222,16 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
 - Sauvegarde complète chiffrée (code en git bundle, dumpdata + pg_dump, fichiers privés, .env ; gpg
   AES-256) : `deploiement/alwaysdata/sauvegarder.sh` ; restauration : `docs/guide-maintenance.md` § 20.
 - Récapitulatif de tout le projet : `docs/recapitulatif-du-projet.md` (+ PDF), à tenir à jour.
+- Vrai serveur (17/12/2026, ne pas régler selon l'offre gratuite) : `deploiement/serveur/` (gunicorn
+  ≥ 3 processus, systemd, nginx, crontab) ; `manage.py taches_quotidiennes` (SEULE liste des tâches
+  du jour, + `entretien` : sessions, traces axes > 90 j ; lundi : `resume_securite`) ; sauvegarde
+  de nuit `sauvegarde_nocturne.sh` (clé PUBLIQUE du BNC, empreinte `.sha256`, 30 j ; rclone facultatif) ; copie au Bénin par le programme Windows du BNC `deploiement/bnc-windows/` (SFTP lecture seule chroot, conservation 30 j + 1/mois 12 mois, accusé `POST /securite/copie-recue/` jeton `DJANGO_JETON_COPIE_BNC` → journal `copie_bnc_recue`, alerte Santé > 8 j : `sante.etat_copie_bnc`) et essai
+  mensuel `essai_restauration.sh` ; `LOGGING`/`ADMINS` (`config/env.py::configuration_journaux`) ;
+  page BNC « Santé du site » (`securite/sante.py`, `/securite/sante/`) ; manques des fiches
+  `bureaux/qualite.py` (`?manque=photo|naissance|telephone|affectation`, actifs seulement).
+- Diagnostic à chaque lot de modifications (demande du mainteneur, 17/12/2026) :
+  `docs/diagnostics/AAAA-MM-JJ-diagnostic.md` — sécurité, lenteur, données, entretien ; mesures
+  (requêtes par page, poids), `check --deploy`, `pip-audit`, `bandit` ; points ouverts repris.
 
 ## Protection des données (APDP)
 - Dossier de demande d'autorisation (traitement + transfert hors Bénin, art. 391) :

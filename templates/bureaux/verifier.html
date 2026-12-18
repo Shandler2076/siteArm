@@ -5,6 +5,9 @@
   <h1>Vérifier un membre</h1>
   <p class="aide">Pour identifier un membre d'une autre paroisse (visite, faute…). Saisissez son
     <strong>matricule exact</strong> et le motif : la consultation est inscrite au journal du Bureau National de Commandement.</p>
+  <p class="aide">Vérifications restantes aujourd'hui : {{ restantes }} sur {{ limite }} (un même
+    matricule revu dans la journée ne compte qu'une fois).</p>
+  {% if refus %}<p class="message message--error" role="alert">Vous avez atteint la limite de {{ limite }} vérifications pour aujourd'hui. Réessayez demain ; en cas d'urgence, appelez le Secrétaire de la paroisse du membre. Le Bureau National de Commandement en est informé.</p>{% endif %}
   <form method="post">{% csrf_token %}
     {% for e in form.non_field_errors %}<p class="message message--error">{{ e }}</p>{% endfor %}
     {% include "evenements/_champ.html" with champ=form.matricule %}

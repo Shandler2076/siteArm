@@ -56,4 +56,13 @@ La fiche papier ne prouve rien à elle seule : en cas de doute, scannez le code,
   indique que la vérification s'est faite sans photo.
 - Pour réduire ces cas : sur « Ma page », un membre sans photo validée voit la tuile « Ma photo
   d'identité — À ajouter » ; dans **Membres** d'un bureau, le lien **« Sans photo validée (N) »**
-  liste les membres de la zone à relancer.
+  liste les membres de la zone à relancer (adresse `?manque=photo` ; aussi `?manque=naissance`,
+  `?manque=telephone`, ouverts depuis la page « Santé du site » du BNC).
+
+## Au plus 5 vérifications par jour (17/12/2026)
+- Chaque compte peut vérifier **5 matricules différents par jour**. Revoir le même matricule
+  dans la journée ne compte qu'une fois. La page affiche « Vérifications restantes aujourd'hui ».
+- Au-delà, la vérification est refusée jusqu'au lendemain ; en cas d'urgence, appelez le
+  Secrétaire de la paroisse du membre. Le refus est inscrit au journal et le Bureau National de
+  Commandement est prévenu (une fois par jour) : c'est la protection contre quelqu'un qui
+  essaierait les matricules les uns après les autres pour recueillir les données de tout le pays.

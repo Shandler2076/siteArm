@@ -104,9 +104,12 @@ def payer_pour(request):
     réduite, nombre de mois ou cotisation spéciale."""
     if _membre(request.user) is None and not _bn(request.user):
         raise Http404
+    from apps.comptes.models import normaliser_identifiant
     from apps.journal.recherches import MESSAGE_LIMITE, chercher
 
-    matricule = (request.POST.get("matricule") or request.GET.get("matricule") or "").strip()
+    matricule = normaliser_identifiant(
+        request.POST.get("matricule") or request.GET.get("matricule") or ""
+    )
     beneficiaire, limite = None, False
     if matricule:
         beneficiaire, limite = chercher(

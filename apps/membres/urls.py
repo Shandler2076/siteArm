@@ -20,6 +20,7 @@ urlpatterns = [
     path("ma-fiche/photo/", views_membre.ma_photo, name="ma_photo"),
     path("ma-fiche/demandes/", mes_demandes, name="mes_demandes"),
     path("photos/<int:pk>/", views_fichiers.photo, name="photo"),
+    path("photos/<int:pk>/miniature/", views_fichiers.miniature, name="miniature"),
     path("<str:matricule>/cip/", views_fichiers.cip, name="cip"),
     path("bn/enregistrer/", views_bn.enregistrer, name="bn_enregistrer"),
     path("bn/photos/", views_bn.photos, name="bn_photos"),

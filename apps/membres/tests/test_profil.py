@@ -34,7 +34,7 @@ def test_avatar_montre_la_photo_validee(client_membre, membre_enregistre):
     p = _photo_acceptee(membre_enregistre.membre)
     html = client_membre.get("/").content.decode()
     assert f'class="avatar" href="{PROFIL}"' in html
-    assert f'<img src="/membres/photos/{p.pk}/"' in html
+    assert f'<img src="/membres/photos/{p.pk}/miniature/"' in html
 
 
 def test_page_profil(client_membre, membre_enregistre):

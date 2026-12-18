@@ -32,7 +32,7 @@ def test_recherche_du_bureau_montre_les_photos(monde):
     p = _photo(monde["m1"])
     c = _client(monde["sec_p1"])
     html = c.get(f"/bureau/paroisse-{monde['P1'].pk}/membres/?q=Adjovi").content.decode()
-    assert f'src="/membres/photos/{p.pk}/"' in html
+    assert f'src="/membres/photos/{p.pk}/miniature/"' in html
     assert 'class="vignette' in html
 
 

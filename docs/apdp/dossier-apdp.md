@@ -217,7 +217,8 @@ Aucune donnée n'est **vendue, louée ou cédée** à des tiers.
 | Fichiers Excel déposés pour l'enregistrement par lots | Supprimés 1 an après la validation du lot (proposition) |
 | Courriers abandonnés (jamais envoyés) et leurs pièces jointes | Effacés automatiquement un mois après l'abandon |
 | Courriers envoyés | Conservés au registre du bureau (archives du mouvement) |
-| Sauvegardes | Rotation automatique de l'hébergeur (environ 30 jours) ; sauvegardes chiffrées du BNC : les 10 dernières |
+| Sauvegardes | Sauvegarde automatique chiffrée chaque nuit (clé du BNC), gardée 30 jours chez l'hébergeur, puis effacée automatiquement ; copie sur le disque du BNC au Bénin : toutes les copies des 30 derniers jours, puis la première de chaque mois pendant 12 mois (effacement automatique au-delà) ; copie facultative chez un second prestataire : 30 jours ; sauvegardes faites à la main : les 10 dernières |
+| Journal technique du serveur (erreurs, adresses IP et identifiants des connexions bloquées) | Fichier tournant limité (10 × 5 Mo), écrasé au fil de l'eau ; traces des essais de connexion effacées après 90 jours ; sessions expirées effacées chaque jour |
 | Demandes de validation (deux clés) : résumé de l'action, y compris le motif et la référence d'une sanction | Gardées comme le journal (5 ans, proposition), pour savoir qui a préparé et qui a validé |
 | Photos de la page d'accueil publique | Tant que l'accord des personnes est maintenu ; retrait sur demande |
 | Informations de la page d'accueil | Jusqu'à leur date de fin ou leur retrait par le Bureau National de Commandement |
@@ -259,15 +260,27 @@ Aucune donnée n'est **vendue, louée ou cédée** à des tiers.
   les coordonnées (téléphone, e-mail, adresse), il ne garde que le **nom** des champs modifiés,
   jamais les valeurs (minimisation).
 - Les essais de connexion échoués sont comptés par identifiant et par **adresse IP**, pour bloquer
-  les tentatives d'intrusion (15 minutes) ; ces traces techniques ne servent qu'à ce blocage.
+  les tentatives d'intrusion (15 minutes) ; ces traces techniques ne servent qu'à ce blocage et à
+  la surveillance du site (page « Santé du site » et résumé hebdomadaire réservés au BNC), et sont
+  effacées après 90 jours.
+- « Vérifier un membre » hors de son périmètre : au plus **5 matricules par jour et par compte** ;
+  au-delà, refus inscrit au journal et alerte au BNC (protection contre la collecte en série).
+- Les pages qui montrent une fiche, une carte de vérification ou une photo ne sont **jamais
+  gardées** par le navigateur, et la déconnexion efface le cache du site (ordinateurs partagés).
 - Ce journal ne peut être **ni modifié ni effacé**, y compris par l'administration technique : la base
   de données elle-même refuse ces opérations.
 
 **Infrastructure**
 
 - Connexion chiffrée (**HTTPS**) sur tout le site.
-- Hébergeur professionnel, sauvegardes quotidiennes, copie hebdomadaire chiffrée chez un second
-  prestataire, test de restauration trimestriel.
+- Hébergeur professionnel ; **sauvegarde automatique chaque nuit**, chiffrée avec la clé publique
+  du BNC (seule la clé privée, gardée hors du serveur par le BNC, permet de l'ouvrir) ; **copie
+  au Bénin sur le disque du BNC** : un programme de l'ordinateur du BNC vient chercher les
+  sauvegardes au moins une fois par semaine par un compte en lecture seule, vérifie chaque copie
+  (empreinte SHA-256) et le signale au site, qui alerte au-delà de 8 jours sans copie ; copie
+  facultative chez un second prestataire [s'il est retenu : nom et pays, à inclure au § 4 s'il est
+  hors du Bénin] ; **essai de restauration chaque mois** sur un ordinateur du BNC.
+- Journal technique des erreurs, avec alerte par e-mail au mainteneur en cas de panne.
 
 **Qualité du logiciel**
 
@@ -312,7 +325,7 @@ depuis le 11 novembre 2026, pour permettre aux responsables de vérifier le fonc
 |---|---|
 | Pays de destination | **France** (Union européenne), hors de la CEDEAO |
 | Destinataire | Hébergeur professionnel [nom définitif à compléter : solution recommandée, alwaysdata (Paris, France)] — sous-traitant, sans exploitation des données |
-| Nature du transfert | Hébergement de l'application et de la base de données (stockage et sauvegardes) ; aucune communication à des tiers |
+| Nature du transfert | Hébergement de l'application et de la base de données (stockage et sauvegardes) ; les sauvegardes chiffrées reviennent au Bénin sur le disque du BNC ; copie facultative chez un second prestataire [s'il est retenu : nom et pays], illisible sans la clé privée du BNC ; aucune communication à des tiers |
 | Données concernées | Toutes les données décrites au § 3.5 |
 | Caractère du transfert | Permanent (hébergement) |
 | Garanties | La France applique le Règlement général sur la protection des données (RGPD) de l'Union européenne ; contrat d'hébergement avec engagements de confidentialité et de sécurité ; chiffrement des échanges (HTTPS) ; accès réservé au responsable du traitement ; [annexe : conditions générales et accord de traitement des données de l'hébergeur] |

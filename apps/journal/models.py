@@ -16,6 +16,8 @@ CONNEXION = "connexion"
 CONNEXION_ECHOUEE = "connexion_echouee"
 CONSULTATION_FICHE = "consultation_fiche"
 VERIFICATION_MEMBRE = "verification_membre"
+VERIFICATION_REFUSEE = "verification_refusee"  # limite du jour atteinte (17/12/2026)
+COPIE_BNC_RECUE = "copie_bnc_recue"  # sauvegarde copiée sur le disque du BNC (18/12/2026)
 REINITIALISATION = "reinitialisation"
 PHOTO_DECISION = "photo_decision"
 ENREGISTREMENT = "enregistrement"
@@ -140,6 +142,8 @@ LIBELLES = {
     CONNEXION_ECHOUEE: "Connexion échouée",
     CONSULTATION_FICHE: "Consultation d'une fiche",
     VERIFICATION_MEMBRE: "Vérification d'un membre (hors périmètre)",
+    VERIFICATION_REFUSEE: "Vérification refusée (limite du jour atteinte)",
+    COPIE_BNC_RECUE: "Sauvegarde copiée sur le disque du BNC",
     RECHERCHE_MATRICULE: "Recherche d'un membre par matricule",
     TITULAIRE_REMPLACE: "Titulaire d'un bureau remplacé ou retiré",
     POSTE_POURVU: "Poste vacant d'un bureau pourvu",

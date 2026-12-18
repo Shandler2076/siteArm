@@ -141,6 +141,10 @@ def photos(request):
                     p.etat, p.motif_refus = EtatPhoto.REFUSEE, motif
                 p.date_decision, p.decide_par = timezone.now(), request.user
                 p.save()
+                if decision == "accepter":
+                    from apps.membres.images import assurer_miniature
+
+                    assurer_miniature(p)
                 journaliser(
                     request.user,
                     journal.PHOTO_DECISION,

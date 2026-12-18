@@ -10,3 +10,6 @@ prive/
 
 # Dossier de travail temporaire (fichiers à intégrer, 15/12/2026) : jamais versionné.
 _integration/
+
+# Journaux techniques du serveur (diagnostic du 17/12/2026)
+journaux/

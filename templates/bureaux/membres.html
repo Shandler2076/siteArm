@@ -6,18 +6,18 @@
   {% include "bureaux/_entete_unite.html" %}
   <form method="get" class="recherche">
     <input type="search" name="q" value="{{ q }}" placeholder="Matricule, nom ou prénoms" aria-label="Rechercher">
-    {% if sans_photo %}<input type="hidden" name="sans_photo" value="1">{% endif %}
+    {% if manque %}<input type="hidden" name="manque" value="{{ manque }}">{% endif %}
     <button type="submit" class="bouton">Rechercher</button>
   </form>
   <p class="aide">{{ page.paginator.count }} membre{{ page.paginator.count|pluralize }}
-    {% if sans_photo %} sans photo validée · <a href="{{ request.path }}">Voir tous les membres</a>
+    {% if manque %} actif{{ page.paginator.count|pluralize }} {{ libelle_manque }} · <a href="{{ request.path }}">Voir tous les membres</a>
     {% elif nb_sans_photo %} · <a href="{{ request.path }}?sans_photo=1">Sans photo validée ({{ nb_sans_photo }})</a>{% endif %}</p>
-  {% if sans_photo %}<p class="aide">Sans photo validée, l'identité d'un membre ne peut pas être confirmée lors d'une vérification : invitez-les à déposer leur photo dans « Mon profil ».</p>{% endif %}
+  {% if manque == "photo" %}<p class="aide">Sans photo validée, l'identité d'un membre ne peut pas être confirmée lors d'une vérification : invitez-les à déposer leur photo dans « Mon profil ».</p>{% endif %}
   <ul class="liste-membres">
     {% for m in page %}
       <li>
         <a href="{% url 'bureaux:fiche_membre' unite.cle m.matricule %}">
-          {% with p=m.photos_validees|first %}{% if p %}<img class="vignette" src="{% url 'membres:photo' p.pk %}" alt="" loading="lazy">{% else %}<img class="vignette vignette--defaut" src="{% static 'img/avatar-defaut.svg' %}" alt="">{% endif %}{% endwith %}
+          {% with p=m.photos_validees|first %}{% if p %}<img class="vignette" src="{% url 'membres:miniature' p.pk %}" alt="" loading="lazy">{% else %}<img class="vignette vignette--defaut" src="{% static 'img/avatar-defaut.svg' %}" alt="">{% endif %}{% endwith %}
           <span class="liste-membres__texte">
           <strong>{{ m.nom_complet }}</strong>
           <span>{{ m.matricule }} · {{ m.get_statut_display }}</span>
@@ -31,9 +31,9 @@
   </ul>
   {% if page.has_other_pages %}
     <nav class="pagination">
-      {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&q={{ q|urlencode }}{% if sans_photo %}&sans_photo=1{% endif %}">← Précédent</a>{% endif %}
+      {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&q={{ q|urlencode }}{% if manque %}&manque={{ manque }}{% endif %}">← Précédent</a>{% endif %}
       <span>Page {{ page.number }} / {{ page.paginator.num_pages }}</span>
-      {% if page.has_next %}<a href="?page={{ page.next_page_number }}&q={{ q|urlencode }}{% if sans_photo %}&sans_photo=1{% endif %}">Suivant →</a>{% endif %}
+      {% if page.has_next %}<a href="?page={{ page.next_page_number }}&q={{ q|urlencode }}{% if manque %}&manque={{ manque }}{% endif %}">Suivant →</a>{% endif %}
     </nav>
   {% endif %}
 </section>
