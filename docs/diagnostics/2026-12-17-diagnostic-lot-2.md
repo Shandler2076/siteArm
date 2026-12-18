@@ -85,6 +85,14 @@ Un Secrétaire qui accueille un groupe en visite (camp, rassemblement) peut atte
 Le réglage `DJANGO_LIMITE_VERIFICATIONS_JOUR` permet de l'ajuster sans modifier le code ; le
 résumé du lundi montre combien de refus ont eu lieu.
 
+### Ajout du 18/12/2026 — saisie simplifiée du matricule
+Partout où un matricule exact est attendu (vérifier un membre, demande de mutation, payer pour un
+autre, installer un bureau, pourvoir, remplacer, déléguer), on tape les chiffres seuls : la case
+ajoute tirets et « AS », et le serveur normalise aussi (`normaliser_identifiant`), même sans
+JavaScript. Sécurité : aucun changement des droits ni des limites (la normalisation a lieu avant
+le contrôle et le comptage des 5 vérifications par jour). Les recherches « matricule ou nom »
+restent libres pour ne pas casser la recherche par numéro partiel.
+
 ### Restent ouverts du premier diagnostic
 Aucun. Le PDF du dossier APDP est à régénérer après le choix du prestataire de sauvegarde.
 

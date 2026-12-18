@@ -144,7 +144,7 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
   (`views_bn.bureaux_en_place`, composition `bn_bureau`). Cotisations : mois dus depuis janvier de
   l'année d'intégration (`cotisations/regles.py::debut_cotisations`), pas depuis l'inscription.
   Événements : « passés » = tenus (convocations envoyées) ; « non aboutis » à part. Menu : lien
-  « Accueil » (`/site/`) et « Ma page » dans Mon espace ; œil dans la case de tout mot de passe (`site.js::voirMotDePasse`, 16/12/2026) ; connexion : on tape les chiffres du matricule, tirets et « AS » ajoutés (`site.js::formatMatricule`, `data-format="matricule"` ; côté serveur `comptes/models.py::normaliser_identifiant`).
+  « Accueil » (`/site/`) et « Ma page » dans Mon espace ; œil dans la case de tout mot de passe (`site.js::voirMotDePasse`, 16/12/2026) ; connexion : on tape les chiffres du matricule, tirets et « AS » ajoutés (`site.js::formatMatricule`, `data-format="matricule"` ; côté serveur `comptes/models.py::normaliser_identifiant`) ; de même (18/12/2026) pour tout champ qui attend un matricule exact : vérifier, demande de mutation, payer pour un autre, installer/pourvoir/remplacer, délégation (test `bureaux/tests/test_saisie_matricule.py`) ; PAS dans les recherches « matricule ou nom ».
 - Publications (15/12/2026, `apps/publications`, `services.py` SEUL point d'écriture) : photos du
   diaporama de l'accueil (`PhotoAccueil`, stockage privé servi par `accueil/photos/<pk>/`, accord
   attesté obligatoire, image nettoyée : EXIF retiré, 1920 px) et espace « Informations » en bas de
