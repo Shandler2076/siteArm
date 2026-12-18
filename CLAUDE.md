@@ -47,7 +47,7 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
   action sensible y est inscrite (constantes dans `apps/journal/models.py`).
 - Listes et statistiques (`apps/listes`) : filtres en base (`membres_filtres`), âge au jour près
   (`ages.py` : « plus de 40 » = 41 ans et plus), chaque chiffre de statistique = nombre de lignes de
-  la liste qu'il ouvre (mêmes filtres). Jamais de NPI dans une liste.
+  la liste qu'il ouvre (mêmes filtres ; mémo `membres_filtres(..., memo)` partagé par la page : situations des cotisations calculées une fois). Jamais de NPI dans une liste.
 - Mouvements (`apps/mouvements`) : mutations (demande paroisse d'arrivée → avis circuit/région de
   départ → décision BN), signalements (décès, démission, réhabilitation, catégorie → décision BN).
   `statuts.py::changer_statut` / `changer_categorie` sont les SEULS points d'entrée des statuts et

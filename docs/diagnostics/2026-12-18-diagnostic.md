@@ -75,11 +75,23 @@ du lot 2).
   - N12 : après effacement, le téléphone (obligatoire) est vide : à ressaisir en cas de
     réhabilitation.
 
+## Ajout du 18/12/2026 — page Statistiques plus rapide (N3)
+- **Mesure** (copie de la base d'essai, 10 158 membres, SQLite) : 94 % du temps passait dans le
+  calcul de la situation des cotisations, refait pour chacun des 3 chiffres « Cotisations », avec
+  une recherche du tarif pour chaque membre et chaque mois (362 000 recherches).
+- **Correction** : situation calculée une seule fois par page (mémo partagé entre les chiffres,
+  `membres_filtres(..., memo)`), tarif de chaque mois cherché une seule fois
+  (`cotisations/regles.py::situations`). Chaque chiffre reste celui de la liste qu'il ouvre (mêmes
+  filtres, même formulaire) ; tests `listes/tests/test_statistiques_rapides.py`.
+- **Résultat** : 2,16 s → 0,49 s pour la page (76 → 66 requêtes) ; tableaux croisés 0,63 s
+  inchangés (368 requêtes courtes, une par case). La page des listes filtrées « cotisations »
+  profite aussi du tarif mémorisé.
+
 ## Points ouverts
 - N1 (prestataire distant) : **résolu** par la copie au Bénin. Un second prestataire reste
   possible.
 - N2 : clé privée du BNC (création, rangement).
-- N3 : statistiques à 100 requêtes.
+- N3 : statistiques : **résolu** (0,49 s au lieu de 2,16 s ; voir l'ajout ci-dessus). Si les tableaux croisés deviennent lents (bien au-delà de 20 000 membres), les regrouper en requêtes par groupes.
 - N4 : `.update()` en masse et mémo des mandats.
 - N5 : limite des vérifications à revoir à l'usage.
 - N6 : durées de conservation sur le disque du BNC : **résolu** (30 jours + 1 copie par mois pendant 12 mois, validé le 18/12/2026, déjà au dossier APDP).
