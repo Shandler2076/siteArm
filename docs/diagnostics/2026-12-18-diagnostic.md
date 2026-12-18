@@ -86,4 +86,8 @@ du lot 2).
 - Nouveau N7 : premier essai sur l'ordinateur Windows du BNC (tâche planifiée, PowerShell 5.1).
 - N8 : sauvegarde en deux parties : **résolu**.
 - N9 : effacement automatique des coordonnées : **résolu** (`appliquer_conservation`).
-- N10 à N12 : voir l'ajout ci-dessus.
+- N10 : demandes « deux clés » effacées après 5 ans : **résolu**.
+- N11 : valeurs lues des lots effacées 1 an après la validation, brouillons abandonnés effacés
+  1 an après le dépôt : **résolu**.
+- N12 : réhabilitation sans téléphone : paroisse prévenue et tuile « Mes coordonnées : à
+  ressaisir » sur Ma page : **résolu**.

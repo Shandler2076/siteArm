@@ -550,9 +550,14 @@ La commande `manage.py appliquer_conservation` (dans `taches_quotidiennes`) appl
 les durées du dossier APDP. `apps/securite/conservation.py` est le seul endroit qui efface.
 - **Coordonnées** (téléphone, WhatsApp, e-mail, quartier, ville, personne à prévenir) : effacées
   5 ans après la sortie (exclu, démissionnaire, décédé ; date du dernier changement de statut).
-  La fiche, le matricule et l'historique restent. En cas de réhabilitation, il faut ressaisir le
-  téléphone.
-- **Fichiers des lots Excel** : effacés 1 an après la validation du lot.
+  La fiche, le matricule et l'historique restent. En cas de réhabilitation, la paroisse est
+  prévenue (« coordonnées à ressaisir ») et le membre voit la tuile « Mes coordonnées : à
+  ressaisir » sur Ma page tant que son téléphone est vide.
+- **Lots Excel** : fichiers et valeurs lues ligne par ligne (`LigneLot.brutes`, `donnees`,
+  `erreurs`, `doublons`) effacés 1 an après la validation ; le lien ligne → membre reste. Un
+  brouillon jamais validé est effacé (lot, lignes, fichiers) 1 an après son dépôt.
+- **Demandes « deux clés »** décidées : effacées après 5 ans, comme le journal (celles en attente
+  restent).
 - **Journal** : entrées de plus de 5 ans effacées par `EntreeJournal.objects.purger_avant`. La
   base (migration `journal/0004`) refuse toujours toute modification, et tout effacement d'une
   entrée de moins de 5 ans.

@@ -426,6 +426,14 @@ def decider_signalement(
                 compte.doit_changer_mot_de_passe = True
                 compte.save(update_fields=["password", "doit_changer_mot_de_passe"])
                 pdf = fiche_identification_pdf(membre, mot_de_passe, par=par)
+                if not membre.telephone:
+                    # coordonnées effacées 5 ans après la sortie (durées APDP) : à ressaisir
+                    notifier_unites(
+                        _unites_du_membre(membre)[:1],
+                        f"{membre.matricule} réhabilité(e) : ses coordonnées (téléphone…) "
+                        "sont à ressaisir.",
+                        lien_membre(membre),
+                    )
                 # Les exclusions encore « en cours » sont levées : sinon la tâche quotidienne
                 # des sanctions exclurait de nouveau le membre réhabilité.
                 membre.sanctions.filter(

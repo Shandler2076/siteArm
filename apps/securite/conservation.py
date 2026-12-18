@@ -3,15 +3,17 @@
 - Coordonnées et personne à contacter : effacées N ans (5) après la perte de la qualité de
   membre (décès, démission, exclusion). La fiche d'archives reste : identité, matricule, parcours,
   fonctions. Un membre réhabilité (statut redevenu actif) n'est pas concerné.
-- Fichiers Excel des lots : effacés N jours (365) après la validation du lot.
-- Journal : entrées de plus de N ans (5) effacées.
+- Lots Excel : fichiers et valeurs lues ligne par ligne effacés N jours (365) après la
+  validation (le lien ligne → membre créé reste) ; brouillon jamais validé effacé N jours après
+  son dépôt.
+- Journal et demandes « deux clés » décidées : effacés après N ans (5).
 Seul point d'écriture de ces effacements ; trace au journal (nombres seulement, aucun nom).
 """
 
 import datetime
 
 from django.conf import settings
-from django.db import transaction
+from django.db import models, transaction
 from django.db.models import OuterRef, Subquery
 from django.utils import timezone
 
@@ -61,25 +63,68 @@ def effacer_coordonnees(aujourdhui: datetime.date | None = None) -> int:
     return len(pks)
 
 
+def _chemins_du_lot(lot) -> set[str]:
+    chemins = {f.get("chemin") for f in lot.fichiers if f.get("chemin")}
+    if lot.fichier:
+        chemins.add(lot.fichier.name)
+    return chemins
+
+
 def effacer_fichiers_lots(maintenant: datetime.datetime | None = None) -> int:
-    from apps.lots.models import EtatLot, Lot
+    """Lots validés depuis plus d'un an : fichiers et valeurs lues effacés. Nombre de lots."""
+    from apps.lots.models import EtatLot, LigneLot, Lot
     from apps.membres.stockage import stockage_prive
 
     maintenant = maintenant or timezone.now()
     limite = maintenant - datetime.timedelta(days=settings.CONSERVATION_LOTS_JOURS)
     nombre = 0
     for lot in Lot.objects.filter(etat=EtatLot.VALIDE, date_validation__lte=limite):
-        chemins = {f.get("chemin") for f in lot.fichiers if f.get("chemin")}
-        if lot.fichier:
-            chemins.add(lot.fichier.name)
-        if not chemins:
+        chemins = _chemins_du_lot(lot)
+        lignes = LigneLot.objects.filter(lot=lot).exclude(
+            brutes={}, donnees={}, erreurs=[], doublons=[]
+        )
+        if not chemins and not lignes.exists():
             continue
         for chemin in chemins:
             stockage_prive.delete(chemin)
-        lot.fichiers = [{**f, "chemin": ""} for f in lot.fichiers]
-        lot.fichier = ""
-        lot.save(update_fields=["fichier", "fichiers"])
+        if chemins:
+            lot.fichiers = [{**f, "chemin": ""} for f in lot.fichiers]
+            lot.fichier = ""
+            lot.save(update_fields=["fichier", "fichiers"])
+        lignes.update(brutes={}, donnees={}, erreurs=[], doublons=[])
         nombre += 1
+    return nombre
+
+
+def effacer_brouillons_abandonnes(maintenant: datetime.datetime | None = None) -> int:
+    """Lot jamais validé, déposé depuis plus d'un an : effacé avec ses lignes et fichiers."""
+    from apps.lots.models import EtatLot, Lot
+    from apps.membres.stockage import stockage_prive
+
+    maintenant = maintenant or timezone.now()
+    limite = maintenant - datetime.timedelta(days=settings.CONSERVATION_LOTS_JOURS)
+    nombre = 0
+    for lot in Lot.objects.filter(etat=EtatLot.BROUILLON, date_creation__lte=limite):
+        for chemin in _chemins_du_lot(lot):
+            stockage_prive.delete(chemin)
+        lot.delete()
+        nombre += 1
+    return nombre
+
+
+def effacer_demandes_deux_cles(maintenant: datetime.datetime | None = None) -> int:
+    """Demandes « deux clés » décidées depuis plus de N ans (comme le journal)."""
+    from apps.bureaux.models import DemandeValidation
+
+    maintenant = maintenant or timezone.now()
+    jour = _ans_avant(maintenant.date(), settings.CONSERVATION_JOURNAL_ANS)
+    limite = maintenant.replace(year=jour.year, day=jour.day)
+    nombre, _ = (
+        DemandeValidation.objects.exclude(etat=DemandeValidation.Etat.ATTENTE)
+        .filter(date__lt=limite)
+        .filter(models.Q(date_decision__isnull=True) | models.Q(date_decision__lt=limite))
+        .delete()
+    )
     return nombre
 
 
@@ -102,6 +147,8 @@ def appliquer() -> dict:
     resultat = {
         "coordonnees": effacer_coordonnees(),
         "lots": effacer_fichiers_lots(),
+        "brouillons": effacer_brouillons_abandonnes(),
+        "demandes": effacer_demandes_deux_cles(),
         "journal": purger_journal(),
     }
     if any(resultat.values()):

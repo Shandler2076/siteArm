@@ -160,3 +160,75 @@ def test_commande_quotidienne_et_trace_au_journal(monde, nouveau_membre):
     from apps.journal.lecture import lire
 
     assert "5 ans" in lire([e])[0].texte
+
+
+# --- N10, N11 (18/12/2026) ---
+
+
+@pytest.mark.django_db
+def test_demandes_deux_cles_effacees_apres_cinq_ans(monde, compte_technique):
+    from apps.bureaux.models import DemandeValidation
+
+    def demande(jours, etat=DemandeValidation.Etat.VALIDEE):
+        d = DemandeValidation.objects.create(
+            action="essai", resume="Essai", preparee_par=compte_technique, etat=etat
+        )
+        quand = timezone.now() - datetime.timedelta(days=jours)
+        DemandeValidation.objects.filter(pk=d.pk).update(date=quand, date_decision=quand)
+        return d
+
+    vieille, recente = demande(5 * 366), demande(5 * 365 - 10)
+    en_attente = demande(5 * 366, DemandeValidation.Etat.ATTENTE)
+    assert conservation.effacer_demandes_deux_cles(timezone.now()) == 1
+    assert not DemandeValidation.objects.filter(pk=vieille.pk).exists()
+    assert DemandeValidation.objects.filter(pk__in=[recente.pk, en_attente.pk]).count() == 2
+
+
+@pytest.mark.django_db
+def test_lignes_brutes_des_lots_effacees_un_an_apres_validation(monde, nouveau_membre):
+    from apps.lots.models import EtatLigne, EtatLot, LigneLot, Lot
+
+    m = nouveau_membre(monde["P1"], "Cree")
+    ancien = Lot.objects.create(
+        region=monde["P1"].region,
+        etat=EtatLot.VALIDE,
+        date_validation=timezone.now() - datetime.timedelta(days=400),
+    )
+    recent = Lot.objects.create(
+        region=monde["P1"].region,
+        etat=EtatLot.VALIDE,
+        date_validation=timezone.now() - datetime.timedelta(days=100),
+    )
+    donnees = {"brutes": {"Nom*": "Cree"}, "donnees": {"nom": "Cree"}}
+    creee = LigneLot.objects.create(lot=ancien, numero=2, membre=m, **donnees)
+    ecartee = LigneLot.objects.create(
+        lot=ancien, numero=3, etat=EtatLigne.ECARTEE, erreurs=["x"], doublons=[1], **donnees
+    )
+    gardee = LigneLot.objects.create(lot=recent, numero=2, **donnees)
+    assert conservation.effacer_fichiers_lots(timezone.now()) == 1
+    for x in (creee, ecartee, gardee):
+        x.refresh_from_db()
+    assert creee.brutes == creee.donnees == {} and creee.membre == m  # le lien reste
+    assert ecartee.brutes == {} and ecartee.erreurs == [] and ecartee.doublons == []
+    assert gardee.brutes == {"Nom*": "Cree"}
+    assert conservation.effacer_fichiers_lots(timezone.now()) == 0
+
+
+@pytest.mark.django_db
+def test_brouillon_abandonne_efface_apres_un_an(monde):
+    from apps.lots.models import LigneLot, Lot
+    from apps.membres.stockage import stockage_prive
+
+    vieux = Lot.objects.create(region=monde["P1"].region)
+    vieux.fichier.save("lot-vieux.xlsx", ContentFile(b"x"), save=False)
+    vieux.fichiers = [{"nom": "a.xlsx", "chemin": vieux.fichier.name, "date": ""}]
+    vieux.save()
+    Lot.objects.filter(pk=vieux.pk).update(
+        date_creation=timezone.now() - datetime.timedelta(days=400)
+    )
+    LigneLot.objects.create(lot=vieux, numero=2, brutes={"Nom*": "X"})
+    actuel = Lot.objects.create(region=monde["P1"].region)
+    chemin = vieux.fichier.name
+    assert conservation.effacer_brouillons_abandonnes(timezone.now()) == 1
+    assert not Lot.objects.filter(pk=vieux.pk).exists() and not stockage_prive.exists(chemin)
+    assert Lot.objects.filter(pk=actuel.pk).exists()
