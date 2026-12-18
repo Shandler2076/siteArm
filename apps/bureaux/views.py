@@ -142,12 +142,22 @@ def reinitialiser(request, cle, matricule):
 
 class VerifierForm(forms.Form):
     matricule = forms.CharField(
-        label="Matricule exact", max_length=20, help_text="Ex. 2015-01AS-0157 (pas de nom)."
+        label="Matricule exact",
+        max_length=20,
+        help_text="Tapez les chiffres : 2015010157 devient 2015-01AS-0157 (pas de nom).",
+        widget=forms.TextInput(
+            attrs={"data-format": "matricule", "inputmode": "numeric", "autocomplete": "off"}
+        ),
     )
     motif = forms.ChoiceField(
         label="Motif de la vérification", choices=[("", "— Choisir —"), *MOTIFS]
     )
     precision = forms.CharField(label="Précision du motif", max_length=200, required=False)
+
+    def clean_matricule(self):
+        from apps.comptes.models import normaliser_identifiant
+
+        return normaliser_identifiant(self.cleaned_data["matricule"])
 
     def clean(self):
         d = super().clean()

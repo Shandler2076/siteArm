@@ -11,7 +11,7 @@
     <label class="champ"><span>Poste vacant</span><select name="fonction" required>
       {% for f in vacants %}<option value="{{ f.pk }}"{% if saisie.fonction == f.pk|stringformat:"s" %} selected{% endif %}>{{ f.nom }}</option>{% endfor %}
     </select></label>
-    <label class="champ"><span>Matricule de la personne nommée</span><input name="matricule" value="{{ saisie.matricule|default:'' }}" placeholder="Ex. 2015-01AS-0157" autocomplete="off" required></label>
+    <label class="champ"><span>Matricule de la personne nommée</span><input name="matricule" data-format="matricule" inputmode="numeric" value="{{ saisie.matricule|default:'' }}" placeholder="Ex. 2015-01AS-0157" autocomplete="off" required></label>
     <label class="champ"><span>Date de début</span><input type="date" name="date" value="{{ saisie.date|default:aujourdhui }}" required></label>
     <button type="submit" class="bouton">Nommer</button>
   </form>

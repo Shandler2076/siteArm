@@ -41,7 +41,7 @@
         <small class="aide">La vraie date d'installation du bureau, même passée (un bureau en place depuis 3 mois avant l'ouverture du site : mettez sa date d'installation). Les échéances se calculent à partir de cette date.</small></label>
       {% for fonction, actuel, saisie in fonctions %}
         <label class="champ"><span>{{ fonction.nom }}{% if not fonction.membre_du_bureau %} (hors bureau){% endif %}</span>
-          <input type="text" name="fonction_{{ fonction.pk }}" value="{{ saisie }}" placeholder="Matricule" autocapitalize="characters">
+          <input type="text" name="fonction_{{ fonction.pk }}" data-format="matricule" inputmode="numeric" value="{{ saisie }}" placeholder="Matricule" autocapitalize="characters">
           {% if actuel %}<small class="aide">Actuellement : {{ actuel.membre.matricule }} — {{ actuel.membre.nom_complet }}</small>{% endif %}
         </label>
       {% endfor %}

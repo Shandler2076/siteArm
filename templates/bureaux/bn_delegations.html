@@ -5,7 +5,7 @@
   <h1>Déléguer une validation</h1>
   <p class="aide">Pendant une absence, vous pouvez confier une validation précise à une personne, pour une durée limitée (un mois au plus). Elle agit avec son propre compte et sa double vérification ; le journal indique « sur délégation du Président » et vous êtes prévenu de chaque action. Vous pouvez retirer la délégation à tout moment.</p>
   <form method="post">{% csrf_token %}
-    <label class="champ"><span>Matricule de la personne</span><input name="delegataire" placeholder="Ex. 2015-01AS-0157" autocomplete="off" required></label>
+    <label class="champ"><span>Matricule de la personne</span><input name="delegataire" data-format="matricule" inputmode="numeric" placeholder="Ex. 2015-01AS-0157" autocomplete="off" required></label>
     <label class="champ"><span>Ce que vous déléguez</span><select name="objet">{% for v, l in objets %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></label>
     <label class="champ"><span>Durée</span><select name="heures">
       <option value="24">24 heures</option><option value="72" selected>72 heures</option><option value="168">Une semaine</option><option value="336">Deux semaines</option><option value="720">Un mois</option>

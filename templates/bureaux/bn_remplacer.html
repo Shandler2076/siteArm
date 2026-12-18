@@ -12,7 +12,7 @@
       {% for k, v in motifs %}<option value="{{ k }}"{% if saisie.motif == k %} selected{% endif %}>{{ v }}</option>{% endfor %}
     </select></label>
     <label class="champ"><span>Date de départ</span><input type="date" name="date" value="{{ saisie.date|default:aujourdhui }}" required></label>
-    <label class="champ"><span>Matricule du remplaçant (laisser vide : poste vacant)</span><input name="matricule" value="{{ saisie.matricule|default:'' }}" placeholder="Ex. 2015-01AS-0157" autocomplete="off"></label>
+    <label class="champ"><span>Matricule du remplaçant (laisser vide : poste vacant)</span><input name="matricule" data-format="matricule" inputmode="numeric" value="{{ saisie.matricule|default:'' }}" placeholder="Ex. 2015-01AS-0157" autocomplete="off"></label>
     <p class="aide">Le remplaçant doit être un membre actif de {{ unite.libelle }}{% if unite.niveau != "national" %} (sa paroisse actuelle doit s'y trouver){% endif %}.</p>
     <button type="submit" class="bouton">Enregistrer</button>
   </form>

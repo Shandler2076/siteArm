@@ -5,7 +5,7 @@
   <h1>Payer pour un autre membre</h1>
   <p class="aide">Pour aider un membre sans téléphone ou sans Internet. Le paiement est enregistré à son nom : c'est lui qui reçoit le reçu, et sa paroisse est avertie.</p>
   <form method="get">
-    <label class="champ"><span>Matricule du membre</span><input name="matricule" value="{{ matricule }}" required placeholder="Ex. 2015-01AS-0157"></label>
+    <label class="champ"><span>Matricule du membre</span><input name="matricule" value="{{ matricule }}" data-format="matricule" inputmode="numeric" required placeholder="Ex. 2015-01AS-0157"></label>
     <button type="submit" class="bouton bouton--secondaire">Chercher</button>
   </form>
   {% if introuvable %}<p class="message message--error">Aucun membre ne porte ce matricule.</p>{% endif %}
