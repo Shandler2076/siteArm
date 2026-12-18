@@ -41,7 +41,7 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
 - Cache : `securite/envois.py::PAGES_SENSIBLES` (no-store) ; pages connectées `private, no-cache` ;
   déconnexion `Clear-Site-Data`. Vignettes : `membres:miniature` (128 × 160, cache privé 1 h).
 - Droits BNC : `apps/bureaux/backends.py::MandatBackend` traduit un mandat national de gestion en
-  permissions `membres.gerer_membres` / `membres.voir_cip` (vérifier avec `has_perm`).
+  permission `membres.gerer_membres` (vérifier avec `has_perm`).
 - Notifications : `apps/notifications/services.py::notifier` / `notifier_unite`.
 - Journal : `apps/journal/services.py::journaliser(par, action, unite="", **details)` ; toute
   action sensible y est inscrite (constantes dans `apps/journal/models.py`).
