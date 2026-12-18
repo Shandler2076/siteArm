@@ -19,7 +19,7 @@ qui il est.
    - sous la photo, ses **fonctions en cours** (ex. « Trésorier national », « Chef de Section de
      Circuit — Ekpe A »).
 
-**Vous ne voyez pas :** son téléphone, son adresse, et jamais son NPI ni la photo de son CIP.
+**Vous ne voyez pas :** son téléphone, son adresse, et jamais son NPI.
 
 Chaque vérification est **inscrite au journal du Bureau national** : qui a vérifié qui, quand,
 depuis quel bureau, et pourquoi.

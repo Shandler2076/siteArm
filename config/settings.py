@@ -170,7 +170,7 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
-# Fichiers privés (photos, CIP) : jamais servis directement, seulement via des vues contrôlées.
+# Fichiers privés (photos, signatures, lots) : servis seulement par des vues contrôlées.
 PRIVATE_MEDIA_ROOT = Path(os.environ.get("DJANGO_PRIVATE_MEDIA_ROOT") or BASE_DIR / "prive")
 
 # Adresse publique du site (imprimée sur les fiches d'identification).

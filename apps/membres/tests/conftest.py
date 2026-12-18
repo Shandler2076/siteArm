@@ -16,7 +16,7 @@ def paroisse(db):
 def compte_bn(db):
     c = Compte.objects.create_user("BN1", "MotDePasse!2026", doit_changer_mot_de_passe=False)
     c.user_permissions.add(
-        *Permission.objects.filter(codename__in=["gerer_membres", "voir_cip", "enregistrer"])
+        *Permission.objects.filter(codename__in=["gerer_membres", "enregistrer"])
     )
     return c
 

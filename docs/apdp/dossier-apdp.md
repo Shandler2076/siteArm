@@ -114,7 +114,7 @@ par identifiant (matricule) et mot de passe personnel.
 8. **Vérifier l'identité d'un membre** hors du périmètre d'un bureau (membre en visite, faute
    commise) : seulement le Chef et le Secrétaire d'un bureau, par le matricule exact, avec un motif
    inscrit au journal, sur une carte réduite (photo, grade, nom, sexe, âge en années, statut,
-   paroisse). Ni téléphone, ni adresse, ni date de naissance, ni NPI, ni photo du CIP. Le sexe et
+   paroisse). Ni téléphone, ni adresse, ni date de naissance, ni NPI. Le sexe et
    l'âge (depuis le 17/12/2026) permettent de recouper l'identité d'un membre qui n'a pas encore
    de photo validée ; la carte signale alors « Identité non confirmée par photo ».
 
@@ -161,7 +161,7 @@ jour auprès de l'APDP.
 | Catégorie | Données | Caractère | Source |
 |---|---|---|---|
 | Identification | Nom, prénoms, sexe, date et lieu de naissance, situation matrimoniale, matricule | Obligatoire (sauf lieu de naissance et situation matrimoniale) | Fiche d'adhésion transmise par la paroisse et la région au BNC |
-| Pièce d'identité | NPI et/ou photo du CIP | Facultatif ; photo du CIP visible du seul BNC | Membre / BNC |
+| Numéro d'identification | NPI | Facultatif (aucune copie de pièce d'identité n'est conservée : photo du CIP retirée le 18/12/2026) | Membre / BNC |
 | Photo d'identité | Photo en tenue de l'Armée du Salut | Facultatif ; validée par le BNC | Le membre lui-même |
 | Coordonnées | Téléphone, WhatsApp, e-mail (et l'adresse confirmée par le lien reçu), quartier, ville, profession | Téléphone obligatoire, le reste facultatif | Membre |
 | Personne à contacter | Nom et téléphone | Facultatif | Membre |
@@ -189,7 +189,7 @@ publicitaire ou de mesure d'audience.
 | Destinataire | Données accessibles | Justification |
 |---|---|---|
 | Le membre lui-même | Toute sa fiche | Droit d'accès |
-| Bureaux de paroisse, de circuit et de région (titulaires d'une fonction de gestion) | Fiches des membres de leur seul périmètre, avec la photo d'identité **validée** (depuis le 17/12/2026, pour reconnaître le membre dans la recherche), **sans la photo du CIP** | Organisation locale du mouvement |
+| Bureaux de paroisse, de circuit et de région (titulaires d'une fonction de gestion) | Fiches des membres de leur seul périmètre, avec la photo d'identité **validée** (depuis le 17/12/2026, pour reconnaître le membre dans la recherche), **jamais le NPI** | Organisation locale du mouvement |
 | Bureau National de Commandement (titulaires d'une fonction nationale de gestion) | Toutes les fiches | Direction du mouvement |
 | Mainteneur du site | Accès technique, pour le fonctionnement et la maintenance | Maintenance, sous l'autorité du BNC |
 | Hébergeur (sous-traitant) | Stockage technique, sans exploitation des données | Hébergement |
@@ -212,7 +212,7 @@ Aucune donnée n'est **vendue, louée ou cédée** à des tiers.
 |---|---|
 | Fiche d'un membre | Pendant toute la durée d'appartenance au mouvement |
 | Fiche après la perte de la qualité de membre (démission, exclusion, décès) | Conservée en archives (identité, matricule, parcours, fonctions), pour l'histoire du mouvement et une éventuelle réhabilitation |
-| Coordonnées, personne à contacter et photo du CIP après la perte de la qualité de membre | Supprimées 5 ans après la perte de la qualité de membre (proposition) |
+| Coordonnées et personne à contacter après la perte de la qualité de membre | Supprimées 5 ans après la perte de la qualité de membre (proposition) |
 | Journal des opérations et des connexions | 5 ans (proposition) |
 | Fichiers Excel déposés pour l'enregistrement par lots | Supprimés 1 an après la validation du lot (proposition) |
 | Courriers abandonnés (jamais envoyés) et leurs pièces jointes | Effacés automatiquement un mois après l'abandon |
@@ -241,7 +241,7 @@ Aucune donnée n'est **vendue, louée ou cédée** à des tiers.
 - Un composant central unique filtre toutes les données selon les **fonctions en cours** de la
   personne connectée. Un bureau ne voit que son périmètre ; un membre simple ne voit que sa propre
   fiche.
-- La photo du CIP n'est visible que par le BNC et par le membre lui-même.
+- Aucune copie de pièce d'identité (photo du CIP) n'est conservée sur le site.
 - Les photos sont stockées dans un **espace privé**, et transmises seulement après contrôle des droits.
 
 **Séparation des pouvoirs**

@@ -35,9 +35,6 @@
     <dt>Affectation actuelle</dt><dd>{{ a.paroisse.nom }} — {{ a.circuit_a_date }} — {{ a.region_a_date.nom }}</dd>
     {% endif %}{% endwith %}
   </dl>
-  {% if membre.photo_cip and perms.membres.voir_cip %}
-    <p><a href="{% url 'membres:cip' membre.matricule %}">Voir la photo du CIP</a></p>
-  {% endif %}
   {% include "mouvements/_sanctions.html" with bn=True %}
   <details class="plus-filtres"><summary>Catégorie : {{ membre.get_categorie_display }}</summary>
     {% if membre.categorie == "sympathisant" %}

@@ -131,9 +131,9 @@ avec au besoin « Enregistrer des membres », donne encore les pages du BNC (jam
 des bureaux, les droits ni les sanctions, réservés au Président et au Secrétaire national). À réserver au démarrage ; préférez les mandats. Sur le vrai site,
 ouvrir d'abord la gestion en écriture (voir § 7).
 
-## 11. Fichiers privés (photos, CIP)
+## 11. Fichiers privés (photos, signatures, lots)
 
-Les photos d'identité et les photos du CIP sont rangées dans le dossier `prive/` (réglage
+Les photos d'identité (et les signatures, fichiers des lots) sont rangées dans le dossier `prive/` (réglage
 `PRIVATE_MEDIA_ROOT`). Ce dossier **n'est jamais envoyé sur GitHub** (il est dans `.gitignore`) et
 n'a aucune adresse publique : chaque fichier est servi par le site après vérification des droits.
 **Il doit être sauvegardé** avec la base de données. En production, il sera remplacé par un
@@ -209,7 +209,7 @@ Les fichiers déposés sont archivés dans `prive/lots/` (à sauvegarder avec la
 - **Chaque chiffre des statistiques est un lien vers la liste** filtrée correspondante : le nombre
   est calculé avec exactement les mêmes filtres que la liste (`apps/listes/statistiques.py`).
   Un test vérifie cette égalité pour toutes les unités.
-- **Exports** : PDF et Excel des listes, PDF des statistiques. La photo du CIP et le NPI ne figurent
+- **Exports** : PDF et Excel des listes, PDF des statistiques. Le NPI ne figure
   jamais dans une liste. Dans l'Excel, aucun texte n'est interprété comme une formule.
 - **Journal** (`apps/journal`, fonction `journaliser`) : chaque téléchargement (liste PDF, liste
   Excel, statistiques PDF) et chaque changement de tranches d'âge y est inscrit (auteur, unité,
@@ -303,7 +303,7 @@ sans rapport entre eux). Il crée dans `~/sauvegardes/` un fichier unique et **c
 |---|---|
 | `code/` | tout le code et tout son historique (`siteArm.bundle`) et la version sauvegardée |
 | `base/` | toutes les données : `donnees.json` (lisible par toute base) et, si le site utilise PostgreSQL, `postgresql.dump` (copie exacte) |
-| `fichiers/prive/` | photos d'identité, photos du CIP, fichiers des lots |
+| `fichiers/prive/` | photos d'identité, signatures, fichiers des lots |
 | `reglages/.env` | réglages secrets du site |
 
 > **La phrase de passe ne peut pas être retrouvée.** Écrivez-la sur papier et rangez-la **à part**

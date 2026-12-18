@@ -39,10 +39,7 @@ def test_fiche_hors_perimetre_404(client, monde):
 
 
 def test_fiche_sans_cip(client, monde):
-    from django.core.files.base import ContentFile
-
     m1 = monde["m1"]
-    m1.photo_cip.save("cip.jpg", ContentFile(b"x"))
     html = (
         _client(client, monde["sec_p1"])
         .get(f"/bureau/paroisse-{monde['P1'].pk}/membres/{m1.matricule}/")

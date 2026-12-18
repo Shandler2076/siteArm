@@ -14,7 +14,6 @@ def secretaire_national(territoire, nouveau_membre, donner_mandat):
 def test_mandat_national_donne_les_pages_bnc(client, secretaire_national):
     client.force_login(secretaire_national.compte)
     assert client.get("/membres/bn/enregistrer/").status_code == 200
-    assert secretaire_national.compte.has_perm("membres.voir_cip")
 
 
 def test_mandat_de_paroisse_ne_donne_pas_les_pages_bnc(

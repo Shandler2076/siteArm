@@ -1,5 +1,3 @@
-import uuid
-
 from django import forms
 from django.core.exceptions import ValidationError
 
@@ -20,7 +18,7 @@ def valider_futur_membre(
     if paroisse is not None:
         membre.paroisse_integration = paroisse
         membre.region_integration = paroisse.region
-    ignores = ["matricule", "compte", "enregistre_par", "photo_cip", *exclure]
+    ignores = ["matricule", "compte", "enregistre_par", *exclure]
     if paroisse is None:
         ignores += ["paroisse_integration", "region_integration"]
     try:
@@ -83,7 +81,6 @@ class FormulaireEnregistrement(forms.ModelForm):
             "lieu_naissance",
             "situation_matrimoniale",
             "npi",
-            "photo_cip",
             "telephone",
             "whatsapp",
             "email",
@@ -128,22 +125,9 @@ class FormulaireEnregistrement(forms.ModelForm):
                 self.add_error("date_grade", message[0].upper() + message[1:])
         return donnees
 
-    def clean_photo_cip(self):
-        f = self.cleaned_data.get("photo_cip")
-        if not f:
-            return f
-        from apps.membres.images import PhotoInvalide, type_piece_cip
-
-        try:
-            extension = type_piece_cip(f)
-        except PhotoInvalide as e:
-            raise ValidationError(str(e)) from e
-        f.name = f"cip-{uuid.uuid4().hex}.{extension}"
-        return f
-
     def _post_clean(self):
         """Valide le futur membre (téléphones, NPI, année, NPI unique) avant tout enregistrement."""
-        champs_membre = [f for f in self._meta.fields if f not in ("photo_cip",)]
+        champs_membre = list(self._meta.fields)
         donnees = {
             f: self.cleaned_data[f]
             for f in champs_membre

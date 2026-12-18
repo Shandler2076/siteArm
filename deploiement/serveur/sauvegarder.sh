@@ -9,7 +9,7 @@
 #   - code/siteArm.bundle    : tout le code et tout son historique (git bundle) ;
 #   - base/donnees.json      : toutes les données, lisibles par n'importe quelle base (dumpdata) ;
 #   - base/postgresql.dump   : copie exacte de la base PostgreSQL (si le site utilise PostgreSQL) ;
-#   - fichiers/prive/        : photos d'identité, photos du CIP, fichiers des lots ;
+#   - fichiers/prive/        : photos d'identité, signatures, fichiers des lots ;
 #   - reglages/.env          : réglages secrets du site (clé secrète, mot de passe de la base).
 # Elle est chiffrée : soit avec une phrase de passe (AES-256), soit avec la clé publique du BNC.
 set -euo pipefail

@@ -41,6 +41,22 @@ du lot 2).
   sont en UTF-8 avec BOM, avec des fins de ligne Windows, et contournent la gestion des erreurs
   des programmes propre à PowerShell 5.1. Le premier essai réel se fera sur l'ordinateur du BNC.
 
+## Ajout du 18/12/2026 — retrait de la photo du CIP
+- **Données** : plus aucune copie de pièce d'identité sur le site. Le champ, la page et le droit
+  « voir_cip » sont retirés. La migration `membres/0010_retrait_cip` **efface les fichiers déjà
+  déposés** (`prive/cip/`) : c'est irréversible, mais il n'y a que des données fictives sur le
+  site d'essai. Le NPI, facultatif, reste. Le dossier APDP, la page publique, le cahier des
+  charges (texte), les guides et le récapitulatif sont mis à jour. Les PDF de ces documents sont
+  à régénérer.
+- **Sécurité** : une donnée très sensible en moins (usurpation d'identité en cas de fuite).
+- **Volume** : une sauvegarde passe d'environ 2 Mo à environ 130 Ko par membre. Pour 20 000
+  membres, cela fait environ 3 Go par sauvegarde au lieu de 43 Go, et environ 130 Go pour les
+  42 copies du disque du BNC. **Un disque de 1 To suffit.** Le téléchargement de chaque semaine
+  (environ 7 × 3 Go) reste lourd : la séparation « données chaque nuit / fichiers copiés une seule
+  fois » est toujours conseillée (point N8).
+- La promesse faite à l'APDP de supprimer les coordonnées 5 ans après la perte de la qualité de
+  membre n'est pas encore automatique (point N9).
+
 ## Points ouverts
 - N1 (prestataire distant) : **résolu** par la copie au Bénin. Un second prestataire reste
   possible.
@@ -50,3 +66,7 @@ du lot 2).
 - N5 : limite des vérifications à revoir à l'usage.
 - N6 : durées de conservation sur le disque du BNC : **résolu** (30 jours + 1 copie par mois pendant 12 mois, validé le 18/12/2026, déjà au dossier APDP).
 - Nouveau N7 : premier essai sur l'ordinateur Windows du BNC (tâche planifiée, PowerShell 5.1).
+- Nouveau N8 : sauvegarde en deux parties (données chaque nuit, fichiers copiés une seule fois)
+  pour alléger le téléchargement de chaque semaine.
+- Nouveau N9 : effacement automatique des coordonnées 5 ans après la perte de la qualité de membre
+  (promis dans le dossier APDP).

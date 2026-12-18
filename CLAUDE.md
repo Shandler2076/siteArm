@@ -24,7 +24,7 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
 - Pas d'inscription libre : les membres sont enregistrés par le Bureau national.
 - Droits par mandat (fonction + unité + dates) ; un « gardien des périmètres » central (étape 3)
   filtre toutes les données. Un membre simple ne voit jamais un autre membre.
-- Photo du CIP : visible par le BN uniquement. Validation des photos : BN uniquement.
+- Pas de photo du CIP sur le site (retirée le 18/12/2026, migration `membres/0010_retrait_cip` : fichiers effacés) ; le NPI (facultatif) reste. Validation des photos : BN uniquement.
 - Sanctions : seul le BNC les inscrit sur le site (procédures locales hors site). Statuts : Actif,
   Sanctionné, Exclu, Démissionnaire, Décédé. Catégorie (actif / d'honneur / sympathisant) sans
   effet sur le matricule. Fonctions et durées de mandat : règlement intérieur (`docs/donnees/`).
@@ -47,7 +47,7 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
   action sensible y est inscrite (constantes dans `apps/journal/models.py`).
 - Listes et statistiques (`apps/listes`) : filtres en base (`membres_filtres`), âge au jour près
   (`ages.py` : « plus de 40 » = 41 ans et plus), chaque chiffre de statistique = nombre de lignes de
-  la liste qu'il ouvre (mêmes filtres). Jamais de NPI ni de photo du CIP dans une liste.
+  la liste qu'il ouvre (mêmes filtres). Jamais de NPI dans une liste.
 - Mouvements (`apps/mouvements`) : mutations (demande paroisse d'arrivée → avis circuit/région de
   départ → décision BN), signalements (décès, démission, réhabilitation, catégorie → décision BN).
   `statuts.py::changer_statut` / `changer_categorie` sont les SEULS points d'entrée des statuts et
