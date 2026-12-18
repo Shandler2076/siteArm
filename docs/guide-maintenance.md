@@ -510,3 +510,26 @@ La sauvegarde faite à la main (§ 20) reste possible : `deploiement/serveur/sau
   (`securite/envois.py::PAGES_SENSIBLES`).
 - Vignettes : miniature 128 × 160 faite à la validation (`/membres/photos/<pk>/miniature/`,
   mêmes droits que la photo, cache privé 1 h + ETag).
+
+## 27. Copie des sauvegardes sur le disque du BNC (18 décembre 2026)
+
+Une copie complète des sauvegardes reste **au Bénin**, sur le disque de l'ordinateur Windows du
+Bureau National de Commandement. Ainsi, une panne ou la fermeture de l'hébergeur ne fait rien
+perdre. Tout est dans `deploiement/bnc-windows/` ; le guide pas à pas est `LISEZMOI.md`.
+
+- **Serveur** : compte `bnc-copie` en SFTP **lecture seule** (`internal-sftp -R`), enfermé dans
+  `/srv/sauvegardes`, sans shell, clé seulement. `sauvegarder.sh` écrit l'empreinte
+  `<sauvegarde>.sha256` et donne les fichiers au groupe `GROUPE_COPIE_BNC` (droits 640).
+- **Ordinateur du BNC** : `installer.ps1` (une fois : clé, empreinte du serveur, jeton chiffré par
+  Windows, tâche planifiée chaque lundi et à l'ouverture de session) ; `Recuperer les
+  sauvegardes.cmd` (double clic). Le programme télécharge ce qui manque, vérifie l'empreinte,
+  efface toute copie abîmée et range le disque : 30 jours, puis la première copie de chaque mois
+  pendant 12 mois. Ces durées doivent rester celles du dossier APDP.
+- **Accusé** : `POST /securite/copie-recue/` avec le jeton `DJANGO_JETON_COPIE_BNC` (en-tête
+  `Authorization: Bearer`). Le site refuse si l'empreinte diffère de la sienne (409). Sinon il
+  inscrit `copie_bnc_recue` au journal. Le jeton n'ouvre aucune donnée. Jeton vide = page
+  absente (404).
+- **Surveillance** : la page **Santé du site** (« Copie sur le disque du BNC ») et le résumé du
+  lundi signalent l'absence de copie depuis plus de 8 jours.
+- **Ordinateur perdu** : retirer sa clé de `/etc/ssh/cles/bnc-copie`, changer le jeton,
+  réinstaller sur le nouvel ordinateur. Les copies volées restent illisibles sans la clé privée.

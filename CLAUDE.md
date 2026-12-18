@@ -225,7 +225,7 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
 - Vrai serveur (17/12/2026, ne pas régler selon l'offre gratuite) : `deploiement/serveur/` (gunicorn
   ≥ 3 processus, systemd, nginx, crontab) ; `manage.py taches_quotidiennes` (SEULE liste des tâches
   du jour, + `entretien` : sessions, traces axes > 90 j ; lundi : `resume_securite`) ; sauvegarde
-  de nuit `sauvegarde_nocturne.sh` (clé PUBLIQUE du BNC, rclone hors hébergeur, 30 j) et essai
+  de nuit `sauvegarde_nocturne.sh` (clé PUBLIQUE du BNC, empreinte `.sha256`, 30 j ; rclone facultatif) ; copie au Bénin par le programme Windows du BNC `deploiement/bnc-windows/` (SFTP lecture seule chroot, conservation 30 j + 1/mois 12 mois, accusé `POST /securite/copie-recue/` jeton `DJANGO_JETON_COPIE_BNC` → journal `copie_bnc_recue`, alerte Santé > 8 j : `sante.etat_copie_bnc`) et essai
   mensuel `essai_restauration.sh` ; `LOGGING`/`ADMINS` (`config/env.py::configuration_journaux`) ;
   page BNC « Santé du site » (`securite/sante.py`, `/securite/sante/`) ; manques des fiches
   `bureaux/qualite.py` (`?manque=photo|naissance|telephone|affectation`, actifs seulement).

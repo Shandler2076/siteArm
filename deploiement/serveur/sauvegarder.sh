@@ -116,6 +116,14 @@ else
               --passphrase-fd 3 --output "$SORTIE" 3<<<"$PHRASE"
 fi
 chmod 600 "$SORTIE"
+# Empreinte SHA-256 à côté : le programme Windows du BNC la compare à sa copie
+# (deploiement/bnc-windows/), et le site refuse l'accusé si elles diffèrent.
+( cd "$DESTINATION" && sha256sum "$NOM.tar.gz.gpg" > "$NOM.tar.gz.gpg.sha256" )
+# Compte de copie du BNC (lecture seule, SFTP) : il lit par son groupe, rien d'autre.
+if [ -n "${GROUPE_COPIE:-}" ]; then
+    chgrp "$GROUPE_COPIE" "$SORTIE" "$SORTIE.sha256"
+    chmod 640 "$SORTIE" "$SORTIE.sha256"
+fi
 
 # Rotation : sauvegardes de plus de JOURS_GARDER jours effacées (30 par défaut), en gardant
 # toujours au moins les GARDER plus récentes (10 par défaut).
@@ -124,7 +132,7 @@ GARDER="${GARDER:-10}"
 ls -1t "$DESTINATION"/siteArm-sauvegarde-*.tar.gz.gpg 2>/dev/null | tail -n +"$((GARDER + 1))" \
     | while read -r ANCIENNE; do
         if [ -n "$(find "$ANCIENNE" -mtime +"$JOURS_GARDER" 2>/dev/null)" ]; then
-            rm -f -- "$ANCIENNE"; echo "   ancienne sauvegarde effacée : $ANCIENNE"
+            rm -f -- "$ANCIENNE" "$ANCIENNE.sha256"; echo "   ancienne sauvegarde effacée : $ANCIENNE"
         fi
     done
 

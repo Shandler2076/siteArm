@@ -9,7 +9,8 @@ Préparé le 17/12/2026 (diagnostic du site). Détails : `docs/guide-maintenance
 | `nginx-siteArm.conf` | Relais HTTPS, limite d'envoi, rafales sur la connexion |
 | `crontab.exemple` | Sauvegarde de nuit, tâches quotidiennes (+ résumé du lundi) |
 | `sauvegarder.sh` | Sauvegarde complète chiffrée (phrase de passe, ou clé publique) |
-| `sauvegarde_nocturne.sh` | Sauvegarde automatique : clé publique du BNC, copie rclone hors hébergeur, 30 jours |
+| `sauvegarde_nocturne.sh` | Sauvegarde automatique : clé publique du BNC, empreinte `.sha256`, 30 jours ; copie rclone facultative |
+| `../bnc-windows/` | Programme Windows du BNC : récupère les sauvegardes sur son disque (compte SFTP en lecture seule) |
 | `essai_restauration.sh` | Essai mensuel, sur l'ordinateur du BNC (clé privée) |
 
 Ordre d'installation : PostgreSQL et utilisateur `siteArm` → code dans `/srv/siteArm`, `venv`,

@@ -7,6 +7,8 @@
 #   COPIE_DISTANTE : destination rclone HORS de l'hébergeur (ex. « b2:asb-sauvegardes/siteArm »,
 #       « s3-ovh:sauvegardes », « sftp-bnc:/sauvegardes ») ; vide = pas de copie distante (déconseillé).
 #   JOURS_GARDER : conservation (défaut 30 jours, ici et sur la copie distante).
+#   GROUPE_COPIE_BNC : groupe du compte SFTP en lecture seule par lequel le programme Windows du
+#       BNC vient chercher les copies (deploiement/bnc-windows/) ; vide = pas de compte de copie.
 # Si une étape échoue, le script s'arrête en erreur : le planificateur l'envoie par e-mail
 # (MAILTO de cron) et la page « Santé du site » du BNC signale une sauvegarde trop ancienne.
 set -euo pipefail
@@ -22,8 +24,9 @@ CLE="$(lire CLE_PUBLIQUE_SAUVEGARDE)"
 DEST="$(lire DESTINATION_SAUVEGARDES)"; DEST="${DEST:-$HOME/sauvegardes}"
 DISTANT="$(lire COPIE_DISTANTE)"
 JOURS="$(lire JOURS_GARDER)"; JOURS="${JOURS:-30}"
+GROUPE="$(lire GROUPE_COPIE_BNC)"
 
-CLE_PUBLIQUE="$CLE" DESTINATION="$DEST" JOURS_GARDER="$JOURS" \
+CLE_PUBLIQUE="$CLE" DESTINATION="$DEST" JOURS_GARDER="$JOURS" GROUPE_COPIE="$GROUPE" \
     bash "$DOSSIER/deploiement/serveur/sauvegarder.sh"
 NOM="$(tail -1 "$DEST/derniere-sauvegarde.txt")"
 
@@ -42,6 +45,6 @@ if [ -n "$DISTANT" ]; then
     rclone check "$DEST" "$DISTANT" --one-way --include "$NOM" --quiet
     rclone delete "$DISTANT" --min-age "${JOURS}d" --include "siteArm-sauvegarde-*.tar.gz.gpg" --quiet
     echo "Copie hors de l'hébergeur faite : $DISTANT/$NOM"
-else
-    echo "Attention : aucune COPIE_DISTANTE réglée ; la sauvegarde reste chez l'hébergeur."
+elif [ -z "$GROUPE" ]; then
+    echo "Attention : ni COPIE_DISTANTE ni GROUPE_COPIE_BNC : la sauvegarde reste chez l'hébergeur."
 fi

@@ -1,4 +1,5 @@
 import datetime
+import re
 import time
 
 import segno
@@ -9,6 +10,8 @@ from django.db import transaction
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
 
 from apps.journal.models import DOUBLE_VERIFICATION
 from apps.journal.services import journaliser
@@ -228,12 +231,77 @@ def sante(request):
     """« Santé du site » (diagnostic du 17/12/2026) : Bureau National de Commandement."""
     from django.core.exceptions import PermissionDenied
 
-    from apps.securite.sante import etat_sauvegarde, qualite, securite
+    from apps.securite.sante import etat_copie_bnc, etat_sauvegarde, qualite, securite
 
     if not request.user.has_perm("membres.gerer_membres"):
         raise PermissionDenied
     return render(
         request,
         "securite/sante.html",
-        {"sauvegarde": etat_sauvegarde(), "securite": securite(), "qualite": qualite()},
+        {
+            "sauvegarde": etat_sauvegarde(),
+            "copie_bnc": etat_copie_bnc(),
+            "securite": securite(),
+            "qualite": qualite(),
+        },
     )
+
+
+NOM_SAUVEGARDE = re.compile(
+    r"^siteArm-sauvegarde-[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}h[0-9]{2}\.tar\.gz\.gpg$"
+)
+EMPREINTE = re.compile(r"^[0-9a-fA-F]{64}$")
+
+
+@csrf_exempt
+@require_POST
+def copie_recue(request):
+    """Accusé du programme Windows du BNC : « cette sauvegarde est sur notre disque, entière ».
+
+    Pas de session : un jeton (DJANGO_JETON_COPIE_BNC) dans l'en-tête Authorization. Le jeton ne
+    permet QUE d'écrire cet accusé au journal ; il n'ouvre aucune donnée. Si le serveur connaît
+    l'empreinte de la sauvegarde (fichier .sha256 à côté), elle doit être identique.
+    """
+    import hmac
+    import json
+    import logging
+    from pathlib import Path
+
+    from django.conf import settings
+    from django.http import Http404, HttpResponse, HttpResponseBadRequest, HttpResponseForbidden
+
+    from apps.journal.models import COPIE_BNC_RECUE
+
+    attendu = getattr(settings, "JETON_COPIE_BNC", "")
+    if not attendu:
+        raise Http404
+    recu = request.headers.get("Authorization", "").removeprefix("Bearer ").strip()
+    if not recu or not hmac.compare_digest(recu.encode(), attendu.encode()):
+        logging.getLogger("siteArm.securite").warning("Accusé de copie BNC : jeton refusé.")
+        return HttpResponseForbidden("Jeton refusé.")
+    try:
+        corps = json.loads(request.body)
+        fichier, empreinte, taille = corps["fichier"], corps["sha256"], int(corps["taille"])
+    except (ValueError, KeyError, TypeError):
+        return HttpResponseBadRequest("Contenu illisible.")
+    if not (
+        isinstance(fichier, str)
+        and NOM_SAUVEGARDE.match(fichier)
+        and isinstance(empreinte, str)
+        and EMPREINTE.match(empreinte)
+        and taille >= 0
+    ):
+        return HttpResponseBadRequest("Contenu invalide.")
+    empreinte = empreinte.lower()
+    etat = getattr(settings, "FICHIER_ETAT_SAUVEGARDE", "")
+    if etat:
+        somme = Path(etat).parent / f"{fichier}.sha256"
+        if somme.is_file():
+            connue = somme.read_text(encoding="ascii", errors="replace").split()[:1]
+            if connue and connue[0].lower() != empreinte:
+                logging.getLogger("siteArm.securite").error(
+                    "Copie BNC abîmée : empreinte différente pour %s.", fichier
+                )
+                return HttpResponse("Empreinte différente : copie abîmée.", status=409)
+    journaliser(None, COPIE_BNC_RECUE, fichier=fichier, sha256=empreinte, taille=taille)
+    return HttpResponse("Copie enregistrée.", content_type="text/plain; charset=utf-8")

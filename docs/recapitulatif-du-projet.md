@@ -163,7 +163,8 @@ Le fichier est **chiffré** : code complet avec son historique, données, photos
 phrase de passe, personne ne peut l'ouvrir. Détail et restauration : guide de maintenance, § 20.
 
 Sur le vrai serveur, la sauvegarde est **automatique chaque nuit** (chiffrée avec la clé du BNC,
-copiée chez un second prestataire, gardée 30 jours) et un essai de restauration se fait chaque mois
+gardée 30 jours, récupérée chaque semaine sur le disque du BNC au Bénin par un programme Windows :
+`deploiement/bnc-windows/`) et un essai de restauration se fait chaque mois
 sur l'ordinateur du BNC : guide de maintenance, § 26, et `deploiement/serveur/`.
 
 À garder aussi, **sur papier ou dans un gestionnaire de mots de passe** (jamais dans un message) :

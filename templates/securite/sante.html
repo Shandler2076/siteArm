@@ -15,6 +15,15 @@
     <p class="{% if sauvegarde.trop_ancienne %}message message--error{% else %}message message--success{% endif %}">Dernière sauvegarde : {{ sauvegarde.date|date:"d/m/Y à H:i" }}{% if sauvegarde.trop_ancienne %} — trop ancienne (plus de 36 heures) : prévenez le mainteneur{% endif %}.</p>
   {% endif %}
 
+  <h3>Copie sur le disque du BNC</h3>
+  {% if not copie_bnc.suivie %}
+    <p class="aide">Non suivie (réglage <code>DJANGO_JETON_COPIE_BNC</code>). Voir le guide de maintenance, § 27.</p>
+  {% elif not copie_bnc.date %}
+    <p class="message message--error" role="alert">Aucune copie reçue sur le disque du BNC : lancez le programme « Récupérer les sauvegardes » sur l'ordinateur du BNC.</p>
+  {% else %}
+    <p class="{% if copie_bnc.trop_ancienne %}message message--error{% else %}message message--success{% endif %}">Dernière copie vérifiée sur le disque du BNC : {{ copie_bnc.date|date:"d/m/Y à H:i" }} ({{ copie_bnc.nom }}){% if copie_bnc.trop_ancienne %} — plus de 8 jours : allumez l'ordinateur du BNC et lancez le programme{% endif %}.</p>
+  {% endif %}
+
   <h2>Sécurité ({{ securite.jours }} derniers jours)</h2>
   <dl class="fiche">
     <dt>Échecs de connexion</dt><dd>{{ securite.echecs }}</dd>

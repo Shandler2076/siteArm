@@ -16,6 +16,7 @@ from django.db.models import Count
 from django.utils import timezone
 
 AGE_MAX_SAUVEGARDE = datetime.timedelta(hours=36)
+AGE_MAX_COPIE_BNC = datetime.timedelta(days=8)  # ordinateur du BNC allumé ≥ 1 fois par semaine
 
 
 def etat_sauvegarde() -> dict:
@@ -32,6 +33,23 @@ def etat_sauvegarde() -> dict:
         "date": date,
         "nom": lignes[-1] if lignes else "",
         "trop_ancienne": timezone.now() - date > AGE_MAX_SAUVEGARDE,
+    }
+
+
+def etat_copie_bnc() -> dict:
+    """Dernier accusé « copie reçue » du programme Windows du BNC (journal)."""
+    from apps.journal.models import COPIE_BNC_RECUE, EntreeJournal
+
+    if not getattr(settings, "JETON_COPIE_BNC", ""):
+        return {"suivie": False, "date": None, "nom": "", "trop_ancienne": False}
+    derniere = EntreeJournal.objects.filter(action=COPIE_BNC_RECUE).order_by("-date").first()
+    if derniere is None:
+        return {"suivie": True, "date": None, "nom": "", "trop_ancienne": True}
+    return {
+        "suivie": True,
+        "date": derniere.date,
+        "nom": derniere.details.get("fichier", ""),
+        "trop_ancienne": timezone.now() - derniere.date > AGE_MAX_COPIE_BNC,
     }
 
 
@@ -94,8 +112,18 @@ def resume_de_la_semaine() -> str:
         sauvegarde = f"dernière sauvegarde le {quand}" + (
             " — TROP ANCIENNE" if e["trop_ancienne"] else ""
         )
+    c = etat_copie_bnc()
+    if not c["suivie"]:
+        copie = ""
+    elif c["date"] is None:
+        copie = " ; AUCUNE copie sur le disque du BNC"
+    else:
+        quand = timezone.localtime(c["date"]).strftime("%d/%m/%Y")
+        copie = f" ; copie sur le disque du BNC le {quand}" + (
+            " — TROP ANCIENNE (plus de 8 jours)" if c["trop_ancienne"] else ""
+        )
     return (
         f"Sécurité de la semaine : {s['echecs']} échecs de connexion, {s['bloques']} compte(s) "
         f"bloqué(s), {s['verifications']} vérification(s) de membres ({s['refus']} refusée(s)) ; "
-        f"{sauvegarde}."
+        f"{sauvegarde}{copie}."
     )

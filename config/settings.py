@@ -229,6 +229,8 @@ EMAIL_SUBJECT_PREFIX = "[Armée du Salut — site] "
 # Fichier écrit par chaque sauvegarde (deploiement/serveur/sauvegarder.sh), lu par la page
 # « Santé du site » et le résumé du lundi ; vide = sauvegarde non suivie sur ce serveur.
 FICHIER_ETAT_SAUVEGARDE = os.environ.get("DJANGO_ETAT_SAUVEGARDE", "")
+# Jeton du programme Windows du BNC qui signale « copie reçue » (vide = fonction coupée).
+JETON_COPIE_BNC = os.environ.get("DJANGO_JETON_COPIE_BNC", "")
 LOGGING = configuration_journaux(os.environ.get("DJANGO_DOSSIER_JOURNAUX", ""))
 if DEBUG and not os.environ.get("DJANGO_EMAIL_HOST"):
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"

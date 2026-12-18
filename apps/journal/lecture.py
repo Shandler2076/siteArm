@@ -134,6 +134,11 @@ def lire(entrees) -> list[Ligne]:
                 f"N'a pas pu vérifier le matricule « {d.get('saisi', '')} » : limite de "
                 f"{d.get('limite', '')} vérifications par jour atteinte."
             )
+        if a == j.COPIE_BNC_RECUE:
+            return (
+                f"Sauvegarde « {d.get('fichier', '')} » copiée et vérifiée sur le disque du "
+                "Bureau National de Commandement."
+            )
         if a == j.PHOTO_DECISION:
             if d.get("decision") == "accepter":
                 return f"A accepté la photo d'identité de {m}."
