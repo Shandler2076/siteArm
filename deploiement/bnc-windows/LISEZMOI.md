@@ -23,6 +23,19 @@ ferme ou perd les données.
    copie de chaque mois pendant 12 mois**. Il efface le reste. Ces durées se règlent dans
    `reglages.txt` (`JOURS_GARDER`, `MOIS_GARDER`) et doivent rester celles déclarées à l'APDP.
 
+### Deux parties (depuis le 18/12/2026)
+- `copies\` : l'**archive des données** de chaque nuit (fiches, journal, code), quelques Mo à
+  quelques centaines de Mo. C'est elle qui suit la règle des 30 jours + 12 mois.
+- `fichiers\` : les **photos et fichiers**, chiffrés **un par un** sous un nom sans signification.
+  Le programme ne télécharge que les fichiers **nouveaux ou changés** (il compare les empreintes
+  de `inventaire.sha256`). Après le premier passage, chaque semaine ne coûte que quelques
+  centaines de Mo, au lieu de plusieurs Go.
+- `fichiers-supprimes\AAAA-MM-JJ\` : l'ancienne version d'un fichier changé ou un fichier retiré du
+  site. Elle y reste **1 an** (`FICHIERS_SUPPRIMES_JOURS`), puis elle est effacée.
+
+Le lien entre un nom de fichier chiffré et la photo qu'il contient n'est que dans l'archive des
+données, elle-même chiffrée. **Un disque de 1 To suffit** pour 20 000 membres.
+
 Le programme n'ouvre jamais les sauvegardes. Pour restaurer, voir le guide de maintenance (§ 20 et
 § 26), avec la clé privée du BNC.
 

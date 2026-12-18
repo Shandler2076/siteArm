@@ -533,3 +533,29 @@ perdre. Tout est dans `deploiement/bnc-windows/` ; le guide pas à pas est `LISE
   lundi signalent l'absence de copie depuis plus de 8 jours.
 - **Ordinateur perdu** : retirer sa clé de `/etc/ssh/cles/bnc-copie`, changer le jeton,
   réinstaller sur le nouvel ordinateur. Les copies volées restent illisibles sans la clé privée.
+- **Deux parties** (18/12/2026) : quand `CLE_PUBLIQUE` est réglée, `sauvegarder.sh` chiffre les
+  fichiers privés **un par un** avec `deploiement/serveur/fichiers_chiffres.py chiffrer` dans
+  `<DESTINATION>/fichiers/` (nom = empreinte du chemin, seuls les nouveaux ou changés sont
+  rechiffrés, `inventaire.sha256` public). L'archive de la nuit ne contient plus que les données et
+  `fichiers/inventaire.txt` (nom chiffré → chemin). Le programme Windows ne télécharge que les
+  fichiers nouveaux ou changés et garde 1 an ceux retirés (`fichiers-supprimes\`).
+- **Restaurer** : `essai_restauration.sh <archive déchiffrée> [<dossier fichiers>]` ; sans second
+  argument, il cherche `fichiers/` à côté de l'archive. À la main :
+  `python3 fichiers_chiffres.py restaurer --source <fichiers> --inventaire <archive>/fichiers/inventaire.txt --destination prive/`
+  (la clé privée du BNC doit être dans le trousseau gpg ; chaque empreinte est vérifiée).
+
+## 28. Durées de conservation appliquées automatiquement (18 décembre 2026)
+
+La commande `manage.py appliquer_conservation` (dans `taches_quotidiennes`) applique chaque nuit
+les durées du dossier APDP. `apps/securite/conservation.py` est le seul endroit qui efface.
+- **Coordonnées** (téléphone, WhatsApp, e-mail, quartier, ville, personne à prévenir) : effacées
+  5 ans après la sortie (exclu, démissionnaire, décédé ; date du dernier changement de statut).
+  La fiche, le matricule et l'historique restent. En cas de réhabilitation, il faut ressaisir le
+  téléphone.
+- **Fichiers des lots Excel** : effacés 1 an après la validation du lot.
+- **Journal** : entrées de plus de 5 ans effacées par `EntreeJournal.objects.purger_avant`. La
+  base (migration `journal/0004`) refuse toujours toute modification, et tout effacement d'une
+  entrée de moins de 5 ans.
+- Chaque passage qui efface quelque chose est inscrit au journal (`conservation_appliquee`).
+- Réglages : `DJANGO_CONSERVATION_COORDONNEES_ANS`, `DJANGO_CONSERVATION_LOTS_JOURS`,
+  `DJANGO_CONSERVATION_JOURNAL_ANS` ; ils doivent rester ceux déclarés à l'APDP.

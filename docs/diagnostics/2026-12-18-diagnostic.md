@@ -57,6 +57,24 @@ du lot 2).
 - La promesse faite à l'APDP de supprimer les coordonnées 5 ans après la perte de la qualité de
   membre n'est pas encore automatique (point N9).
 
+## Ajout du 18/12/2026 — sauvegarde en deux parties et durées de conservation
+- **Volume** : les photos et fichiers sont chiffrés un par un et ne voyagent qu'une fois. Le
+  téléchargement de chaque semaine passe d'environ 20 Go à quelques centaines de Mo pour 20 000
+  membres (après le premier passage). Point N8 **résolu**. Essai complet : serveur SFTP d'essai,
+  53 fichiers, ajout/changement/retrait, restauration identique (`diff -r`).
+- **Sécurité** : noms de fichiers opaques ; le lien nom → chemin n'est que dans l'archive
+  chiffrée ; empreinte vérifiée au téléchargement et à la restauration ; un chemin qui sortirait
+  du dossier est refusé.
+- **Données (APDP)** : `appliquer_conservation` chaque nuit : coordonnées 5 ans après la sortie,
+  fichiers des lots 1 an, journal 5 ans. Point N9 **résolu**. La base garde le journal immuable
+  (modification refusée, effacement refusé avant 5 ans).
+- Nouvelles remarques :
+  - N10 : les demandes « deux clés » ne sont pas encore effacées après 5 ans ;
+  - N11 : les lignes brutes des lots validés (`LigneLot.brutes`) restent après l'effacement des
+    fichiers ;
+  - N12 : après effacement, le téléphone (obligatoire) est vide : à ressaisir en cas de
+    réhabilitation.
+
 ## Points ouverts
 - N1 (prestataire distant) : **résolu** par la copie au Bénin. Un second prestataire reste
   possible.
@@ -66,7 +84,6 @@ du lot 2).
 - N5 : limite des vérifications à revoir à l'usage.
 - N6 : durées de conservation sur le disque du BNC : **résolu** (30 jours + 1 copie par mois pendant 12 mois, validé le 18/12/2026, déjà au dossier APDP).
 - Nouveau N7 : premier essai sur l'ordinateur Windows du BNC (tâche planifiée, PowerShell 5.1).
-- Nouveau N8 : sauvegarde en deux parties (données chaque nuit, fichiers copiés une seule fois)
-  pour alléger le téléchargement de chaque semaine.
-- Nouveau N9 : effacement automatique des coordonnées 5 ans après la perte de la qualité de membre
-  (promis dans le dossier APDP).
+- N8 : sauvegarde en deux parties : **résolu**.
+- N9 : effacement automatique des coordonnées : **résolu** (`appliquer_conservation`).
+- N10 à N12 : voir l'ajout ci-dessus.

@@ -10,6 +10,12 @@
 #   5. range le disque : toutes les copies des JOURS_GARDER derniers jours, puis la première
 #      copie de chaque mois pendant MOIS_GARDER mois ; le reste est effacé.
 #
+# Sauvegarde en deux parties (18/12/2026) : les sauvegardes de la nuit ne contiennent que les
+# DONNÉES ; les FICHIERS (photos, signatures…) sont chiffrés un par un sur le serveur, dans
+# « fichiers/ ». Le programme ne télécharge que les fichiers nouveaux ou changés (liste
+# « inventaire.sha256 »), vérifie chacun, et garde FICHIERS_SUPPRIMES_JOURS jours (365) dans
+# « fichiers-supprimes/ » ceux que le site a retirés ou remplacés.
+#
 # Les sauvegardes sont chiffrées : sans la clé PRIVÉE du BNC, elles sont illisibles, même pour
 # qui vole ce disque. Ce programme ne les ouvre jamais.
 #
@@ -45,6 +51,7 @@ function Lire-Reglages([string]$Chemin) {
     }
     $defauts = @{
         PORT = "22"; JOURS_GARDER = "30"; MOIS_GARDER = "12"; ESPACE_MIN_GO = "5"; ADRESSE_SITE = ""
+        FICHIERS_SUPPRIMES_JOURS = "365"
         CLE_SSH = (Join-Path $PSScriptRoot "cle-copie-bnc")
         HOTES_CONNUS = (Join-Path $PSScriptRoot "hotes-connus.txt")
         JETON = (Join-Path $PSScriptRoot "jeton.secret")
@@ -100,6 +107,83 @@ function Empreinte-Attendue([string]$Chemin) {
     $t = (Get-Content -LiteralPath $Chemin -Raw).Trim() -split '\s+'
     if ($t.Count -lt 1 -or $t[0] -notmatch '^[0-9a-fA-F]{64}$') { throw "Empreinte illisible : $Chemin" }
     return $t[0].ToLowerInvariant()
+}
+
+function Synchroniser-Fichiers([hashtable]$R, [string]$Distant, [string]$Racine) {
+    # Fichiers chiffrés un par un : on ne télécharge que ce qui manque ou a changé.
+    $dossier = Join-Path $Racine "fichiers"
+    $corbeille = Join-Path $Racine "fichiers-supprimes"
+    New-Item -ItemType Directory -Force -Path $dossier, $corbeille | Out-Null
+    $listeLocale = Join-Path $dossier "inventaire.sha256.part"
+    Remove-Item -LiteralPath $listeLocale -Force -ErrorAction SilentlyContinue
+    Lancer-Sftp $R @("get `"$Distant/fichiers/inventaire.sha256`" `"$($listeLocale -replace '\\', '/')`"") | Out-Null
+    $attendus = @{}
+    foreach ($ligne in Get-Content -LiteralPath $listeLocale) {
+        $t = $ligne.Trim() -split '\s+'
+        if ($t.Count -lt 2) { continue }
+        # Données venues du serveur : on n'accepte que des empreintes et des noms opaques.
+        if ($t[0] -notmatch '^[0-9a-fA-F]{64}$' -or $t[1] -notmatch '^[0-9a-f]{64}\.gpg$') {
+            throw "Liste des fichiers du serveur illisible (ligne refusée)."
+        }
+        $attendus[$t[1]] = $t[0].ToLowerInvariant()
+    }
+    $aJour = 0; $aTelecharger = @()
+    foreach ($nom in $attendus.Keys) {
+        $local = Join-Path $dossier $nom
+        $somme = "$local.sha256"
+        if ((Test-Path -LiteralPath $local) -and (Test-Path -LiteralPath $somme) -and
+            ((Get-Content -LiteralPath $somme -Raw).Trim() -eq $attendus[$nom])) { $aJour++; continue }
+        $aTelecharger += $nom
+    }
+    $jour = "{0:yyyy-MM-dd}" -f (Get-Date)
+    $corbeilleDuJour = Join-Path $corbeille $jour
+    $erreurs = 0
+    if ($aTelecharger.Count -gt 0) {
+        Ecrire "Fichiers : $($aTelecharger.Count) à télécharger, $aJour déjà à jour."
+        $commandes = @(foreach ($nom in $aTelecharger) {
+            $p = (Join-Path $dossier "$nom.part") -replace '\\', '/'
+            "-get `"$Distant/fichiers/$nom`" `"$p`""   # « - » : un échec n'arrête pas les autres
+        })
+        Lancer-Sftp $R $commandes | Out-Null
+        foreach ($nom in $aTelecharger) {
+            $local = Join-Path $dossier $nom; $part = "$local.part"
+            if (-not (Test-Path -LiteralPath $part) -or (Empreinte $part) -ne $attendus[$nom]) {
+                Remove-Item -LiteralPath $part -Force -ErrorAction SilentlyContinue
+                $erreurs++; continue
+            }
+            if (Test-Path -LiteralPath $local) {  # ancienne version : gardée un an
+                New-Item -ItemType Directory -Force -Path $corbeilleDuJour | Out-Null
+                Move-Item -LiteralPath $local -Destination (Join-Path $corbeilleDuJour $nom) -Force
+            }
+            Move-Item -LiteralPath $part -Destination $local -Force
+            Set-Content -LiteralPath "$local.sha256" -Value $attendus[$nom] -Encoding ASCII
+        }
+    } else {
+        Ecrire "Fichiers : tous à jour ($aJour)."
+    }
+    # Fichiers retirés par le site : mis de côté, pas effacés tout de suite.
+    $retires = 0
+    foreach ($f in Get-ChildItem -LiteralPath $dossier -File -Filter "*.gpg") {
+        if (-not $attendus.ContainsKey($f.Name)) {
+            New-Item -ItemType Directory -Force -Path $corbeilleDuJour | Out-Null
+            Move-Item -LiteralPath $f.FullName -Destination (Join-Path $corbeilleDuJour $f.Name) -Force
+            Remove-Item -LiteralPath "$($f.FullName).sha256" -Force -ErrorAction SilentlyContinue
+            $retires++
+        }
+    }
+    if ($retires) { Ecrire "Fichiers retirés par le site, mis de côté : $retires." }
+    $limite = (Get-Date).AddDays(-[int]$R.FICHIERS_SUPPRIMES_JOURS)
+    foreach ($d in Get-ChildItem -LiteralPath $corbeille -Directory) {
+        $date = [datetime]::MinValue
+        if ([datetime]::TryParseExact($d.Name, "yyyy-MM-dd", $null, 0, [ref]$date) -and $date -lt $limite) {
+            Remove-Item -LiteralPath $d.FullName -Recurse -Force
+            Ecrire "Fichiers mis de côté le $($d.Name) effacés (plus de $($R.FICHIERS_SUPPRIMES_JOURS) jours)."
+        }
+    }
+    Move-Item -LiteralPath $listeLocale -Destination (Join-Path $dossier "inventaire.sha256") -Force
+    Get-ChildItem -LiteralPath $dossier -Filter "*.part" | Remove-Item -Force
+    if ($erreurs) { throw "$erreurs fichier(s) mal téléchargé(s) (effacés) : relancez le programme." }
+    return $aTelecharger.Count
 }
 
 function A-Garder([string[]]$Noms, [int]$Jours, [int]$Mois, [datetime]$Maintenant) {
@@ -176,6 +260,12 @@ try {
         Ecrire "  copie vérifiée ($([math]::Round((Get-Item $final).Length / 1MB, 1)) Mo)."
     }
 
+    # Partie « fichiers » (si le serveur fait la sauvegarde en deux parties).
+    $fichiersRecus = 0
+    if (@($liste | Where-Object { ($_ -split '/')[-1].Trim() -eq "fichiers" }).Count -gt 0) {
+        $fichiersRecus = Synchroniser-Fichiers $R $distant $racine
+    }
+
     # Accusé pour la plus récente copie du disque, revérifiée : le site sait que le BNC est venu
     # et qu'il possède une copie entière de la dernière sauvegarde.
     $locales = @(Get-ChildItem -LiteralPath $copies -File | Where-Object { $_.Name -match $MotifNom } |
@@ -220,7 +310,7 @@ try {
     }
     Get-ChildItem -LiteralPath $copies -Filter "*.part" | Remove-Item -Force
 
-    Ecrire "Terminé : $nouvelles nouvelle(s) copie(s), $(@($locales | Where-Object { $garder.Contains($_) }).Count) copie(s) sur le disque."
+    Ecrire "Terminé : $nouvelles nouvelle(s) sauvegarde(s) des données, $fichiersRecus fichier(s) reçu(s), $(@($locales | Where-Object { $garder.Contains($_) }).Count) copie(s) sur le disque."
     exit 0
 } catch {
     Ecrire "ÉCHEC : $($_.Exception.Message)"
