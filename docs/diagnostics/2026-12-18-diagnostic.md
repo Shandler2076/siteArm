@@ -19,7 +19,7 @@ du lot 2).
 - Une copie complète reste **au Bénin** : le dossier APDP et la page publique sont mis à jour. Le
   second prestataire devient facultatif.
 - Conservation sur le disque : 30 jours, puis la première copie de chaque mois pendant 12 mois
-  (réglable : `JOURS_GARDER`, `MOIS_GARDER`). **À confirmer par le BNC** puis à garder identique
+  (réglable : `JOURS_GARDER`, `MOIS_GARDER`). **Validé par le mainteneur le 18/12/2026** ; à garder identique
   dans le dossier APDP. Une copie trop ancienne pour être gardée n'est jamais téléchargée.
 
 ## Lenteur et volume
@@ -48,5 +48,5 @@ du lot 2).
 - N3 : statistiques à 100 requêtes.
 - N4 : `.update()` en masse et mémo des mandats.
 - N5 : limite des vérifications à revoir à l'usage.
-- Nouveau N6 : durées de conservation sur le disque du BNC à confirmer, puis à reporter à l'APDP.
+- N6 : durées de conservation sur le disque du BNC : **résolu** (30 jours + 1 copie par mois pendant 12 mois, validé le 18/12/2026, déjà au dossier APDP).
 - Nouveau N7 : premier essai sur l'ordinateur Windows du BNC (tâche planifiée, PowerShell 5.1).
