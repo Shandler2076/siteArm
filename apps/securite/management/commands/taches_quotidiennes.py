@@ -15,6 +15,7 @@ TACHES = [
     "purger_courriers_abandonnes",
     "envoyer_courriers_programmes",
     "entretien",
+    "appliquer_conservation",
 ]
 
 journal = logging.getLogger("siteArm.taches")

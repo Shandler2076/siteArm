@@ -234,6 +234,8 @@ def fichier_depose(request, pk, index):
     if index >= len(lot.fichiers):
         raise Http404
     infos = lot.fichiers[index]
+    if not infos.get("chemin"):  # effacé 1 an après la validation (durée APDP)
+        raise Http404
     r = FileResponse(
         stockage_prive.open(infos["chemin"], "rb"),
         as_attachment=True,

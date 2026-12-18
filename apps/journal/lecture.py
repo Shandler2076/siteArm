@@ -134,6 +134,13 @@ def lire(entrees) -> list[Ligne]:
                 f"N'a pas pu vérifier le matricule « {d.get('saisi', '')} » : limite de "
                 f"{d.get('limite', '')} vérifications par jour atteinte."
             )
+        if a == j.CONSERVATION_APPLIQUEE:
+            return (
+                "Durées de conservation appliquées : coordonnées effacées pour "
+                f"{d.get('coordonnees', 0)} ancien(s) membre(s) (5 ans après la sortie), "
+                f"{d.get('lots', 0)} fichier(s) de lots effacé(s) (1 an après la validation), "
+                f"{d.get('journal', 0)} entrée(s) du journal de plus de 5 ans effacée(s)."
+            )
         if a == j.COPIE_BNC_RECUE:
             return (
                 f"Sauvegarde « {d.get('fichier', '')} » copiée et vérifiée sur le disque du "
