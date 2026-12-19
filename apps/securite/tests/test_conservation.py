@@ -232,3 +232,70 @@ def test_brouillon_abandonne_efface_apres_un_an(monde):
     assert conservation.effacer_brouillons_abandonnes(timezone.now()) == 1
     assert not Lot.objects.filter(pk=vieux.pk).exists() and not stockage_prive.exists(chemin)
     assert Lot.objects.filter(pk=actuel.pk).exists()
+
+
+# --- Anciennes photos d'identité (19/12/2026) : refusées 30 jours, remplacées 1 an ---
+
+
+def _photo(membre, etat, il_y_a_jours):
+    from apps.membres.models import PhotoIdentite
+
+    p = PhotoIdentite(membre=membre, etat=etat)
+    p.fichier.save(f"p-{membre.pk}-{etat}-{il_y_a_jours}.jpg", ContentFile(b"jpeg"), save=False)
+    p.miniature.save(f"m-{membre.pk}-{etat}-{il_y_a_jours}.jpg", ContentFile(b"m"), save=False)
+    p.save()
+    quand = timezone.now() - datetime.timedelta(days=il_y_a_jours)
+    PhotoIdentite.objects.filter(pk=p.pk).update(date_decision=quand, date_depot=quand)
+    p.refresh_from_db()
+    return p
+
+
+@pytest.mark.django_db
+def test_photos_refusees_effacees_apres_30_jours(monde, nouveau_membre):
+    from apps.membres.models import EtatPhoto
+    from apps.membres.stockage import stockage_prive
+
+    m = nouveau_membre(monde["P1"], "Photo")
+    vieille, recente = _photo(m, EtatPhoto.REFUSEE, 31), _photo(m, EtatPhoto.REFUSEE, 20)
+    chemins = (vieille.fichier.name, vieille.miniature.name)
+    assert conservation.effacer_anciennes_photos(timezone.now()) == 1
+    vieille.refresh_from_db()
+    recente.refresh_from_db()
+    assert not vieille.fichier and not vieille.miniature
+    assert not any(stockage_prive.exists(c) for c in chemins)
+    assert vieille.etat == EtatPhoto.REFUSEE and vieille.date_decision  # la décision reste
+    assert recente.fichier and stockage_prive.exists(recente.fichier.name)
+    assert conservation.effacer_anciennes_photos(timezone.now()) == 0
+
+
+@pytest.mark.django_db
+def test_photo_remplacee_effacee_un_an_apres_le_remplacement(monde, nouveau_membre):
+    from apps.membres.models import EtatPhoto
+
+    m = nouveau_membre(monde["P1"], "Photo")
+    # validée il y a 3 ans, remplacée il y a 400 jours (validation de la suivante)
+    tres_vieille = _photo(m, EtatPhoto.REMPLACEE, 3 * 365)
+    vieille = _photo(m, EtatPhoto.REMPLACEE, 400)
+    # validée il y a 2 ans mais remplacée il y a 100 jours seulement : gardée
+    autre = nouveau_membre(monde["P1"], "Autre")
+    gardee = _photo(autre, EtatPhoto.REMPLACEE, 2 * 365)
+    actuelle_autre = _photo(autre, EtatPhoto.ACCEPTEE, 100)
+    actuelle = _photo(m, EtatPhoto.ACCEPTEE, 10)
+    assert conservation.effacer_anciennes_photos(timezone.now()) == 1
+    for p in (tres_vieille, vieille, gardee, actuelle_autre, actuelle):
+        p.refresh_from_db()
+    assert not tres_vieille.fichier  # remplacée il y a 400 jours (par « vieille »)
+    assert vieille.fichier  # remplacée il y a 10 jours seulement
+    assert gardee.fichier and actuelle_autre.fichier and actuelle.fichier
+
+
+@pytest.mark.django_db
+def test_photo_effacee_n_est_plus_servie(client, monde, nouveau_membre):
+    from apps.membres.models import EtatPhoto
+
+    m = nouveau_membre(monde["P1"], "Photo")
+    p = _photo(m, EtatPhoto.REFUSEE, 40)
+    conservation.effacer_anciennes_photos(timezone.now())
+    client.force_login(m.compte)
+    assert client.get(f"/membres/photos/{p.pk}/").status_code == 404
+    assert client.get(f"/membres/photos/{p.pk}/miniature/").status_code == 404

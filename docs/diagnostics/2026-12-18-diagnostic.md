@@ -87,6 +87,14 @@ du lot 2).
   inchangés (368 requêtes courtes, une par case). La page des listes filtrées « cotisations »
   profite aussi du tarif mémorisé.
 
+## Ajout du 19/12/2026 — anciennes photos d'identité
+- Constat : une nouvelle photo validée remplaçait bien l'ancienne partout (nouveau numéro, donc
+  nouvelle adresse et pas d'ancienne vignette en mémoire), mais les fichiers des photos remplacées
+  et refusées restaient sans limite sur le serveur et dans les sauvegardes.
+- Décision du mainteneur : refusée effacée après 30 jours, remplacée 1 an après le remplacement
+  (`conservation.effacer_anciennes_photos`, tâche de chaque nuit). Sur le disque du BNC, le
+  fichier retiré passe dans `fichiers-supprimes\` et y reste encore 1 an.
+
 ## Points ouverts
 - N1 (prestataire distant) : **résolu** par la copie au Bénin. Un second prestataire reste
   possible.

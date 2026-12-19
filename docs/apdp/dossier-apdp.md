@@ -220,6 +220,7 @@ Aucune donnée n'est **vendue, louée ou cédée** à des tiers.
 | Sauvegardes | Sauvegarde automatique chiffrée chaque nuit (clé du BNC), gardée 30 jours chez l'hébergeur, puis effacée automatiquement ; copie sur le disque du BNC au Bénin : toutes les copies des 30 derniers jours, puis la première de chaque mois pendant 12 mois (effacement automatique au-delà) ; photos et fichiers chiffrés un par un, ceux retirés du site gardés encore 1 an sur ce disque ; copie facultative chez un second prestataire : 30 jours ; sauvegardes faites à la main : les 10 dernières |
 | Journal technique du serveur (erreurs, adresses IP et identifiants des connexions bloquées) | Fichier tournant limité (10 × 5 Mo), écrasé au fil de l'eau ; traces des essais de connexion effacées après 90 jours ; sessions expirées effacées chaque jour |
 | Demandes de validation (deux clés) : résumé de l'action, y compris le motif et la référence d'une sanction | Gardées comme le journal (5 ans), pour savoir qui a préparé et qui a validé, puis effacées automatiquement (sauf une demande encore en attente) |
+| Anciennes photos d'identité (refusées ou remplacées) | Photo refusée : effacée automatiquement 30 jours après le refus ; photo remplacée : 1 an après la validation de la nouvelle (la trace de la décision reste) |
 | Photos de la page d'accueil publique | Tant que l'accord des personnes est maintenu ; retrait sur demande |
 | Informations de la page d'accueil | Jusqu'à leur date de fin ou leur retrait par le Bureau National de Commandement |
 

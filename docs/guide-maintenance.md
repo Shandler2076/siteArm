@@ -556,6 +556,10 @@ les durées du dossier APDP. `apps/securite/conservation.py` est le seul endroit
 - **Lots Excel** : fichiers et valeurs lues ligne par ligne (`LigneLot.brutes`, `donnees`,
   `erreurs`, `doublons`) effacés 1 an après la validation ; le lien ligne → membre reste. Un
   brouillon jamais validé est effacé (lot, lignes, fichiers) 1 an après son dépôt.
+- **Anciennes photos d'identité** (19/12/2026) : fichier et miniature d'une photo refusée effacés
+  30 jours après le refus, d'une photo remplacée 1 an après la validation de la suivante ; l'état
+  et la date de la décision restent. Réglages `DJANGO_CONSERVATION_PHOTOS_REFUSEES_JOURS`,
+  `DJANGO_CONSERVATION_PHOTOS_REMPLACEES_JOURS`.
 - **Demandes « deux clés »** décidées : effacées après 5 ans, comme le journal (celles en attente
   restent).
 - **Journal** : entrées de plus de 5 ans effacées par `EntreeJournal.objects.purger_avant`. La

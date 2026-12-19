@@ -7,6 +7,9 @@
   validation (le lien ligne → membre créé reste) ; brouillon jamais validé effacé N jours après
   son dépôt.
 - Journal et demandes « deux clés » décidées : effacés après N ans (5).
+- Photos d'identité (19/12/2026) : fichier d'une photo refusée effacé 30 jours après le refus,
+  d'une photo remplacée 1 an après son remplacement (validation de la suivante). La trace de la
+  décision reste (état, date, auteur).
 Seul point d'écriture de ces effacements ; trace au journal (nombres seulement, aucun nom).
 """
 
@@ -128,6 +131,42 @@ def effacer_demandes_deux_cles(maintenant: datetime.datetime | None = None) -> i
     return nombre
 
 
+def effacer_anciennes_photos(maintenant: datetime.datetime | None = None) -> int:
+    """Fichiers (photo + miniature) des photos refusées ou remplacées trop anciennes."""
+    from apps.membres.models import EtatPhoto, PhotoIdentite
+    from apps.membres.stockage import stockage_prive
+
+    maintenant = maintenant or timezone.now()
+    limite_refus = maintenant - datetime.timedelta(days=settings.CONSERVATION_PHOTOS_REFUSEES_JOURS)
+    limite_remplacement = maintenant - datetime.timedelta(
+        days=settings.CONSERVATION_PHOTOS_REMPLACEES_JOURS
+    )
+    # Date du remplacement = validation de la photo suivante du même membre.
+    remplacee_le = (
+        PhotoIdentite.objects.filter(
+            membre=OuterRef("membre"),
+            etat__in=[EtatPhoto.ACCEPTEE, EtatPhoto.REMPLACEE],
+            date_decision__gt=OuterRef("date_decision"),
+        )
+        .order_by("date_decision")
+        .values("date_decision")[:1]
+    )
+    refusees = PhotoIdentite.objects.filter(etat=EtatPhoto.REFUSEE, date_decision__lte=limite_refus)
+    remplacees = (
+        PhotoIdentite.objects.filter(etat=EtatPhoto.REMPLACEE)
+        .annotate(remplacee_le=Subquery(remplacee_le))
+        .filter(remplacee_le__lte=limite_remplacement)
+    )
+    nombre = 0
+    for photo in [*refusees.exclude(fichier=""), *remplacees.exclude(fichier="")]:
+        for champ in (photo.fichier, photo.miniature):
+            if champ:
+                stockage_prive.delete(champ.name)
+        PhotoIdentite.objects.filter(pk=photo.pk).update(fichier="", miniature="")
+        nombre += 1
+    return nombre
+
+
 def purger_journal(maintenant: datetime.datetime | None = None) -> int:
     from apps.journal.models import EntreeJournal
 
@@ -149,6 +188,7 @@ def appliquer() -> dict:
         "lots": effacer_fichiers_lots(),
         "brouillons": effacer_brouillons_abandonnes(),
         "demandes": effacer_demandes_deux_cles(),
+        "photos": effacer_anciennes_photos(),
         "journal": purger_journal(),
     }
     if any(resultat.values()):

@@ -233,6 +233,13 @@ FICHIER_ETAT_SAUVEGARDE = os.environ.get("DJANGO_ETAT_SAUVEGARDE", "")
 CONSERVATION_COORDONNEES_ANS = int(os.environ.get("DJANGO_CONSERVATION_COORDONNEES_ANS", "5"))
 CONSERVATION_LOTS_JOURS = int(os.environ.get("DJANGO_CONSERVATION_LOTS_JOURS", "365"))
 CONSERVATION_JOURNAL_ANS = int(os.environ.get("DJANGO_CONSERVATION_JOURNAL_ANS", "5"))
+# Anciennes photos d'identité (décision du 19/12/2026) : refusées 30 jours, remplacées 1 an.
+CONSERVATION_PHOTOS_REFUSEES_JOURS = int(
+    os.environ.get("DJANGO_CONSERVATION_PHOTOS_REFUSEES_JOURS", "30")
+)
+CONSERVATION_PHOTOS_REMPLACEES_JOURS = int(
+    os.environ.get("DJANGO_CONSERVATION_PHOTOS_REMPLACEES_JOURS", "365")
+)
 # Jeton du programme Windows du BNC qui signale « copie reçue » (vide = fonction coupée).
 JETON_COPIE_BNC = os.environ.get("DJANGO_JETON_COPIE_BNC", "")
 LOGGING = configuration_journaux(os.environ.get("DJANGO_DOSSIER_JOURNAUX", ""))
