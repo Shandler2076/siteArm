@@ -4,7 +4,7 @@ Président et du Secrétaire national)."""
 
 from apps.bureaux.perimetre import droits_nationaux
 
-PERMISSIONS_BN = frozenset({"membres.gerer_membres", "membres.voir_cip"})
+PERMISSIONS_BN = frozenset({"membres.gerer_membres"})
 
 
 class MandatBackend:

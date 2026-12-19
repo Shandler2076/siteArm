@@ -68,9 +68,6 @@ class Membre(models.Model):
         "situation matrimoniale", max_length=20, choices=SituationMatrimoniale.choices, blank=True
     )
     npi = models.CharField("NPI", max_length=10, blank=True, validators=[valider_npi])
-    photo_cip = models.FileField(
-        "photo du CIP", storage=stockage_prive, upload_to="cip/", blank=True
-    )
     # Contact
     telephone = models.CharField("téléphone", max_length=20, validators=[valider_telephone])
     whatsapp = models.CharField(
@@ -140,7 +137,6 @@ class Membre(models.Model):
         ]
         permissions = [
             ("gerer_membres", "Gérer les membres (Bureau National de Commandement)"),
-            ("voir_cip", "Voir la photo du CIP"),
             # Donnée par mandat au Président et au Secrétaire national ; à la main seulement
             # pour un compte de transition (démarrage du site).
             ("enregistrer", "Enregistrer des membres (Bureau National de Commandement)"),

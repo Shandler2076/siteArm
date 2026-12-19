@@ -11,7 +11,6 @@
     <div class="alerte">
       <h2>Doublons possibles</h2>
       <p>Ces membres ressemblent à la personne saisie. Vérifiez avant de continuer.</p>
-      {% if cip_a_reselectionner %}<p><strong>Sélectionnez à nouveau la photo du CIP avant de confirmer.</strong></p>{% endif %}
       <ul>
         {% for d in doublons %}
           <li><strong>{{ d.matricule }}</strong> — {{ d.nom_complet }}{% if d.date_naissance %}, né(e) le {{ d.date_naissance|date:"d/m/Y" }}{% endif %} — {{ d.paroisse_integration.nom }}</li>
@@ -19,7 +18,7 @@
       </ul>
     </div>
   {% endif %}
-  <form method="post" enctype="multipart/form-data" novalidate>
+  <form method="post" novalidate>
     {% csrf_token %}
     {{ form.confirmer_malgre_doublon }}
     <fieldset><legend>Identité</legend>
@@ -30,7 +29,6 @@
       {% include "membres/_champ.html" with champ=form.lieu_naissance %}
       {% include "membres/_champ.html" with champ=form.situation_matrimoniale %}
       {% include "membres/_champ.html" with champ=form.npi %}
-      {% include "membres/_champ.html" with champ=form.photo_cip %}
     </fieldset>
     <fieldset><legend>Contact</legend>
       {% include "membres/_champ.html" with champ=form.telephone %}

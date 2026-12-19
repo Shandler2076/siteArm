@@ -9,7 +9,7 @@ Exception encadrée à la règle du gardien des périmètres :
   paroisse / circuit / région actuels et le contact de sa paroisse (Secrétaire paroissial) ;
 - sous la photo, ses fonctions en cours (20/11/2026) : « Trésorier national »,
   « Chef de Section de Circuit — Ekpe A »…
-  Ni téléphone ni adresse du membre, jamais le NPI ni la photo du CIP.
+  Ni téléphone ni adresse du membre, jamais le NPI.
 - 17/12/2026 : sexe et âge (jamais la date de naissance) pour recouper ; sans photo validée,
   alerte « Identité NON confirmée par photo » et `sans_photo` au journal.
 - 17/12/2026 (diagnostic S1) : au plus `LIMITE_VERIFICATIONS_JOUR` (5) matricules différents

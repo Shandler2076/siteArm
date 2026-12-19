@@ -124,7 +124,7 @@ Chaque circuit est rattaché à une région, chaque paroisse à un circuit.
 |---|---|
 | Identité | Nom, prénoms, sexe, date de naissance, lieu de naissance, situation matrimoniale |
 | Photo d'identité | Photo en **tenue de l'Armée du Salut**, déposée par le membre lui-même (§ 6.4) |
-| Pièce d'identité | NPI et/ou photo du CIP — **la photo du CIP n'est visible que par le BNC** |
+| Numéro d'identification | NPI (facultatif) — *la photo du CIP a été retirée du site le 18/12/2026 (décision du mainteneur)* |
 | Contact | Téléphone, numéro WhatsApp, e-mail (facultatif), quartier, ville |
 | Autres | Profession, personne à contacter en cas d'urgence (nom et téléphone) |
 | Intégration | Année, paroisse et région d'intégration — **non modifiables** sauf correction exceptionnelle (§ 6.7) |
@@ -194,7 +194,7 @@ La qualité de membre se perd par démission, exclusion ou décès (RI art. 167)
 |---|---|
 | Téléphone, WhatsApp, e-mail, quartier, ville, profession, personne à contacter | Le membre lui-même, et le bureau de sa paroisse |
 | Photo d'identité | Le membre (dépôt) ; validation par le BNC uniquement |
-| Identité, NPI, photo du CIP | Le BNC uniquement |
+| Identité, NPI | Le BNC uniquement |
 | Année, paroisse et région d'intégration, matricule | Personne en temps normal ; correction exceptionnelle par le BNC (§ 6.7) |
 | Affectation (paroisse actuelle) | Uniquement par une mutation validée (§ 9.3) |
 | Statut et catégorie | Uniquement par les circuits de validation (§ 9) |
@@ -430,7 +430,7 @@ Chaque bureau peut, **à tout moment**, établir la liste des membres de son pé
   catégorie, statut, fonctions, grade, cotisations (module 2).
 - **Formats** : affichage à l'écran, **PDF** avec en-tête officiel, filtres utilisés, date et heure ;
   **Excel**.
-- Le NPI et la photo du CIP n'apparaissent **jamais** dans une liste.
+- Le NPI n'apparaît **jamais** dans une liste.
 - Chaque téléchargement est inscrit au journal.
 
 ### 10.2 Statistiques
@@ -468,7 +468,6 @@ Une personne qui a plusieurs mandats passe d'un espace à l'autre depuis l'accue
 | Voir les fiches de son périmètre | ❌ | Sa paroisse | Son circuit | Sa région | Tous |
 | Voir les anciens membres (lecture limitée) | ❌ | ✅ | ✅ | ✅ | ✅ |
 | Voir les sanctions | La sienne | ✅ | ✅ | ✅ | ✅ |
-| Voir la photo du CIP | ❌ | ❌ | ❌ | ❌ | ✅ |
 | Listes et statistiques | ❌ | ✅ | ✅ | ✅ | ✅ |
 | Demander une mutation | ❌ | ✅ (arrivée) | ❌ | ❌ | ✅ |
 | Donner un avis de mutation | ❌ | ❌ | ✅ (départ) | ✅ (départ) | — |
@@ -529,7 +528,7 @@ Le BNC le consulte depuis son espace, avec des filtres par action, auteur, texte
 
 ### 12.5 Données et sauvegardes
 
-- La photo du CIP et les photos d'identité sont stockées dans un **espace privé** et ne sont
+- Les photos d'identité sont stockées dans un **espace privé** et ne sont
   transmises qu'après contrôle des droits.
 - **Sauvegardes** : quotidienne automatique chez l'hébergeur ; **sauvegarde complète chiffrée** par le
   mainteneur, au moins une fois par mois et avant toute grosse mise à jour, copiée sur deux supports
@@ -981,7 +980,7 @@ Décisions du mainteneur après la visite du site d'essai. Le détail est dans
   - statut et catégorie ;
   - paroisse, circuit et région ;
   - contact du Secrétaire paroissial.
-- Jamais le téléphone, l'adresse, le NPI ni la photo du CIP.
+- Jamais le téléphone, l'adresse ni le NPI.
 
 ### 17 bis.5 Trésorerie, mobile money, cotisations spéciales
 - **Un seul numéro** mobile money, au nom du BN.

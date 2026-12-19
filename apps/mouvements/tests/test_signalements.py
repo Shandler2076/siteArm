@@ -190,3 +190,26 @@ def test_rehabilitation_revérifiee_a_la_decision(monde):
     sig = _sig(monde, type="rehabilitation", jour=date(2026, 8, 1))
     with pytest.raises(MouvementRefuse, match="à partir du"):
         _decider(sig, jour=date(2026, 6, 1))
+
+
+def test_rehabilitation_sans_telephone_demande_de_le_ressaisir(monde):
+    """N12 (18/12/2026) : coordonnées effacées 5 ans après la sortie ; à la réhabilitation, la
+    paroisse est prévenue et le membre voit « Mes coordonnées : à ressaisir » sur Ma page."""
+    from apps.comptes.tableau import tuiles
+
+    m1 = monde["m1"]
+    _demissionnaire(m1, date(2026, 1, 1))
+    type(m1).objects.filter(pk=m1.pk).update(telephone="")
+    _decider(_sig(monde, type="rehabilitation"))
+    assert Notification.objects.filter(
+        destinataire=monde["sec_p1"].compte, message__contains="ressaisir"
+    ).exists()
+    m1.compte.refresh_from_db()
+    t = [x for x in tuiles(m1.compte) if x["libelle"] == "Mes coordonnées"]
+    assert t and t[0]["valeur"] == "À ressaisir" and t[0]["url"].endswith("/coordonnees/")
+
+
+def test_pas_de_rappel_si_telephone_present(monde):
+    from apps.comptes.tableau import tuiles
+
+    assert not [x for x in tuiles(monde["m1"].compte) if x["libelle"] == "Mes coordonnées"]

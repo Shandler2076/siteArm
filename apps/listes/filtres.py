@@ -184,7 +184,9 @@ class FiltreListeForm(forms.Form):
         return donnees
 
 
-def membres_filtres(unite: Unite, donnees: dict, aujourdhui: datetime.date):
+def membres_filtres(unite: Unite, donnees: dict, aujourdhui: datetime.date, memo=None):
+    """`memo` (dict, facultatif) : partagé entre plusieurs appels d'une même page (Statistiques),
+    il garde la situation des cotisations d'une même base de membres (N3, 18/12/2026)."""
     qs = Membre.objects.filter(pk__in=membres_visibles(unite).values("pk"))
     if donnees.get("statut"):
         qs = qs.filter(statut__in=donnees["statut"])
@@ -228,7 +230,14 @@ def membres_filtres(unite: Unite, donnees: dict, aujourdhui: datetime.date):
         from apps.cotisations.regles import situations
 
         minimum = donnees.get("retard_min") or 1
-        sits = situations(qs, mois_des_cotisations(aujourdhui))
+        mois = mois_des_cotisations(aujourdhui)
+        cle = ("situations", str(qs.query), mois)
+        if memo is not None and cle in memo:
+            sits = memo[cle]
+        else:
+            sits = situations(qs, mois)
+            if memo is not None:
+                memo[cle] = sits
         if donnees.get("cotisation") == "a_jour":
             garder = [pk for pk, s in sits.items() if s.a_jour]
         else:

@@ -1,13 +1,12 @@
 """Service des fichiers privés : chaque accès vérifie les droits. Sinon : 404."""
 
 import mimetypes
-from pathlib import PurePath
 
 from django.contrib.auth.decorators import login_required
 from django.http import FileResponse, Http404, HttpResponseNotModified
 from django.shortcuts import get_object_or_404
 
-from apps.membres.models import Membre, PhotoIdentite
+from apps.membres.models import PhotoIdentite
 
 
 def _fichier(champ, nom):
@@ -65,11 +64,3 @@ def _bureau_voit(request, p) -> bool:
     from apps.membres.models import EtatPhoto
 
     return p.etat == EtatPhoto.ACCEPTEE and peut_voir_membre(request.user, p.membre)
-
-
-@login_required
-def cip(request, matricule):
-    if not request.user.has_perm("membres.voir_cip"):
-        raise Http404
-    m = get_object_or_404(Membre, matricule=matricule)
-    return _fichier(m.photo_cip, f"cip-{m.matricule}{PurePath(m.photo_cip.name).suffix}")

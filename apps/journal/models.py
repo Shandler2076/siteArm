@@ -18,6 +18,7 @@ CONSULTATION_FICHE = "consultation_fiche"
 VERIFICATION_MEMBRE = "verification_membre"
 VERIFICATION_REFUSEE = "verification_refusee"  # limite du jour atteinte (17/12/2026)
 COPIE_BNC_RECUE = "copie_bnc_recue"  # sauvegarde copiée sur le disque du BNC (18/12/2026)
+CONSERVATION_APPLIQUEE = "conservation_appliquee"  # durées APDP appliquées (18/12/2026)
 REINITIALISATION = "reinitialisation"
 PHOTO_DECISION = "photo_decision"
 ENREGISTREMENT = "enregistrement"
@@ -144,6 +145,7 @@ LIBELLES = {
     VERIFICATION_MEMBRE: "Vérification d'un membre (hors périmètre)",
     VERIFICATION_REFUSEE: "Vérification refusée (limite du jour atteinte)",
     COPIE_BNC_RECUE: "Sauvegarde copiée sur le disque du BNC",
+    CONSERVATION_APPLIQUEE: "Durées de conservation appliquées (APDP)",
     RECHERCHE_MATRICULE: "Recherche d'un membre par matricule",
     TITULAIRE_REMPLACE: "Titulaire d'un bureau remplacé ou retiré",
     POSTE_POURVU: "Poste vacant d'un bureau pourvu",
@@ -207,6 +209,12 @@ class JournalQuerySet(models.QuerySet):
 
     def delete(self):
         raise JournalImmuable("Le journal ne peut pas être effacé.")
+
+    def purger_avant(self, limite) -> int:
+        """SEULE exception à l'immuabilité : la durée de conservation du dossier APDP (5 ans),
+        appliquée chaque jour par apps/securite/conservation.py. Rien d'autre ne l'appelle."""
+        nombre, _ = models.QuerySet.delete(self.filter(date__lt=limite))
+        return nombre
 
 
 class EntreeJournal(models.Model):

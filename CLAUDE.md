@@ -24,7 +24,7 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
 - Pas d'inscription libre : les membres sont enregistrés par le Bureau national.
 - Droits par mandat (fonction + unité + dates) ; un « gardien des périmètres » central (étape 3)
   filtre toutes les données. Un membre simple ne voit jamais un autre membre.
-- Photo du CIP : visible par le BN uniquement. Validation des photos : BN uniquement.
+- Pas de photo du CIP sur le site (retirée le 18/12/2026, migration `membres/0010_retrait_cip` : fichiers effacés) ; le NPI (facultatif) reste. Validation des photos : BN uniquement.
 - Sanctions : seul le BNC les inscrit sur le site (procédures locales hors site). Statuts : Actif,
   Sanctionné, Exclu, Démissionnaire, Décédé. Catégorie (actif / d'honneur / sympathisant) sans
   effet sur le matricule. Fonctions et durées de mandat : règlement intérieur (`docs/donnees/`).
@@ -41,13 +41,13 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
 - Cache : `securite/envois.py::PAGES_SENSIBLES` (no-store) ; pages connectées `private, no-cache` ;
   déconnexion `Clear-Site-Data`. Vignettes : `membres:miniature` (128 × 160, cache privé 1 h).
 - Droits BNC : `apps/bureaux/backends.py::MandatBackend` traduit un mandat national de gestion en
-  permissions `membres.gerer_membres` / `membres.voir_cip` (vérifier avec `has_perm`).
+  permission `membres.gerer_membres` (vérifier avec `has_perm`).
 - Notifications : `apps/notifications/services.py::notifier` / `notifier_unite`.
 - Journal : `apps/journal/services.py::journaliser(par, action, unite="", **details)` ; toute
   action sensible y est inscrite (constantes dans `apps/journal/models.py`).
 - Listes et statistiques (`apps/listes`) : filtres en base (`membres_filtres`), âge au jour près
   (`ages.py` : « plus de 40 » = 41 ans et plus), chaque chiffre de statistique = nombre de lignes de
-  la liste qu'il ouvre (mêmes filtres). Jamais de NPI ni de photo du CIP dans une liste.
+  la liste qu'il ouvre (mêmes filtres ; mémo `membres_filtres(..., memo)` partagé par la page : situations des cotisations calculées une fois). Jamais de NPI dans une liste.
 - Mouvements (`apps/mouvements`) : mutations (demande paroisse d'arrivée → avis circuit/région de
   départ → décision BN), signalements (décès, démission, réhabilitation, catégorie → décision BN).
   `statuts.py::changer_statut` / `changer_categorie` sont les SEULS points d'entrée des statuts et
@@ -224,8 +224,8 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
 - Récapitulatif de tout le projet : `docs/recapitulatif-du-projet.md` (+ PDF), à tenir à jour.
 - Vrai serveur (17/12/2026, ne pas régler selon l'offre gratuite) : `deploiement/serveur/` (gunicorn
   ≥ 3 processus, systemd, nginx, crontab) ; `manage.py taches_quotidiennes` (SEULE liste des tâches
-  du jour, + `entretien` : sessions, traces axes > 90 j ; lundi : `resume_securite`) ; sauvegarde
-  de nuit `sauvegarde_nocturne.sh` (clé PUBLIQUE du BNC, empreinte `.sha256`, 30 j ; rclone facultatif) ; copie au Bénin par le programme Windows du BNC `deploiement/bnc-windows/` (SFTP lecture seule chroot, conservation 30 j + 1/mois 12 mois, accusé `POST /securite/copie-recue/` jeton `DJANGO_JETON_COPIE_BNC` → journal `copie_bnc_recue`, alerte Santé > 8 j : `sante.etat_copie_bnc`) et essai
+  du jour, + `entretien` : sessions, traces axes > 90 j ; `appliquer_conservation` : durées APDP, `securite/conservation.py` SEUL point d'effacement — coordonnées 5 ans après la sortie (réhabilité sans téléphone : paroisse prévenue + tuile « Mes coordonnées »), lots 1 an (fichiers + valeurs lues ; brouillon abandonné effacé), demandes deux clés 5 ans, photos refusées 30 j / remplacées 1 an après la suivante (fichiers seulement), journal 5 ans via `EntreeJournal.objects.purger_avant`, la base refuse d'effacer une entrée de moins de 5 ans, migration `journal/0004` ; lundi : `resume_securite`) ; sauvegarde
+  de nuit `sauvegarde_nocturne.sh` (clé PUBLIQUE du BNC, empreinte `.sha256`, 30 j ; rclone facultatif) ; sauvegarde en DEUX PARTIES (18/12/2026) : archive des données chaque nuit + fichiers privés chiffrés un par un sous nom opaque (`deploiement/serveur/fichiers_chiffres.py`, `inventaire.sha256` public, lien nom→chemin dans l'archive chiffrée) ; copie au Bénin par le programme Windows du BNC `deploiement/bnc-windows/` (SFTP lecture seule chroot, conservation 30 j + 1/mois 12 mois, fichiers : seulement nouveaux/changés, retirés gardés 1 an dans `fichiers-supprimes/`, accusé `POST /securite/copie-recue/` jeton `DJANGO_JETON_COPIE_BNC` → journal `copie_bnc_recue`, alerte Santé > 8 j : `sante.etat_copie_bnc`) et essai
   mensuel `essai_restauration.sh` ; `LOGGING`/`ADMINS` (`config/env.py::configuration_journaux`) ;
   page BNC « Santé du site » (`securite/sante.py`, `/securite/sante/`) ; manques des fiches
   `bureaux/qualite.py` (`?manque=photo|naissance|telephone|affectation`, actifs seulement).
