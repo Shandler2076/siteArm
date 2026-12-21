@@ -108,7 +108,7 @@ du lot 2).
 ## Points ouverts
 - N1 (prestataire distant) : **résolu** par la copie au Bénin. Un second prestataire reste
   possible.
-- N2 : clé privée du BNC (création, rangement).
+- N2 : clé privée du BNC : **procédure écrite** le 21/12/2026 (guide 16 : création avec Kleopatra, deux clés USB, phrase secrète sous enveloppe, clé retirée de l'ordinateur, vérification mensuelle). Reste au BNC : désigner les deux détenteurs et créer la clé.
 - N3 : statistiques : **résolu** (0,49 s au lieu de 2,16 s ; voir l'ajout ci-dessus). Si les tableaux croisés deviennent lents (bien au-delà de 20 000 membres), les regrouper en requêtes par groupes.
 - N4 : `.update()` en masse et mémo des mandats : **résolu** le 21/12/2026 (voir l'ajout ci-dessus).
 - N5 : limite des vérifications à revoir à l'usage.
