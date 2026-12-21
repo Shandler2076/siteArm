@@ -11,6 +11,7 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
+from apps.bureaux.memo import OubliMandatsQuerySet
 from apps.membres.grades import Grade
 from apps.membres.stockage import stockage_prive
 from apps.organisation.models import Circuit, Paroisse, Region
@@ -122,6 +123,8 @@ class Membre(models.Model):
         related_name="+",
         verbose_name="enregistré par",
     )
+
+    objects = OubliMandatsQuerySet.as_manager()  # N4 : changements en masse
 
     class Meta:
         verbose_name = "membre"

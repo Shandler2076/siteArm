@@ -2,7 +2,7 @@
 
 ---
 
-*État au 12 novembre 2026. Document établi pour KOUDAKPO Thoovi Marc Aurel, mainteneur du
+*Créé le 12 novembre 2026, complété à chaque lot de modifications (dernier ajout : 21 décembre 2026). Document établi pour KOUDAKPO Thoovi Marc Aurel, mainteneur du
 site, pour le Bureau National de Commandement.*
 
 Ce document rassemble **tout ce qu'il faut savoir** sur le site : ce qui est fait, où se trouve chaque
@@ -16,12 +16,12 @@ et ce qui reste à faire. Il complète le cahier des charges (le *quoi*) et le g
 |---|---|
 | **But** | Gérer les membres de l'Armée du Salut du Bénin : fiche, matricule, parcours, bureaux, mutations, sanctions, listes et statistiques. |
 | **Pour qui** | Bureau National (BNC), bureaux de région, de circuit et de paroisse, et chaque membre. |
-| **État** | **Module 1 (Fondations) terminé.** Mise en ligne en cours : site d'essai en ligne avec des données fictives. |
+| **État** | **Modules 1 à 5 réalisés** (membres, grades et cotisations, trésorerie, événements, courrier, publications). Site d'essai en ligne avec des données fictives ; vrai serveur, sauvegardes et durées de conservation prêts (décembre 2026). |
 | **Site d'essai** | `https://armeedusalut.alwaysdata.net` (offre gratuite alwaysdata, PostgreSQL). |
 | **Code** | Dépôt GitHub privé `Shandler2076/siteArm`, branche `main`. |
 | **Langage** | Python 3.12+, Django 5.2, PostgreSQL (SQLite possible pour un essai). |
-| **Tests** | 580 tests automatiques, tous verts (SQLite et PostgreSQL) ; relancés par GitHub à chaque modification. |
-| **Taille** | Environ 13 300 lignes de code Python (hors migrations), 67 fichiers de tests, 99 versions enregistrées depuis août 2026. |
+| **Tests** | 1 364 tests automatiques, tous verts (PostgreSQL) au 21/12/2026 ; relancés par GitHub à chaque modification. |
+| **Taille** | Environ 46 000 lignes de code Python (hors migrations, tests compris), 184 fichiers de tests, plus de 330 versions enregistrées. |
 
 ## 2. Ce qui a été réalisé
 
@@ -50,6 +50,20 @@ et ce qui reste à faire. Il complète le cahier des charges (le *quoi*) et le g
 - **Cahier des charges complet** (version 2.0, puis 2.1 et 2.2 avec les grades et les cotisations).
 - **Wireframe** des principaux écrans.
 - **Sauvegarde chiffrée** sur clé USB, avec procédure de restauration essayée.
+
+### 2.3 Décembre 2026 : vrai serveur, sauvegardes, protection des données
+
+Le détail de chaque lot est dans `docs/diagnostics/` (un diagnostic par lot : sécurité, lenteur,
+données, entretien, points ouverts).
+- **Vrai serveur** prêt (`deploiement/serveur/`) : tâches de chaque nuit, page « Santé du site »,
+  résumé de sécurité du lundi.
+- **Sauvegardes** : chaque nuit, chiffrées pour la clé du BNC ; **en deux parties** (données
+  chaque nuit, photos chiffrées une par une et copiées une seule fois) ; copie chaque semaine
+  sur le **disque du BNC au Bénin** par un programme Windows ; clé du BNC : guide 16.
+- **Durées de conservation** appliquées chaque nuit (coordonnées, lots, journal, anciennes photos,
+  demandes « deux clés »).
+- **Photo du CIP retirée** du site (18/12/2026).
+- **Plus rapide** : statistiques, vignettes des photos, mandats lus une fois par page.
 
 ## 3. Où se trouve chaque chose
 

@@ -37,7 +37,7 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
 - Gardien des périmètres : `apps/bureaux/perimetre.py` est le SEUL endroit qui décide qui voit
   quels membres (unites_gerees, membres_visibles, unite_depuis_cle…). Toute nouvelle vue passe par lui.
   Mandats du compte lus une fois par requête (`mandats_du_compte`, mémo sur l'objet compte, oublié
-  par signal à chaque changement de Mandat/Fonction/Membre) : filtrer cette liste, pas de requête.
+  par signal à chaque changement de Mandat/Fonction/Membre, et par `bureaux/memo.py::OubliMandatsQuerySet` pour les changements en masse) : filtrer cette liste, pas de requête.
 - Cache : `securite/envois.py::PAGES_SENSIBLES` (no-store) ; pages connectées `private, no-cache` ;
   déconnexion `Clear-Site-Data`. Vignettes : `membres:miniature` (128 × 160, cache privé 1 h).
 - Droits BNC : `apps/bureaux/backends.py::MandatBackend` traduit un mandat national de gestion en
@@ -222,6 +222,7 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
 - Sauvegarde complète chiffrée (code en git bundle, dumpdata + pg_dump, fichiers privés, .env ; gpg
   AES-256) : `deploiement/alwaysdata/sauvegarder.sh` ; restauration : `docs/guide-maintenance.md` § 20.
 - Récapitulatif de tout le projet : `docs/recapitulatif-du-projet.md` (+ PDF), à tenir à jour.
+- PDF des documents : `node outils/documents-pdf/fabriquer.mjs` (guide de maintenance § 29), à refaire après chaque modification d'un document qui a un PDF.
 - Vrai serveur (17/12/2026, ne pas régler selon l'offre gratuite) : `deploiement/serveur/` (gunicorn
   ≥ 3 processus, systemd, nginx, crontab) ; `manage.py taches_quotidiennes` (SEULE liste des tâches
   du jour, + `entretien` : sessions, traces axes > 90 j ; `appliquer_conservation` : durées APDP, `securite/conservation.py` SEUL point d'effacement — coordonnées 5 ans après la sortie (réhabilité sans téléphone : paroisse prévenue + tuile « Mes coordonnées »), lots 1 an (fichiers + valeurs lues ; brouillon abandonné effacé), demandes deux clés 5 ans, photos refusées 30 j / remplacées 1 an après la suivante (fichiers seulement), journal 5 ans via `EntreeJournal.objects.purger_avant`, la base refuse d'effacer une entrée de moins de 5 ans, migration `journal/0004` ; lundi : `resume_securite`) ; sauvegarde

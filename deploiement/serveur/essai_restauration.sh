@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Essai de restauration, chaque mois, sur l'ordinateur du BNC qui garde la clé PRIVÉE
+# Essai de restauration, chaque mois, sur un ordinateur de confiance où la clé PRIVÉE du BNC
+# est importée le temps de l'essai depuis une clé USB, puis retirée (guide 16)
 # (diagnostic du 17/12/2026, S2). Rien n'est envoyé sur le site : tout se passe en local, dans
 # une base SQLite jetable, avec le code contenu dans la sauvegarde elle-même.
 # Usage : bash essai_restauration.sh siteArm-sauvegarde-AAAA-MM-JJ_HHhMM.tar.gz.gpg [DOSSIER_FICHIERS]

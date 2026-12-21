@@ -469,11 +469,12 @@ n'empêche pas les autres ; la commande finit en erreur (e-mail de cron) et l'é
 technique.
 
 ### Sauvegarde automatique (chaque nuit)
-1. **Une seule fois, sur l'ordinateur du BNC** (pas sur le serveur) : créer la paire de clés
-   (`gpg --full-generate-key`, RSA 4096 ou ed25519/cv25519, phrase de passe solide) ; exporter la
-   **clé publique** (`gpg --armor --export ADRESSE > cle-sauvegarde-bnc.asc`) ; garder la clé
-   **privée** et sa phrase hors du serveur (deux copies : clé USB au BNC + coffre). Sans elle,
-   aucune sauvegarde ne peut être ouverte.
+1. **Une seule fois, sur un ordinateur de confiance** (ni le serveur, ni l'ordinateur qui
+   récupère les copies) : créer la paire de clés pas à pas avec le **guide 16**
+   (`docs/guides/16-cle-du-bnc.md` : Kleopatra, ed25519/cv25519 ou RSA 4096, phrase secrète
+   solide) ; remettre la **clé publique** `cle-sauvegarde-bnc.asc` au mainteneur ; la clé
+   **privée** sur deux clés USB rangées à deux endroits, puis **retirée de l'ordinateur**. Sans
+   elle, aucune sauvegarde ne peut être ouverte.
 2. Sur le serveur : copier `cle-sauvegarde-bnc.asc`, régler dans `.env`
    `CLE_PUBLIQUE_SAUVEGARDE`, `DESTINATION_SAUVEGARDES`, `COPIE_DISTANTE` (destination **rclone**
    chez un second prestataire : stockage objet S3, B2, SFTP… ; `rclone config` une fois),
@@ -481,7 +482,8 @@ technique.
 3. `deploiement/serveur/sauvegarde_nocturne.sh` : sauvegarde complète (code, données, base
    PostgreSQL relue par `pg_restore --list`, fichiers privés, `.env`), chiffrée pour la clé du
    BNC, contrôlée, copiée hors de l'hébergeur, anciennes copies effacées (ici et là-bas).
-4. **Chaque mois**, sur l'ordinateur du BNC : télécharger la dernière copie et lancer
+4. **Chaque mois**, sur un ordinateur Linux de confiance où la clé privée est importée le temps
+   de l'essai depuis une clé USB (guide 16), puis retirée : prendre la dernière copie et lancer
    `bash deploiement/serveur/essai_restauration.sh fichier.tar.gz.gpg` (déchiffre, réinstalle le
    code de la sauvegarde, restaure dans une base jetable, affiche les nombres de membres,
    d'entrées du journal et de photos) ; comparer avec le site. Essayé le 17/12/2026 sur la copie
@@ -568,3 +570,14 @@ les durées du dossier APDP. `apps/securite/conservation.py` est le seul endroit
 - Chaque passage qui efface quelque chose est inscrit au journal (`conservation_appliquee`).
 - Réglages : `DJANGO_CONSERVATION_COORDONNEES_ANS`, `DJANGO_CONSERVATION_LOTS_JOURS`,
   `DJANGO_CONSERVATION_JOURNAL_ANS` ; ils doivent rester ceux déclarés à l'APDP.
+
+## 29. Refaire les PDF des documents (21 décembre 2026)
+
+Les PDF du dossier `docs/` (récapitulatif, dossier APDP, cahier des charges, cahier du module 1,
+guide du site d'essai) se fabriquent depuis leurs fichiers `.md` avec
+`outils/documents-pdf/fabriquer.mjs` : page de garde aux couleurs du site avec les deux logos,
+sommaire, pied de page numéroté ; polices et logos du site, rien n'est chargé depuis Internet.
+- Une fois : `cd outils/documents-pdf && npm install` (et Playwright avec Chromium).
+- Puis, depuis la racine : `node outils/documents-pdf/fabriquer.mjs` (tous) ou avec une clé
+  (`recapitulatif`, `apdp`, `cahier-des-charges`, `cahier-module1`, `alwaysdata`).
+- À refaire après chaque modification d'un de ces documents, dans le même lot.

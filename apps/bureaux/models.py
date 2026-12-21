@@ -8,6 +8,7 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
+from apps.bureaux.memo import OubliMandatsQuerySet
 from apps.membres.models import Membre
 from apps.organisation.models import Circuit, Paroisse, Region
 
@@ -37,6 +38,8 @@ class Fonction(models.Model):
     membre_du_bureau = models.BooleanField("membre du bureau", default=True)
     ordre = models.PositiveSmallIntegerField("ordre", default=0)
 
+    objects = OubliMandatsQuerySet.as_manager()  # N4 : changements en masse
+
     class Meta:
         verbose_name = "fonction"
         verbose_name_plural = "fonctions"
@@ -56,7 +59,7 @@ def _ajouter_annees(jour: datetime.date, annees: int) -> datetime.date:
         return jour.replace(year=jour.year + annees, day=28)
 
 
-class MandatQuerySet(models.QuerySet):
+class MandatQuerySet(OubliMandatsQuerySet):
     def en_cours(self, jour: datetime.date | None = None):
         j = jour or timezone.localdate()
         return self.filter(date_debut__lte=j).filter(Q(date_fin__isnull=True) | Q(date_fin__gt=j))
