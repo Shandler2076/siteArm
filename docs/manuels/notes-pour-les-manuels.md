@@ -42,6 +42,8 @@ demandera, une fois toutes les mises à jour intégrées. Décisions du 21/12/20
 - **Dispersion des courriers** : impossible de suivre administrativement un courrier (qui l'a envoyé, reçu, lu, quand).
 - **Mise en place des bureaux sur papier.**
 - Ce que le site apporte en retour (paroles du mainteneur) : connaître la **position** d'un membre, sa **paroisse actuelle**, son **grade**, et tout ce qu'il est nécessaire de savoir sur lui.
+- **Sanctions** (formulation à confirmer par le mainteneur) : sanctions décidées sans trace écrite centrale ; un membre sanctionné ou exclu dans une paroisse peut se présenter ailleurs comme membre en règle, garder une fonction ou participer aux événements ; dates de début et de fin incertaines ; aucun historique fiable.
+- **Mutations** (formulation à confirmer par le mainteneur) : changements de paroisse sans procédure ni avis des bureaux concernés ; on ne sait plus où se trouve le membre ; un membre peut quitter une paroisse pour échapper à une décision et s'installer ailleurs sans que personne ne le sache.
 - *(Liste à compléter par le mainteneur avant le déploiement.)*
 
 ## Réponses du site à ces problèmes (à développer dans le manuel)
@@ -58,6 +60,8 @@ demandera, une fois toutes les mises à jour intégrées. Décisions du 21/12/20
 | Courriers dispersés, pas de suivi | Courrier sur le site : numéro par bureau et par année, registre, signature déposée par le signataire, réception par les responsables, accusés de lecture, transmission des communiqués par la paroisse, PDF avec QR et code vérifiables. |
 | Bureaux mis en place sur papier | Installation des bureaux sur le site (mandats datés, nomination seulement dans sa zone, deux clés), « Bureaux en place », alertes d'échéance à 30/14/7 jours. |
 | Savoir qui est un membre | Fiche complète selon les droits : matricule, paroisse actuelle, grade, statut, catégorie, mandats, parcours, photo validée. |
+| Sanctions sans trace, contournées en changeant de paroisse | Seul le BNC inscrit une sanction sur le site (deux clés), avec motif, dates de début et de fin ; le statut « Sanctionné » ou « Exclu » suit le membre partout (fiche, vérification, événements, mandats) ; fin automatique à la date prévue, levée possible mais jamais d'effacement ; tout est au journal. |
+| Mutations sans procédure, membres introuvables | Demande par la paroisse d'arrivée → avis du circuit et de la région de départ → décision du BN ; suivi étape par étape (« Mes demandes ») ; paroisse actuelle et historique des affectations sur la fiche ; impossible de « disparaître » d'une paroisse sans décision. |
 | Cotisations | Saisie paroisse → validation circuit, mobile money, reçus et quittances, reversements mensuels contrôlés. |
 
 ## Questions à poser au mainteneur plus tard
