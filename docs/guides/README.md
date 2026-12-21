@@ -21,6 +21,7 @@ Commandement. Version du 19 novembre 2026.
 | 14 | [Bureaux, droits et validations (deux clés, délégation)](14-bureaux-droits-et-validations.md) | Président, Vice-président, Secrétaire national |
 | 15 | [Publications : photos de l'accueil et informations](15-publications.md) | Président, Secrétaire national, titulaires du droit « Publications » |
 | 16 | [La clé du BNC pour les sauvegardes](16-cle-du-bnc.md) | Mainteneur, détenteurs désignés par le BNC |
+| 17 | [Se protéger : intrusion, piratage, mauvaise action (fiche incident)](17-se-proteger.md) | Mainteneur, Bureau National de Commandement, responsables |
 
 > Site d'essai : toutes les données sont **fictives** et le paiement mobile money est **simulé**
 > (aucun argent réel). Les vrais membres ne seront enregistrés qu'après l'autorisation de l'APDP.

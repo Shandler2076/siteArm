@@ -100,7 +100,7 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
 - Trésorerie (`apps/tresorerie`, `services.py` SEUL point d'écriture) : paiement mobile money parti du
   site (plateforme simulée sur le site d'essai), cotisations spéciales, quittances, reversements
   mensuels (Trésorier national prépare, Président ou Secrétaire national valide) ; rôles dans
-  `perimetre.py` (`tresoriers`, `unites_tresorerie`…). Guides : `docs/guides/`.
+  `perimetre.py` (`tresoriers`, `unites_tresorerie`…). Guides : `docs/guides/` (17 : se protéger + fiche incident).
 - Cotisations spéciales : cibles `pour_membres` (tous/certains/aucun), `membres_des_bureaux`,
   `membres_designes`, critères, `pour_unites` (l'unité paie ensemble) et `pour_bureaux` ; clé de
   payeur `cle_payeur` (« unite:paroisse-3 » / « paroisse-3 ») ; amende = cotisation liée à une
