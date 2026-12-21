@@ -52,6 +52,13 @@ Django 5.2.20 est la dernière version de la branche 5.2 (suivie jusqu'en avril 
 - **N5** : limite de 5 vérifications par jour, à revoir à l'usage.
 - **Comptes** : rappeler aux responsables des mots de passe solides et la double vérification.
 
+## Guide 17 « Se protéger »
+Écrit le même jour à la demande du mainteneur (`docs/guides/17-se-proteger.md`) : comptes
+personnels (e-mail, GitHub, hébergeur, mots de passe, SIM), appareils, hameçonnage, réglages du
+serveur (SSH par clé, pare-feu, `.env` en 600), protection de `main`, contrôle de l'intérieur par
+le BNC, calendrier de sécurité et **fiche incident** (compte volé, serveur piraté, téléphone perdu,
+fuite de données → APDP, désactivation d'urgence d'un compte) avec registre des incidents.
+
 ## Commandes utilisées
 ```
 DJANGO_DEBUG=False DJANGO_SECRET_KEY=<aléatoire> DJANGO_ALLOWED_HOSTS=exemple.bj \
