@@ -39,6 +39,9 @@ demandera, une fois toutes les mises à jour intégrées. Décisions du 21/12/20
 - **Pas de matricule** ni d'outil pour identifier un membre : chacun peut inventer de fausses
   informations.
 - **Cotisations mal suivies.**
+- **Dispersion des courriers** : impossible de suivre administrativement un courrier (qui l'a envoyé, reçu, lu, quand).
+- **Mise en place des bureaux sur papier.**
+- Ce que le site apporte en retour (paroles du mainteneur) : connaître la **position** d'un membre, sa **paroisse actuelle**, son **grade**, et tout ce qu'il est nécessaire de savoir sur lui.
 - *(Liste à compléter par le mainteneur avant le déploiement.)*
 
 ## Réponses du site à ces problèmes (à développer dans le manuel)
@@ -52,6 +55,9 @@ demandera, une fois toutes les mises à jour intégrées. Décisions du 21/12/20
 | Parcours inconnu | Historique : mutations, statuts, grades, mandats, sanctions. |
 | Sans paroisse fixe | Paroisse actuelle obligatoire dès l'inscription, mutations validées par le BN. |
 | Vérifier une personne | « Vérifier un membre » (Chef et Secrétaire), page publique d'authentification des documents. |
+| Courriers dispersés, pas de suivi | Courrier sur le site : numéro par bureau et par année, registre, signature déposée par le signataire, réception par les responsables, accusés de lecture, transmission des communiqués par la paroisse, PDF avec QR et code vérifiables. |
+| Bureaux mis en place sur papier | Installation des bureaux sur le site (mandats datés, nomination seulement dans sa zone, deux clés), « Bureaux en place », alertes d'échéance à 30/14/7 jours. |
+| Savoir qui est un membre | Fiche complète selon les droits : matricule, paroisse actuelle, grade, statut, catégorie, mandats, parcours, photo validée. |
 | Cotisations | Saisie paroisse → validation circuit, mobile money, reçus et quittances, reversements mensuels contrôlés. |
 
 ## Questions à poser au mainteneur plus tard
