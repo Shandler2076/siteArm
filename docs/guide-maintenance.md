@@ -570,3 +570,14 @@ les durées du dossier APDP. `apps/securite/conservation.py` est le seul endroit
 - Chaque passage qui efface quelque chose est inscrit au journal (`conservation_appliquee`).
 - Réglages : `DJANGO_CONSERVATION_COORDONNEES_ANS`, `DJANGO_CONSERVATION_LOTS_JOURS`,
   `DJANGO_CONSERVATION_JOURNAL_ANS` ; ils doivent rester ceux déclarés à l'APDP.
+
+## 29. Refaire les PDF des documents (21 décembre 2026)
+
+Les PDF du dossier `docs/` (récapitulatif, dossier APDP, cahier des charges, cahier du module 1,
+guide du site d'essai) se fabriquent depuis leurs fichiers `.md` avec
+`outils/documents-pdf/fabriquer.mjs` : page de garde aux couleurs du site avec les deux logos,
+sommaire, pied de page numéroté ; polices et logos du site, rien n'est chargé depuis Internet.
+- Une fois : `cd outils/documents-pdf && npm install` (et Playwright avec Chromium).
+- Puis, depuis la racine : `node outils/documents-pdf/fabriquer.mjs` (tous) ou avec une clé
+  (`recapitulatif`, `apdp`, `cahier-des-charges`, `cahier-module1`, `alwaysdata`).
+- À refaire après chaque modification d'un de ces documents, dans le même lot.

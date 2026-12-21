@@ -1,0 +1,9 @@
+{
+  "name": "documents-pdf",
+  "private": true,
+  "description": "Fabrique les PDF des documents du projet (docs/*.md) avec Chromium.",
+  "type": "module",
+  "dependencies": {
+    "marked": "15.0.12"
+  }
+}

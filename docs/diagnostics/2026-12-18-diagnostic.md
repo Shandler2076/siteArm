@@ -105,6 +105,15 @@ du lot 2).
   retenir. Tests : `bureaux/tests/test_mandats_memorises.py` (fin de mandat, sanction, fonction
   modifiée, mandats ajoutés, tous en masse). Aucune migration.
 
+## Ajout du 21/12/2026 — PDF des documents refaits
+- Outil `outils/documents-pdf/fabriquer.mjs` (Markdown → Chromium, page de garde, sommaire, pages
+  numérotées). Les cinq PDF de `docs/` refaits le 21/12/2026 : ils dataient de novembre et ne
+  reprenaient ni le retrait du CIP ni les durées de conservation. Récapitulatif mis à jour
+  (chiffres, § 2.3 décembre).
+- Clé du BNC (N2) : guide 16 ; correction d'une contradiction du guide de maintenance (la clé
+  privée était créée et gardée sur l'ordinateur du BNC, alors qu'elle ne doit rester sur aucun
+  ordinateur).
+
 ## Points ouverts
 - N1 (prestataire distant) : **résolu** par la copie au Bénin. Un second prestataire reste
   possible.
