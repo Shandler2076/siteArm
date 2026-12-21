@@ -48,13 +48,8 @@ def _mandats_de_gestion(jour: datetime.date | None = None):
 # Les règles ne changent pas : chaque fonction ci-dessous filtre la même liste (mandats en cours
 # du compte) au lieu de relancer sa propre requête. La liste est gardée sur l'objet compte (qui
 # ne vit que le temps d'une requête HTTP) et oubliée dès qu'un mandat, une fonction ou un membre
-# change (`_generation`, signaux de bureaux/apps.py).
-_generation = 0
-
-
-def oublier_mandats_memorises(*args, **kwargs) -> None:
-    global _generation
-    _generation += 1
+# change (`memo.generation`, signaux de bureaux/apps.py, changements en masse : `memo.py`).
+from apps.bureaux.memo import generation, oublier_mandats_memorises  # noqa: E402,F401
 
 
 def mandats_du_compte(compte, jour: datetime.date | None = None) -> list[Mandat]:
@@ -74,7 +69,7 @@ def mandats_du_compte(compte, jour: datetime.date | None = None) -> list[Mandat]
         return lire(jour)
     from django.utils import timezone
 
-    cle = (_generation, timezone.localdate())
+    cle = (generation(), timezone.localdate())
     memo = getattr(compte, "_mandats_memo", None)
     if memo is None or memo[0] != cle:
         memo = (cle, lire(None))

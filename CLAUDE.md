@@ -37,7 +37,7 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
 - Gardien des périmètres : `apps/bureaux/perimetre.py` est le SEUL endroit qui décide qui voit
   quels membres (unites_gerees, membres_visibles, unite_depuis_cle…). Toute nouvelle vue passe par lui.
   Mandats du compte lus une fois par requête (`mandats_du_compte`, mémo sur l'objet compte, oublié
-  par signal à chaque changement de Mandat/Fonction/Membre) : filtrer cette liste, pas de requête.
+  par signal à chaque changement de Mandat/Fonction/Membre, et par `bureaux/memo.py::OubliMandatsQuerySet` pour les changements en masse) : filtrer cette liste, pas de requête.
 - Cache : `securite/envois.py::PAGES_SENSIBLES` (no-store) ; pages connectées `private, no-cache` ;
   déconnexion `Clear-Site-Data`. Vignettes : `membres:miniature` (128 × 160, cache privé 1 h).
 - Droits BNC : `apps/bureaux/backends.py::MandatBackend` traduit un mandat national de gestion en

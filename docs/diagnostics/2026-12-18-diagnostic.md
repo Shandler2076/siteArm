@@ -95,12 +95,22 @@ du lot 2).
   (`conservation.effacer_anciennes_photos`, tâche de chaque nuit). Sur le disque du BNC, le
   fichier retiré passe dans `fichiers-supprimes\` et y reste encore 1 an.
 
+## Ajout du 21/12/2026 — mémoire des mandats et changements en masse (N4)
+- **Risque** : les mandats d'un compte sont gardés le temps d'une requête et oubliés par signal
+  quand un Mandat, une Fonction ou un Membre est enregistré. Un changement en masse (`update`,
+  `bulk_create`, `bulk_update`) n'envoie pas de signal : dans la même requête, un droit retiré
+  pouvait encore être lu (aucune vue actuelle ne le faisait, mais rien ne l'empêchait).
+- **Correction** : `apps/bureaux/memo.py::OubliMandatsQuerySet`, gestionnaire de Mandat, Fonction
+  et Membre : tout changement en masse fait oublier les mandats mémorisés. Plus de règle à
+  retenir. Tests : `bureaux/tests/test_mandats_memorises.py` (fin de mandat, sanction, fonction
+  modifiée, mandats ajoutés, tous en masse). Aucune migration.
+
 ## Points ouverts
 - N1 (prestataire distant) : **résolu** par la copie au Bénin. Un second prestataire reste
   possible.
 - N2 : clé privée du BNC (création, rangement).
 - N3 : statistiques : **résolu** (0,49 s au lieu de 2,16 s ; voir l'ajout ci-dessus). Si les tableaux croisés deviennent lents (bien au-delà de 20 000 membres), les regrouper en requêtes par groupes.
-- N4 : `.update()` en masse et mémo des mandats.
+- N4 : `.update()` en masse et mémo des mandats : **résolu** le 21/12/2026 (voir l'ajout ci-dessus).
 - N5 : limite des vérifications à revoir à l'usage.
 - N6 : durées de conservation sur le disque du BNC : **résolu** (30 jours + 1 copie par mois pendant 12 mois, validé le 18/12/2026, déjà au dossier APDP).
 - Nouveau N7 : premier essai sur l'ordinateur Windows du BNC (tâche planifiée, PowerShell 5.1).
