@@ -20,7 +20,7 @@ et ce qui reste à faire. Il complète le cahier des charges (le *quoi*) et le g
 | **Site d'essai** | `https://armeedusalut.alwaysdata.net` (offre gratuite alwaysdata, PostgreSQL). |
 | **Code** | Dépôt GitHub privé `Shandler2076/siteArm`, branche `main`. |
 | **Langage** | Python 3.12+, Django 5.2, PostgreSQL (SQLite possible pour un essai). |
-| **Tests** | 1 367 tests automatiques, tous verts (PostgreSQL) au 21/12/2026 ; relancés par GitHub à chaque modification. |
+| **Tests** | 1 364 tests automatiques, tous verts (PostgreSQL) au 21/12/2026 ; relancés par GitHub à chaque modification. |
 | **Taille** | Environ 46 000 lignes de code Python (hors migrations, tests compris), 184 fichiers de tests, plus de 330 versions enregistrées. |
 
 ## 2. Ce qui a été réalisé
