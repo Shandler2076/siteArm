@@ -107,6 +107,16 @@ def tuiles(compte) -> list[dict]:
         photo = _rappel_photo(membre)
         if photo:
             resultat.append(photo)
+        if not membre.telephone:  # coordonnées effacées puis réhabilitation (18/12/2026)
+            resultat.append(
+                {
+                    "libelle": "Mes coordonnées",
+                    "valeur": "À ressaisir",
+                    "url": reverse("membres:mes_coordonnees"),
+                    "variante": "alerte",
+                    "texte": True,
+                }
+            )
         evenement = _prochain_evenement(membre)
         if evenement:
             resultat.append(evenement)

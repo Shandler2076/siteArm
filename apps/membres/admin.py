@@ -36,7 +36,6 @@ class MembreAdmin(admin.ModelAdmin):
         "date_enregistrement",
         "enregistre_par",
     )
-    exclude = ("photo_cip",)
     inlines = [AffectationEnLigne]
 
     def has_add_permission(self, request):

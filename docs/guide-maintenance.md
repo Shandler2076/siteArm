@@ -131,9 +131,9 @@ avec au besoin « Enregistrer des membres », donne encore les pages du BNC (jam
 des bureaux, les droits ni les sanctions, réservés au Président et au Secrétaire national). À réserver au démarrage ; préférez les mandats. Sur le vrai site,
 ouvrir d'abord la gestion en écriture (voir § 7).
 
-## 11. Fichiers privés (photos, CIP)
+## 11. Fichiers privés (photos, signatures, lots)
 
-Les photos d'identité et les photos du CIP sont rangées dans le dossier `prive/` (réglage
+Les photos d'identité (et les signatures, fichiers des lots) sont rangées dans le dossier `prive/` (réglage
 `PRIVATE_MEDIA_ROOT`). Ce dossier **n'est jamais envoyé sur GitHub** (il est dans `.gitignore`) et
 n'a aucune adresse publique : chaque fichier est servi par le site après vérification des droits.
 **Il doit être sauvegardé** avec la base de données. En production, il sera remplacé par un
@@ -209,7 +209,7 @@ Les fichiers déposés sont archivés dans `prive/lots/` (à sauvegarder avec la
 - **Chaque chiffre des statistiques est un lien vers la liste** filtrée correspondante : le nombre
   est calculé avec exactement les mêmes filtres que la liste (`apps/listes/statistiques.py`).
   Un test vérifie cette égalité pour toutes les unités.
-- **Exports** : PDF et Excel des listes, PDF des statistiques. La photo du CIP et le NPI ne figurent
+- **Exports** : PDF et Excel des listes, PDF des statistiques. Le NPI ne figure
   jamais dans une liste. Dans l'Excel, aucun texte n'est interprété comme une formule.
 - **Journal** (`apps/journal`, fonction `journaliser`) : chaque téléchargement (liste PDF, liste
   Excel, statistiques PDF) et chaque changement de tranches d'âge y est inscrit (auteur, unité,
@@ -303,7 +303,7 @@ sans rapport entre eux). Il crée dans `~/sauvegardes/` un fichier unique et **c
 |---|---|
 | `code/` | tout le code et tout son historique (`siteArm.bundle`) et la version sauvegardée |
 | `base/` | toutes les données : `donnees.json` (lisible par toute base) et, si le site utilise PostgreSQL, `postgresql.dump` (copie exacte) |
-| `fichiers/prive/` | photos d'identité, photos du CIP, fichiers des lots |
+| `fichiers/prive/` | photos d'identité, signatures, fichiers des lots |
 | `reglages/.env` | réglages secrets du site |
 
 > **La phrase de passe ne peut pas être retrouvée.** Écrivez-la sur papier et rangez-la **à part**
@@ -533,3 +533,38 @@ perdre. Tout est dans `deploiement/bnc-windows/` ; le guide pas à pas est `LISE
   lundi signalent l'absence de copie depuis plus de 8 jours.
 - **Ordinateur perdu** : retirer sa clé de `/etc/ssh/cles/bnc-copie`, changer le jeton,
   réinstaller sur le nouvel ordinateur. Les copies volées restent illisibles sans la clé privée.
+- **Deux parties** (18/12/2026) : quand `CLE_PUBLIQUE` est réglée, `sauvegarder.sh` chiffre les
+  fichiers privés **un par un** avec `deploiement/serveur/fichiers_chiffres.py chiffrer` dans
+  `<DESTINATION>/fichiers/` (nom = empreinte du chemin, seuls les nouveaux ou changés sont
+  rechiffrés, `inventaire.sha256` public). L'archive de la nuit ne contient plus que les données et
+  `fichiers/inventaire.txt` (nom chiffré → chemin). Le programme Windows ne télécharge que les
+  fichiers nouveaux ou changés et garde 1 an ceux retirés (`fichiers-supprimes\`).
+- **Restaurer** : `essai_restauration.sh <archive déchiffrée> [<dossier fichiers>]` ; sans second
+  argument, il cherche `fichiers/` à côté de l'archive. À la main :
+  `python3 fichiers_chiffres.py restaurer --source <fichiers> --inventaire <archive>/fichiers/inventaire.txt --destination prive/`
+  (la clé privée du BNC doit être dans le trousseau gpg ; chaque empreinte est vérifiée).
+
+## 28. Durées de conservation appliquées automatiquement (18 décembre 2026)
+
+La commande `manage.py appliquer_conservation` (dans `taches_quotidiennes`) applique chaque nuit
+les durées du dossier APDP. `apps/securite/conservation.py` est le seul endroit qui efface.
+- **Coordonnées** (téléphone, WhatsApp, e-mail, quartier, ville, personne à prévenir) : effacées
+  5 ans après la sortie (exclu, démissionnaire, décédé ; date du dernier changement de statut).
+  La fiche, le matricule et l'historique restent. En cas de réhabilitation, la paroisse est
+  prévenue (« coordonnées à ressaisir ») et le membre voit la tuile « Mes coordonnées : à
+  ressaisir » sur Ma page tant que son téléphone est vide.
+- **Lots Excel** : fichiers et valeurs lues ligne par ligne (`LigneLot.brutes`, `donnees`,
+  `erreurs`, `doublons`) effacés 1 an après la validation ; le lien ligne → membre reste. Un
+  brouillon jamais validé est effacé (lot, lignes, fichiers) 1 an après son dépôt.
+- **Anciennes photos d'identité** (19/12/2026) : fichier et miniature d'une photo refusée effacés
+  30 jours après le refus, d'une photo remplacée 1 an après la validation de la suivante ; l'état
+  et la date de la décision restent. Réglages `DJANGO_CONSERVATION_PHOTOS_REFUSEES_JOURS`,
+  `DJANGO_CONSERVATION_PHOTOS_REMPLACEES_JOURS`.
+- **Demandes « deux clés »** décidées : effacées après 5 ans, comme le journal (celles en attente
+  restent).
+- **Journal** : entrées de plus de 5 ans effacées par `EntreeJournal.objects.purger_avant`. La
+  base (migration `journal/0004`) refuse toujours toute modification, et tout effacement d'une
+  entrée de moins de 5 ans.
+- Chaque passage qui efface quelque chose est inscrit au journal (`conservation_appliquee`).
+- Réglages : `DJANGO_CONSERVATION_COORDONNEES_ANS`, `DJANGO_CONSERVATION_LOTS_JOURS`,
+  `DJANGO_CONSERVATION_JOURNAL_ANS` ; ils doivent rester ceux déclarés à l'APDP.

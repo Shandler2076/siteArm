@@ -123,13 +123,6 @@ def test_bn_voit_la_photo(client_membre, client_bn):
     assert r.status_code == 200 and "no-store" in r["Cache-Control"]
 
 
-def test_cip_reserve_au_bn(client_membre, client_bn, membre_enregistre):
-    m = membre_enregistre.membre
-    m.photo_cip.save("cip.jpg", SimpleUploadedFile("cip.jpg", _image()))
-    assert client_membre.get(f"/membres/{m.matricule}/cip/").status_code == 404
-    assert client_bn.get(f"/membres/{m.matricule}/cip/").status_code == 200
-
-
 def test_metadonnees_supprimees_et_redimensionnee(client_membre):
     _envoyer(client_membre, _image(2000, 3000, exif=True))
     with PhotoIdentite.objects.get().fichier.open("rb") as f:

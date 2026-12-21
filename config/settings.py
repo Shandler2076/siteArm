@@ -170,7 +170,7 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
-# Fichiers privés (photos, CIP) : jamais servis directement, seulement via des vues contrôlées.
+# Fichiers privés (photos, signatures, lots) : servis seulement par des vues contrôlées.
 PRIVATE_MEDIA_ROOT = Path(os.environ.get("DJANGO_PRIVATE_MEDIA_ROOT") or BASE_DIR / "prive")
 
 # Adresse publique du site (imprimée sur les fiches d'identification).
@@ -229,6 +229,17 @@ EMAIL_SUBJECT_PREFIX = "[Armée du Salut — site] "
 # Fichier écrit par chaque sauvegarde (deploiement/serveur/sauvegarder.sh), lu par la page
 # « Santé du site » et le résumé du lundi ; vide = sauvegarde non suivie sur ce serveur.
 FICHIER_ETAT_SAUVEGARDE = os.environ.get("DJANGO_ETAT_SAUVEGARDE", "")
+# Durées de conservation du dossier APDP, appliquées chaque jour (appliquer_conservation).
+CONSERVATION_COORDONNEES_ANS = int(os.environ.get("DJANGO_CONSERVATION_COORDONNEES_ANS", "5"))
+CONSERVATION_LOTS_JOURS = int(os.environ.get("DJANGO_CONSERVATION_LOTS_JOURS", "365"))
+CONSERVATION_JOURNAL_ANS = int(os.environ.get("DJANGO_CONSERVATION_JOURNAL_ANS", "5"))
+# Anciennes photos d'identité (décision du 19/12/2026) : refusées 30 jours, remplacées 1 an.
+CONSERVATION_PHOTOS_REFUSEES_JOURS = int(
+    os.environ.get("DJANGO_CONSERVATION_PHOTOS_REFUSEES_JOURS", "30")
+)
+CONSERVATION_PHOTOS_REMPLACEES_JOURS = int(
+    os.environ.get("DJANGO_CONSERVATION_PHOTOS_REMPLACEES_JOURS", "365")
+)
 # Jeton du programme Windows du BNC qui signale « copie reçue » (vide = fonction coupée).
 JETON_COPIE_BNC = os.environ.get("DJANGO_JETON_COPIE_BNC", "")
 LOGGING = configuration_journaux(os.environ.get("DJANGO_DOSSIER_JOURNAUX", ""))

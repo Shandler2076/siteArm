@@ -41,12 +41,73 @@ du lot 2).
   sont en UTF-8 avec BOM, avec des fins de ligne Windows, et contournent la gestion des erreurs
   des programmes propre à PowerShell 5.1. Le premier essai réel se fera sur l'ordinateur du BNC.
 
+## Ajout du 18/12/2026 — retrait de la photo du CIP
+- **Données** : plus aucune copie de pièce d'identité sur le site. Le champ, la page et le droit
+  « voir_cip » sont retirés. La migration `membres/0010_retrait_cip` **efface les fichiers déjà
+  déposés** (`prive/cip/`) : c'est irréversible, mais il n'y a que des données fictives sur le
+  site d'essai. Le NPI, facultatif, reste. Le dossier APDP, la page publique, le cahier des
+  charges (texte), les guides et le récapitulatif sont mis à jour. Les PDF de ces documents sont
+  à régénérer.
+- **Sécurité** : une donnée très sensible en moins (usurpation d'identité en cas de fuite).
+- **Volume** : une sauvegarde passe d'environ 2 Mo à environ 130 Ko par membre. Pour 20 000
+  membres, cela fait environ 3 Go par sauvegarde au lieu de 43 Go, et environ 130 Go pour les
+  42 copies du disque du BNC. **Un disque de 1 To suffit.** Le téléchargement de chaque semaine
+  (environ 7 × 3 Go) reste lourd : la séparation « données chaque nuit / fichiers copiés une seule
+  fois » est toujours conseillée (point N8).
+- La promesse faite à l'APDP de supprimer les coordonnées 5 ans après la perte de la qualité de
+  membre n'est pas encore automatique (point N9).
+
+## Ajout du 18/12/2026 — sauvegarde en deux parties et durées de conservation
+- **Volume** : les photos et fichiers sont chiffrés un par un et ne voyagent qu'une fois. Le
+  téléchargement de chaque semaine passe d'environ 20 Go à quelques centaines de Mo pour 20 000
+  membres (après le premier passage). Point N8 **résolu**. Essai complet : serveur SFTP d'essai,
+  53 fichiers, ajout/changement/retrait, restauration identique (`diff -r`).
+- **Sécurité** : noms de fichiers opaques ; le lien nom → chemin n'est que dans l'archive
+  chiffrée ; empreinte vérifiée au téléchargement et à la restauration ; un chemin qui sortirait
+  du dossier est refusé.
+- **Données (APDP)** : `appliquer_conservation` chaque nuit : coordonnées 5 ans après la sortie,
+  fichiers des lots 1 an, journal 5 ans. Point N9 **résolu**. La base garde le journal immuable
+  (modification refusée, effacement refusé avant 5 ans).
+- Nouvelles remarques :
+  - N10 : les demandes « deux clés » ne sont pas encore effacées après 5 ans ;
+  - N11 : les lignes brutes des lots validés (`LigneLot.brutes`) restent après l'effacement des
+    fichiers ;
+  - N12 : après effacement, le téléphone (obligatoire) est vide : à ressaisir en cas de
+    réhabilitation.
+
+## Ajout du 18/12/2026 — page Statistiques plus rapide (N3)
+- **Mesure** (copie de la base d'essai, 10 158 membres, SQLite) : 94 % du temps passait dans le
+  calcul de la situation des cotisations, refait pour chacun des 3 chiffres « Cotisations », avec
+  une recherche du tarif pour chaque membre et chaque mois (362 000 recherches).
+- **Correction** : situation calculée une seule fois par page (mémo partagé entre les chiffres,
+  `membres_filtres(..., memo)`), tarif de chaque mois cherché une seule fois
+  (`cotisations/regles.py::situations`). Chaque chiffre reste celui de la liste qu'il ouvre (mêmes
+  filtres, même formulaire) ; tests `listes/tests/test_statistiques_rapides.py`.
+- **Résultat** : 2,16 s → 0,49 s pour la page (76 → 66 requêtes) ; tableaux croisés 0,63 s
+  inchangés (368 requêtes courtes, une par case). La page des listes filtrées « cotisations »
+  profite aussi du tarif mémorisé.
+
+## Ajout du 19/12/2026 — anciennes photos d'identité
+- Constat : une nouvelle photo validée remplaçait bien l'ancienne partout (nouveau numéro, donc
+  nouvelle adresse et pas d'ancienne vignette en mémoire), mais les fichiers des photos remplacées
+  et refusées restaient sans limite sur le serveur et dans les sauvegardes.
+- Décision du mainteneur : refusée effacée après 30 jours, remplacée 1 an après le remplacement
+  (`conservation.effacer_anciennes_photos`, tâche de chaque nuit). Sur le disque du BNC, le
+  fichier retiré passe dans `fichiers-supprimes\` et y reste encore 1 an.
+
 ## Points ouverts
 - N1 (prestataire distant) : **résolu** par la copie au Bénin. Un second prestataire reste
   possible.
 - N2 : clé privée du BNC (création, rangement).
-- N3 : statistiques à 100 requêtes.
+- N3 : statistiques : **résolu** (0,49 s au lieu de 2,16 s ; voir l'ajout ci-dessus). Si les tableaux croisés deviennent lents (bien au-delà de 20 000 membres), les regrouper en requêtes par groupes.
 - N4 : `.update()` en masse et mémo des mandats.
 - N5 : limite des vérifications à revoir à l'usage.
 - N6 : durées de conservation sur le disque du BNC : **résolu** (30 jours + 1 copie par mois pendant 12 mois, validé le 18/12/2026, déjà au dossier APDP).
 - Nouveau N7 : premier essai sur l'ordinateur Windows du BNC (tâche planifiée, PowerShell 5.1).
+- N8 : sauvegarde en deux parties : **résolu**.
+- N9 : effacement automatique des coordonnées : **résolu** (`appliquer_conservation`).
+- N10 : demandes « deux clés » effacées après 5 ans : **résolu**.
+- N11 : valeurs lues des lots effacées 1 an après la validation, brouillons abandonnés effacés
+  1 an après le dépôt : **résolu**.
+- N12 : réhabilitation sans téléphone : paroisse prévenue et tuile « Mes coordonnées : à
+  ressaisir » sur Ma page : **résolu**.

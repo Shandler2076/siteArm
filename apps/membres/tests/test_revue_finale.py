@@ -73,53 +73,6 @@ def test_npi_deja_utilise_refuse_meme_apres_confirmation(client, bn, paroisse):
     assert Membre.objects.count() == 1
 
 
-# F2 — photo du CIP contrôlée
-def test_cip_executable_refuse(client, bn, paroisse):
-    r = _post(client, paroisse, photo_cip=SimpleUploadedFile("x.exe", b"MZ\x90\x00binaire"))
-    assert r.status_code == 200 and "JPEG, PNG ou PDF" in r.content.decode()
-    assert Membre.objects.count() == 0
-
-
-def test_cip_pdf_accepte_et_servi_en_pdf(client, bn, client_bn, paroisse):
-    _post(client, paroisse, photo_cip=SimpleUploadedFile("scan.pdf", b"%PDF-1.4\n%%EOF\n"))
-    m = Membre.objects.get()
-    assert m.photo_cip.name.endswith(".pdf") and "scan" not in m.photo_cip.name
-    r = client_bn.get(f"/membres/{m.matricule}/cip/")
-    assert r.status_code == 200 and r["Content-Type"] == "application/pdf"
-
-
-# F3 — CIP à resélectionner après l'avertissement de doublon
-def test_cip_a_reselectionner_apres_doublon(client, bn, paroisse):
-    _post(client, paroisse)
-    r = _post(client, paroisse, photo_cip=SimpleUploadedFile("c.jpg", _jpeg()))
-    assert "Sélectionnez à nouveau la photo du CIP" in r.content.decode()
-
-
-# F4 — pas de fichier orphelin si l'enregistrement échoue
-def test_pas_de_fichier_orphelin(paroisse, compte_bn, prive, monkeypatch):
-    from apps.membres import services
-
-    def echec(**kw):
-        raise RuntimeError("panne simulée")
-
-    monkeypatch.setattr(services.Affectation.objects, "create", echec)
-    with pytest.raises(RuntimeError):
-        services.enregistrer_membre(
-            donnees={
-                "nom": "A",
-                "prenoms": "B",
-                "sexe": "F",
-                "telephone": "0197000000",
-                "categorie": "actif",
-                "photo_cip": SimpleUploadedFile("c.jpg", _jpeg()),
-            },
-            paroisse_integration=paroisse,
-            annee_integration=2015,
-            par=compte_bn,
-        )
-    assert not [p for p in Path(prive).rglob("*") if p.is_file()]
-
-
 # F5 — image démesurée (bombe de décompression) refusée proprement
 def test_image_demesuree_refusee(client_membre, monkeypatch):
     monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", 1000)
@@ -172,7 +125,7 @@ def test_reinitialisation_refusee_si_droits_superieurs(client, paroisse, membre_
 
     cible = membre_enregistre.membre.compte
     cible.user_permissions.add(
-        *Permission.objects.filter(codename__in=["gerer_membres", "voir_cip"])
+        *Permission.objects.filter(codename__in=["gerer_membres", "enregistrer"])
     )
     acteur = Compte.objects.create_user("BN2", "MotDePasse!2026", doit_changer_mot_de_passe=False)
     acteur.user_permissions.add(Permission.objects.get(codename="gerer_membres"))
@@ -193,11 +146,3 @@ def test_motif_du_refus_affiche_au_membre(client_membre, client_bn):
         "/membres/bn/photos/", {"photo": p.pk, "decision": "refuser", "motif": "Pas en tenue"}
     )
     assert "Pas en tenue" in client_membre.get("/membres/ma-fiche/").content.decode()
-
-
-# F10 — le BN peut ouvrir la photo du CIP depuis la fiche
-def test_lien_cip_sur_la_fiche_bn(client_bn, membre_enregistre):
-    m = membre_enregistre.membre
-    m.photo_cip.save("cip.jpg", SimpleUploadedFile("cip.jpg", _jpeg()))
-    html = client_bn.get(f"/membres/bn/{m.matricule}/").content.decode()
-    assert f"/membres/{m.matricule}/cip/" in html

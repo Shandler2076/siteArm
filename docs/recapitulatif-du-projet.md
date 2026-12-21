@@ -124,7 +124,7 @@ automatiquement par `mettre_a_jour.sh`.
 | Bureaux | Fonctions du règlement intérieur, mandats (fonction, unité, dates) |
 | Mouvements | Mutations et avis, signalements et décisions, sanctions |
 | Sécurité | Comptes (mots de passe chiffrés), double vérification, tentatives de connexion, journal |
-| Fichiers | Photos d'identité, photos du CIP, fichiers des lots : **hors de la base**, dans un dossier privé |
+| Fichiers | Photos d'identité, signatures, fichiers des lots : **hors de la base**, dans un dossier privé |
 
 Règles que la base garantit elle-même : matricule unique, numérotation verrouillée, journal impossible
 à modifier ou à effacer (même directement dans la base).
@@ -137,7 +137,7 @@ neuve**.
 
 - Pas d'inscription libre : seul le BN enregistre les membres.
 - Chaque bureau ne voit que son périmètre ; un membre simple ne voit que sa propre fiche.
-- Photo du CIP visible par le BN seulement ; photos dans un dossier privé, jamais par un simple lien.
+- Pas de photo du CIP (retirée le 18/12/2026) ; photos dans un dossier privé, jamais par un simple lien.
 - Mots de passe chiffrés, blocage après plusieurs échecs, double vérification pour le BN.
 - Journal de toutes les opérations sensibles, non modifiable.
 - Secrets (clé du site, mot de passe de la base) uniquement dans le fichier `.env` du serveur, jamais
@@ -163,7 +163,7 @@ Le fichier est **chiffré** : code complet avec son historique, données, photos
 phrase de passe, personne ne peut l'ouvrir. Détail et restauration : guide de maintenance, § 20.
 
 Sur le vrai serveur, la sauvegarde est **automatique chaque nuit** (chiffrée avec la clé du BNC,
-gardée 30 jours, récupérée chaque semaine sur le disque du BNC au Bénin par un programme Windows :
+gardée 30 jours ; les photos et fichiers sont chiffrés un par un et seuls les nouveaux voyagent ; le tout est récupéré chaque semaine sur le disque du BNC au Bénin par un programme Windows :
 `deploiement/bnc-windows/`) et un essai de restauration se fait chaque mois
 sur l'ordinateur du BNC : guide de maintenance, § 26, et `deploiement/serveur/`.
 

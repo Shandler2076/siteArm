@@ -137,32 +137,3 @@ def assurer_miniature(photo) -> bool:
     photo.miniature.save(f"{photo.pk}.jpg", contenu, save=False)
     type(photo).objects.filter(pk=photo.pk).update(miniature=photo.miniature.name)
     return True
-
-
-MESSAGE_CIP = (
-    "Format refusé : la photo du CIP doit être un fichier JPEG, PNG ou PDF (5 Mo au plus)."
-)
-
-
-def type_piece_cip(fichier) -> str:
-    """Renvoie l'extension (jpg, png, pdf) d'une pièce CIP valide, sinon lève PhotoInvalide."""
-    if fichier.size > TAILLE_MAX:
-        raise PhotoInvalide(MESSAGE_CIP)
-    fichier.seek(0)
-    debut = fichier.read(5)
-    fichier.seek(0)
-    if debut.startswith(b"%PDF"):
-        return "pdf"
-    try:
-        with warnings.catch_warnings():
-            warnings.simplefilter("error", Image.DecompressionBombWarning)
-            image = Image.open(fichier, formats=FORMATS_IMAGES)
-            image.verify()
-    except Exception as e:  # noqa: BLE001 — tout fichier illisible est refusé
-        raise PhotoInvalide(MESSAGE_CIP) from e
-    finally:
-        fichier.seek(0)
-    formats = {"JPEG": "jpg", "PNG": "png"}
-    if image.format not in formats:
-        raise PhotoInvalide(MESSAGE_CIP)
-    return formats[image.format]

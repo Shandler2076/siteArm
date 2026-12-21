@@ -1,4 +1,4 @@
-"""Stockage privé : fichiers sensibles (photos, CIP) jamais servis par une URL publique."""
+"""Stockage privé : fichiers sensibles (photos, signatures, lots), jamais en accès public."""
 
 from django.conf import settings
 from django.core.files.storage import FileSystemStorage

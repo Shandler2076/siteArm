@@ -29,9 +29,8 @@ enregistrer_membres = permission_required("membres.enregistrer", raise_exception
 @login_required
 @enregistrer_membres
 def enregistrer(request):
-    form = FormulaireEnregistrement(request.POST or None, request.FILES or None)
+    form = FormulaireEnregistrement(request.POST or None)
     doublons = []
-    cip_a_reselectionner = False
     if request.method == "POST" and form.is_valid():
         cd = form.cleaned_data
         doublons = list(
@@ -45,8 +44,6 @@ def enregistrer(request):
         if doublons and not cd.get("confirmer_malgre_doublon"):
             form.data = form.data.copy()
             form.data["confirmer_malgre_doublon"] = "on"
-            # Le navigateur ne renvoie pas un fichier déjà choisi : il faut le resélectionner.
-            cip_a_reselectionner = bool(cd.get("photo_cip"))
         else:
             try:
                 res = enregistrer_membre(
@@ -72,7 +69,6 @@ def enregistrer(request):
         {
             "form": form,
             "doublons": doublons,
-            "cip_a_reselectionner": cip_a_reselectionner,
         },
     )
 

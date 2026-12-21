@@ -1,4 +1,4 @@
-"""Colonnes possibles d'une liste de membres (jamais le NPI ni la photo du CIP)."""
+"""Colonnes possibles d'une liste de membres (jamais le NPI)."""
 
 import datetime
 from collections.abc import Iterator

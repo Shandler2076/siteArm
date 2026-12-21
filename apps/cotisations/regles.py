@@ -96,7 +96,10 @@ def mois_dus(membre, jusqu_a: datetime.date) -> list[datetime.date]:
     return _dus(membre, _changements([membre]).get(membre.pk, []), mois_depart, jusqu_a)
 
 
-def _situation(dus, cotises, liste_tarifs, mois_courant) -> Situation:
+def _situation(dus, cotises, liste_tarifs, mois_courant, montants=None) -> Situation:
+    """`montants` : mémo {mois: montant} partagé entre les membres d'un même calcul (N3)."""
+    if montants is None:
+        montants = {}
     payes, en_attente = set(), set()
     total_annee = total = 0
     par_annee = defaultdict(int)
@@ -110,7 +113,11 @@ def _situation(dus, cotises, liste_tarifs, mois_courant) -> Situation:
         elif etat == EtatVersement.EN_ATTENTE:
             en_attente.add(mois)
     manquants = [m for m in dus if m not in payes]
-    reste = sum(tarif_parmi(liste_tarifs, m).montant for m in manquants)
+    reste = 0
+    for m in manquants:
+        if m not in montants:
+            montants[m] = tarif_parmi(liste_tarifs, m).montant
+        reste += montants[m]
     return Situation(
         dus=dus,
         payes=payes,
@@ -136,12 +143,14 @@ def situations(qs, mois_courant: datetime.date) -> dict[int, Situation]:
         membre__in=membres, actif=True
     ).values_list("membre_id", "mois", "montant", "versement__etat"):
         cotises[membre_id].append((mois, montant, etat))
+    montants = {}  # tarif de chaque mois, cherché une seule fois pour tous les membres
     return {
         m.pk: _situation(
             _dus(m, changements.get(m.pk, []), mois_depart, mois_courant),
             cotises[m.pk],
             liste_tarifs,
             mois_courant,
+            montants,
         )
         for m in membres
     }

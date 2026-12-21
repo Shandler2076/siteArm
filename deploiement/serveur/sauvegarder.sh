@@ -9,7 +9,10 @@
 #   - code/siteArm.bundle    : tout le code et tout son historique (git bundle) ;
 #   - base/donnees.json      : toutes les données, lisibles par n'importe quelle base (dumpdata) ;
 #   - base/postgresql.dump   : copie exacte de la base PostgreSQL (si le site utilise PostgreSQL) ;
-#   - fichiers/prive/        : photos d'identité, photos du CIP, fichiers des lots ;
+#   - fichiers/prive/        : photos d'identité, signatures, fichiers des lots — SAUF en mode
+#                              automatique (clé publique) : sauvegarde en deux parties, les
+#                              fichiers sont chiffrés un par un dans $DESTINATION/fichiers/
+#                              (fichiers_chiffres.py) et l'archive garde fichiers/inventaire.txt ;
 #   - reglages/.env          : réglages secrets du site (clé secrète, mot de passe de la base).
 # Elle est chiffrée : soit avec une phrase de passe (AES-256), soit avec la clé publique du BNC.
 set -euo pipefail
@@ -80,7 +83,14 @@ esac
 echo "== 4/5 Fichiers privés et réglages"
 PRIVE="$(grep -E '^DJANGO_PRIVATE_MEDIA_ROOT=' .env 2>/dev/null | head -1 | cut -d= -f2- || true)"
 PRIVE="${DJANGO_PRIVATE_MEDIA_ROOT:-$PRIVE}"
-if [ -n "$PRIVE" ] && [ -d "$PRIVE" ]; then
+if [ -n "${CLE_PUBLIQUE:-}" ]; then
+    # Deux parties (18/12/2026) : chaque fichier chiffré une seule fois, puis seulement s'il
+    # change ; le lien nom opaque → vrai chemin reste dans cette archive chiffrée.
+    "$PYTHON" -I "$DOSSIER/deploiement/serveur/fichiers_chiffres.py" chiffrer \
+        --source "${PRIVE:-/dossier/absent}" --destination "$DESTINATION/fichiers" \
+        --cle "$CLE_PUBLIQUE" --inventaire "$CIBLE/fichiers/inventaire.txt" \
+        ${GROUPE_COPIE:+--groupe "$GROUPE_COPIE"}
+elif [ -n "$PRIVE" ] && [ -d "$PRIVE" ]; then
     cp -a "$PRIVE" "$CIBLE/fichiers/prive"
 else
     echo "   aucun dossier privé trouvé."
@@ -90,6 +100,8 @@ cat > "$CIBLE/LISEZMOI.txt" <<FIN
 Sauvegarde du site de l'Armée du Salut du Bénin — $DATE
 Restauration : voir docs/guide-maintenance.md, section « Sauvegarde sur clé USB et restauration ».
 Pour retrouver le code : git clone code/siteArm.bundle siteArm
+Si fichiers/inventaire.txt est présent : les fichiers privés sont à part, chiffrés un par un
+(dossier « fichiers » à côté des sauvegardes) ; voir deploiement/serveur/essai_restauration.sh.
 FIN
 
 echo "== 5/5 Chiffrement"

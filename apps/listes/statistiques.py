@@ -121,12 +121,14 @@ def _grades(base: dict | None) -> list[tuple[str, str]]:
 
 
 def _fabrique(unite: Unite, statuts: list[str], aujourdhui: datetime.date, base: dict | None):
+    memo = {}  # calculs partagés entre les chiffres de la page (situations des cotisations)
+
     def cellule(libelle: str, **filtres) -> Cellule:
         complets = {"envoye": "1", "statut": list(statuts)}
         complets.update(base or {})
         complets.update(filtres)
         donnees = _nettoyer(unite, complets)
-        return Cellule(libelle, membres_filtres(unite, donnees, aujourdhui).count(), complets)
+        return Cellule(libelle, membres_filtres(unite, donnees, aujourdhui, memo).count(), complets)
 
     return cellule
 

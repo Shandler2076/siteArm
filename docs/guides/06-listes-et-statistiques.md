@@ -33,4 +33,4 @@ liste montre les membres du grade juste en dessous qui remplissent les condition
 filtre « Grade actuel » reste le grade que le membre a aujourd'hui.
 
 Chaque chiffre est exactement le nombre de lignes de la liste qu'il ouvre. Les listes se
-téléchargent en PDF ou en Excel. On n'y voit jamais le NPI ni la photo du CIP.
+téléchargent en PDF ou en Excel. On n'y voit jamais le NPI.

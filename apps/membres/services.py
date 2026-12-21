@@ -102,7 +102,7 @@ def enregistrer_membre(
 ) -> ResultatEnregistrement:
     """Crée en une seule transaction : matricule, compte, membre et première affectation.
 
-    En cas d'échec, rien n'est créé, y compris le fichier de la photo du CIP éventuelle.
+    En cas d'échec, rien n'est créé.
     Grade : Camarade par défaut ; un grade donné (`regularisation`) est daté de `date_grade`,
     sinon de la date d'intégration.
     Paroisse actuelle (si différente de la paroisse d'intégration) : le membre y est affecté à
@@ -118,64 +118,58 @@ def enregistrer_membre(
         region_integration=region,
         enregistre_par=par,
     )
-    try:
-        with transaction.atomic():
-            membre.matricule = attribuer_matricule(annee_integration, region)
-            membre.full_clean(exclude=["compte"])
-            # Lots : pas de hachage inutile, le mot de passe est créé à l'impression des fiches.
-            mot_de_passe = generer_mot_de_passe_provisoire() if avec_mot_de_passe else None
-            membre.compte = Compte.objects.create_user(
-                membre.matricule,
-                mot_de_passe,
-                nom_affiche=membre.nom_complet,
-                doit_changer_mot_de_passe=True,
-            )
-            membre.save()
-            debut = date_integration or datetime.date(annee_integration, 1, 1)
-            if paroisse_actuelle == paroisse_integration:
-                paroisse_actuelle = None
-            jour = max(timezone.localdate(), debut)
+    with transaction.atomic():
+        membre.matricule = attribuer_matricule(annee_integration, region)
+        membre.full_clean(exclude=["compte"])
+        # Lots : pas de hachage inutile, le mot de passe est créé à l'impression des fiches.
+        mot_de_passe = generer_mot_de_passe_provisoire() if avec_mot_de_passe else None
+        membre.compte = Compte.objects.create_user(
+            membre.matricule,
+            mot_de_passe,
+            nom_affiche=membre.nom_complet,
+            doit_changer_mot_de_passe=True,
+        )
+        membre.save()
+        debut = date_integration or datetime.date(annee_integration, 1, 1)
+        if paroisse_actuelle == paroisse_integration:
+            paroisse_actuelle = None
+        jour = max(timezone.localdate(), debut)
+        Affectation.objects.create(
+            membre=membre,
+            paroisse=paroisse_integration,
+            circuit_a_date=paroisse_integration.circuit,
+            region_a_date=region,
+            date_debut=debut,
+            date_fin=jour if paroisse_actuelle else None,
+            motif="Intégration",
+        )
+        if paroisse_actuelle:
             Affectation.objects.create(
                 membre=membre,
-                paroisse=paroisse_integration,
-                circuit_a_date=paroisse_integration.circuit,
-                region_a_date=region,
-                date_debut=debut,
-                date_fin=jour if paroisse_actuelle else None,
-                motif="Intégration",
+                paroisse=paroisse_actuelle,
+                circuit_a_date=paroisse_actuelle.circuit,
+                region_a_date=paroisse_actuelle.circuit.region,
+                date_debut=jour,
+                motif=MOTIF_PAROISSE_ACTUELLE,
             )
-            if paroisse_actuelle:
-                Affectation.objects.create(
-                    membre=membre,
-                    paroisse=paroisse_actuelle,
-                    circuit_a_date=paroisse_actuelle.circuit,
-                    region_a_date=paroisse_actuelle.circuit.region,
-                    date_debut=jour,
-                    motif=MOTIF_PAROISSE_ACTUELLE,
-                )
-            attribuer_grade_initial(
-                membre,
-                grade=grade,
-                date_effet=date_grade or debut,
-                par=par,
-                regularisation=regularisation,
-            )
-        from apps.journal.models import ENREGISTREMENT
-        from apps.journal.services import journaliser
+        attribuer_grade_initial(
+            membre,
+            grade=grade,
+            date_effet=date_grade or debut,
+            par=par,
+            regularisation=regularisation,
+        )
+    from apps.journal.models import ENREGISTREMENT
+    from apps.journal.services import journaliser
 
-        details = {"membre": membre.matricule}
-        if paroisse_actuelle:
-            details["paroisse_actuelle"] = paroisse_actuelle.nom
-        journaliser(par, ENREGISTREMENT, **details)
-        if notifier:  # les lots envoient une notification groupée à la place
-            paroisse_avis = paroisse_actuelle or paroisse_integration
-            transaction.on_commit(lambda: _notifier_nouveau_membre(membre, paroisse_avis))
-            transaction.on_commit(lambda: _souhaiter_bienvenue(membre))
-    except Exception:
-        cip = membre.photo_cip
-        if cip and getattr(cip, "_committed", False) and cip.name:
-            cip.storage.delete(cip.name)  # le fichier a été écrit avant l'annulation
-        raise
+    details = {"membre": membre.matricule}
+    if paroisse_actuelle:
+        details["paroisse_actuelle"] = paroisse_actuelle.nom
+    journaliser(par, ENREGISTREMENT, **details)
+    if notifier:  # les lots envoient une notification groupée à la place
+        paroisse_avis = paroisse_actuelle or paroisse_integration
+        transaction.on_commit(lambda: _notifier_nouveau_membre(membre, paroisse_avis))
+        transaction.on_commit(lambda: _souhaiter_bienvenue(membre))
     return ResultatEnregistrement(membre=membre, mot_de_passe=mot_de_passe)
 
 

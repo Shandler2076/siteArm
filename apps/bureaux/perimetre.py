@@ -432,7 +432,7 @@ DROITS_DIRECTION = frozenset(
 )
 # Cases de « Fonctions et droits » (fonctions nationales) → permissions.
 DROITS_PAR_CASE = {
-    "droit_gerer": frozenset({"membres.gerer_membres", "membres.voir_cip"}),
+    "droit_gerer": frozenset({"membres.gerer_membres"}),
     "droit_evenements": frozenset({"evenements.gerer"}),
     "droit_grades": frozenset({"grades.gerer"}),
     "droit_journal": frozenset({"journal.voir"}),
