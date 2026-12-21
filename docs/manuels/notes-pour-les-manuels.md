@@ -1,0 +1,60 @@
+# Notes pour les futurs manuels (à ne pas générer avant l'ordre du mainteneur)
+
+*Carnet tenu au fil du projet. Les manuels ne seront **fabriqués** que lorsque le mainteneur le
+demandera, une fois toutes les mises à jour intégrées. Décisions du 21/12/2026.*
+
+## Les trois manuels prévus
+1. **Guide du membre simple** : se connecter, Ma page, photo d'identité, cotisations et reçus,
+   mes demandes, mes événements et autorisations, notifications, paramètres, sécurité de base.
+2. **Guide des bureaux** (paroisse, circuit, région, national) : membres de son périmètre,
+   vérifier un membre, cotisations, courrier, mutations et signalements, listes et statistiques,
+   bureaux et droits.
+3. **Manuel ultime du mainteneur** :
+   - **défendre la conception du site** : problèmes de l'Église que le site résout (ci-dessous),
+     choix faits et pourquoi (sécurité, APDP, périmètres, deux clés…) ;
+   - **maintenir le site** (installation, mises à jour, tâches quotidiennes, sauvegardes,
+     restauration, hébergeur réel) ;
+   - **le sécuriser** (reprendre le guide 17, contrôles mensuels, fiche incident) ;
+   - **insérer les guides mis à jour au fil du temps** (procédure pour refaire les PDF et les
+     publier).
+
+## Forme décidée
+- **PDF pour téléphone** (pages étroites, gros caractères, partage WhatsApp) **et PDF A4
+  imprimable** (livret pour paroisses et séminaires).
+- Illustrations : **personnages dessinés** qui guident le lecteur (le membre, le secrétaire, le
+  trésorier, le chef de bureau…), plus captures d'écran du site annotées.
+
+## Problèmes de l'Église sans le site (paroles du mainteneur, 21/12/2026)
+- Méconnaissance des membres de l'Armée du Salut.
+- Impossibilité de dresser une quelconque **statistique** sur le Mouvement, ni au niveau
+  paroissial, circuit (section), régional ou national.
+- Des personnes **non consacrées** peuvent facilement s'immiscer ou s'infiltrer à un niveau
+  donné.
+- Impossibilité de **suivre le parcours** des membres.
+- Lors des **événements**, des membres non sélectionnés peuvent s'infiltrer dans le protocole
+  mis en place.
+- Difficulté de **répartir les membres** pour un événement, faute de connaître leur âge ou leur
+  grade (exemple : placer quelqu'un de très jeune au parking).
+- Des membres **sans paroisse fixe**, ce qui leur permet de commettre certains actes.
+- **Pas de matricule** ni d'outil pour identifier un membre : chacun peut inventer de fausses
+  informations.
+- **Cotisations mal suivies.**
+- *(Liste à compléter par le mainteneur avant le déploiement.)*
+
+## Réponses du site à ces problèmes (à développer dans le manuel)
+| Problème | Réponse du site |
+|---|---|
+| Membres inconnus, fausses informations | Enregistrement par le Bureau national seulement, **matricule unique** définitif, fiche d'identification avec QR vérifiable, photo validée par le BN. |
+| Infiltration à un niveau donné | Droits par **mandat** (fonction + unité + dates), gardien des périmètres, deux clés, journal infalsifiable. |
+| Infiltration aux événements | Convocations nominatives, **autorisation PDF avec QR** et code court vérifiables publiquement (valable / non valable). |
+| Répartition aux événements | Blocs (bureau d'organisation, sections, participants) avec âge et grade connus ; listes filtrées par âge, grade, unité. |
+| Pas de statistiques | Listes et statistiques en temps réel à chaque niveau, chaque chiffre ouvre la liste exacte. |
+| Parcours inconnu | Historique : mutations, statuts, grades, mandats, sanctions. |
+| Sans paroisse fixe | Paroisse actuelle obligatoire dès l'inscription, mutations validées par le BN. |
+| Vérifier une personne | « Vérifier un membre » (Chef et Secrétaire), page publique d'authentification des documents. |
+| Cotisations | Saisie paroisse → validation circuit, mobile money, reçus et quittances, reversements mensuels contrôlés. |
+
+## Questions à poser au mainteneur plus tard
+- Chiffres approximatifs (nombre de membres, paroisses, régions) pour illustrer.
+- Exemples réels (anonymisés) d'infiltration ou de problèmes de cotisations.
+- Qui présentera le site, devant quelle instance, et combien de temps.

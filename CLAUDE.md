@@ -221,6 +221,7 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
   priorité). Site d'essai : `DJANGO_SITE_DEMO=True` (bandeau + `peupler_demo`, données FICTIVES).
 - Sauvegarde complète chiffrée (code en git bundle, dumpdata + pg_dump, fichiers privés, .env ; gpg
   AES-256) : `deploiement/alwaysdata/sauvegarder.sh` ; restauration : `docs/guide-maintenance.md` § 20.
+- Manuels à venir (membre, bureaux, manuel ultime du mainteneur ; PDF téléphone + A4, personnages dessinés) : NE PAS les fabriquer avant l'ordre du mainteneur ; tenir à jour `docs/manuels/notes-pour-les-manuels.md` à chaque lot.
 - Récapitulatif de tout le projet : `docs/recapitulatif-du-projet.md` (+ PDF), à tenir à jour.
 - PDF des documents : `node outils/documents-pdf/fabriquer.mjs` (guide de maintenance § 29), à refaire après chaque modification d'un document qui a un PDF.
 - Vrai serveur (17/12/2026, ne pas régler selon l'offre gratuite) : `deploiement/serveur/` (gunicorn
