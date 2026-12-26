@@ -62,6 +62,7 @@ demandera, une fois toutes les mises à jour intégrées. Décisions du 21/12/20
 | Savoir qui est un membre | Fiche complète selon les droits : matricule, paroisse actuelle, grade, statut, catégorie, mandats, parcours, photo validée. |
 | Sanctions sans trace, contournées en changeant de paroisse | Seul le BNC inscrit une sanction sur le site (deux clés), avec motif, dates de début et de fin ; le statut « Sanctionné » ou « Exclu » suit le membre partout (fiche, vérification, événements, mandats) ; fin automatique à la date prévue, levée possible mais jamais d'effacement ; tout est au journal. |
 | Mutations sans procédure, membres introuvables | Demande par la paroisse d'arrivée → avis du circuit et de la région de départ → décision du BN ; suivi étape par étape (« Mes demandes ») ; paroisse actuelle et historique des affectations sur la fiche ; impossible de « disparaître » d'une paroisse sans décision. |
+| Territoire mal connu | Territoire 2027 sur le site : 16 régions (Bénin et territoire Ifesowopo du Nigeria), 113 circuits, 388 paroisses, chacune avec ses membres et ses statistiques ; unités fermées ou rouvertes, jamais effacées, codes de région jamais réattribués. |
 | Cotisations | Saisie paroisse → validation circuit, mobile money, reçus et quittances, reversements mensuels contrôlés. |
 
 ## Questions à poser au mainteneur plus tard

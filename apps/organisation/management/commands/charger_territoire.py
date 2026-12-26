@@ -11,7 +11,7 @@ from django.db import transaction
 
 from apps.organisation.models import Circuit, Paroisse, Region
 
-FICHIER_PAR_DEFAUT = Path(__file__).resolve().parents[2] / "data" / "territoire_provisoire.json"
+FICHIER_PAR_DEFAUT = Path(__file__).resolve().parents[2] / "data" / "territoire_2027.json"
 
 
 class Command(BaseCommand):

@@ -1,0 +1,1054 @@
+{
+  "source": "Répertoire des paroisses 2027 (reçu le 26/12/2026), sans le Togo ni la Côte d'Ivoire-Gabon ; voir docs/donnees/regions-circuits-paroisses.md",
+  "regions": [
+    {
+      "code": "01",
+      "nom": "PORTO-NOVO",
+      "circuits": [
+        {
+          "nom": "DAVO",
+          "paroisses": [
+            "Paroisse Saint Michel de TOKPOTA DAVO",
+            "Paroisse Saint Gabriel Jawu de DOWA-GBAGO",
+            "Paroisse Saint Daniel de OUANDO",
+            "Paroisse Espérance de DJLADO"
+          ]
+        },
+        {
+          "nom": "KOUTONGBE",
+          "paroisses": [
+            "Paroisse Jéhovah Nissi de KOUTONGBE",
+            "Paroisse Sainte Dorcas 1 de KOUTONGBE CEG",
+            "Paroisse Jéhovah Adonaï de DONOUKIN"
+          ]
+        },
+        {
+          "nom": "DJAVI ZEBE",
+          "paroisses": [
+            "Paroisse El Shaddaï de DJAVI ZEBE",
+            "Paroisse de DJAVI DONDO",
+            "Paroisse Saint Uriel de ADJINAN TOKPA"
+          ]
+        },
+        {
+          "nom": "LINDJA DANGBO",
+          "paroisses": [
+            "Paroisse Ogo Oluwa Kitan de LINDJA-DANGBO",
+            "Paroisse Saint Moïse de GBANGNITO CENTRE",
+            "Paroisse Jérusalem de SEME TCHAKOU"
+          ]
+        },
+        {
+          "nom": "ALLADAKO",
+          "paroisses": [
+            "Paroisse de DJAVI-ALLADAKO 1",
+            "Paroisse Sainte Trinité de DJAVI-DOTOGODO",
+            "Paroisse El Béthel ALLADAKO 3"
+          ]
+        },
+        {
+          "nom": "AGLOGBE",
+          "paroisses": [
+            "Paroisse de AGLOGBE IMONTCHE",
+            "Paroisse Lumière du Christ de WEKE-KOULETO",
+            "Paroisse Mont de délivrance de AGLOGBE AVLANKANME"
+          ]
+        },
+        {
+          "nom": "HONVIE",
+          "paroisses": [
+            "Paroisse Béthel de DOSSOUVIE",
+            "Paroisse Ife Oluwa de KPOVIE GBADA 1",
+            "Paroisse Ireti mbe de KPADOVIE",
+            "Paroisse Saint Michel de KPOVIE GBADA 2"
+          ]
+        },
+        {
+          "nom": "ADJARRA SOTA",
+          "paroisses": [
+            "Paroisse Béthel de ADJARA-SOTA",
+            "Paroisse Nouvelle Jérusalem de ANAGBO",
+            "Paroisse Ogo Sioni"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "02",
+      "nom": "COTONOU",
+      "circuits": [
+        {
+          "nom": "AVOTROU",
+          "paroisses": [
+            "Paroisse Nouvelle Jérusalem de AVOTROU",
+            "Paroisse Béthel de TCHAHOUNKPAME",
+            "Paroisse Volonté Divine de SANS FIL",
+            "Paroisse Saint Moïse Oke Igbala de AVOTROU AYIMLONFIDE",
+            "Paroisse Grâce Divine de AVOTROU AYIMLONFIDE"
+          ]
+        },
+        {
+          "nom": "ZOGBO",
+          "paroisses": [
+            "Paroisse Montagne de l'Eternel de ZOGBO CENTRE",
+            "Paroisse de ZOGBOHOUE TOTO",
+            "Paroisse Oke Ayo Koseunti de MENONTIN",
+            "Paroisse Itanlehin Jesu de MENONTIN TOTO"
+          ]
+        },
+        {
+          "nom": "JERICHO",
+          "paroisses": [
+            "Paroisse de JERICHO",
+            "Paroisse de AHOUANSORI-AGUE N° 1",
+            "Paroisse Saints Pierre et Paul de GBEDJROMEDE",
+            "Paroisse Mont Sion d'AHOUANSORI-AGUE"
+          ]
+        },
+        {
+          "nom": "BEL'AIR",
+          "paroisses": [
+            "Paroisse AKPAKPA BEL'AIR DEDOKPO",
+            "Paroisse Sainte Trinité de AYELAWADJE",
+            "Paroisse Bon Samaritain de ADOGLETA"
+          ]
+        },
+        {
+          "nom": "YENAWA",
+          "paroisses": [
+            "Paroisse Jehovah Shammah de YENAWA",
+            "Paroisse Jesugo de AGBODJEDOTOTO",
+            "Paroisse Nouvelle Jérusalem OIM de KPONDEHOU II"
+          ]
+        },
+        {
+          "nom": "HOUEYIHO",
+          "paroisses": [
+            "Paroisse Saint Michel de HOUEYIHO II",
+            "Paroisse Nouvelle Jérusalem de FIDJROSSE KPOTA"
+          ]
+        },
+        {
+          "nom": "HINDE",
+          "paroisses": [
+            "Paroisse Jordanie de HINDE",
+            "Paroisse Nouvelle Jérusalem de DJIDJE 2",
+            "Paroisse Bethlehem de JESSOUKO LADJI",
+            "Paroisse Jesu Degbe Rehoboth de AHOUANSORI LADJI"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "03",
+      "nom": "HOULENOU A",
+      "circuits": [
+        {
+          "nom": "EKPE",
+          "paroisses": [
+            "Paroisse Saint Emmanuel d'EKPE",
+            "Paroisse Sainte Trinité d'EKPE-CEG",
+            "Paroisse Ebenezer d'EKPE HOUESSI",
+            "Paroisse Ireti Ogo Oluwa d'EKPE AGANMADIN"
+          ]
+        },
+        {
+          "nom": "TCHONVI",
+          "paroisses": [
+            "Paroisse Bethlehem de TCHONVI",
+            "Paroisse Lumière Divine de GBAKPODJI",
+            "Paroisse Jesujlo de TCHONVI",
+            "Paroisse Jéhovah Shalom de TCHONVI AGBOLOGOUN"
+          ]
+        },
+        {
+          "nom": "DJEFFA GLEGBONOU",
+          "paroisses": [
+            "Paroisse Oso Whlengan ton de DJEFFA GLEGBONOU",
+            "Paroisse Ibukun Orisun Iye de DJEFFA GLEGBONOU DANDJI",
+            "Paroisse Saint Pierre de DJEFFA DJEKPE",
+            "Paroisse Jah Rapha de DJEFFA GLEGBONOU"
+          ]
+        },
+        {
+          "nom": "DJEFFA HOUEDOME",
+          "paroisses": [
+            "Paroisse Saint Mathieu de DJEFFA - HOUEDOME",
+            "Paroisse Saint Moïse de DJEFFA PLAGE",
+            "Paroisse de DJEFFA GBAGO",
+            "Paroisse Holy Maïkel Orisun Ibukun de DJEFFA-GUEME DAHO"
+          ]
+        },
+        {
+          "nom": "PODJI JERUSALEM",
+          "paroisses": [
+            "Paroisse Jérusalem de SEME PODJI",
+            "Paroisse Saint Michel de SEME AGONGO",
+            "Paroisse Bethlehem de PODJI II LE GRIOT"
+          ]
+        },
+        {
+          "nom": "PK 10 IGBALA OWURO",
+          "paroisses": [
+            "Paroisse Igbala Owuro de PK 10",
+            "Paroisse de SEKANDJI",
+            "Paroisse Oluwa s'Ogo Kenani de HOUNSA GBAME"
+          ]
+        },
+        {
+          "nom": "AGBLANGANDAN",
+          "paroisses": [
+            "Paroisse Agbara Metalokan de KPAKPAKANME I",
+            "Paroisse OKE ANU de KPAKPAKANME II",
+            "Paroisse Nouvelle Jérusalem de DAVATIN"
+          ]
+        },
+        {
+          "nom": "PODJI AGUE",
+          "paroisses": [
+            "Paroisse Saint Michel de PODJI-AGUE",
+            "Paroisse Jesu ni Ayomi de OKOUN SEME",
+            "Paroisse Massavo de PODJI-GBATO"
+          ]
+        },
+        {
+          "nom": "PK 10 MARINA",
+          "paroisses": [
+            "Paroisse Saint Elie Imole Ayo de PK 10",
+            "Paroisse Igbala Jesu de FIFAKOMEY PK 11",
+            "Paroisse Mount of Miracles parish d'EKPE HOUTA"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "04",
+      "nom": "HOULENOU B",
+      "circuits": [
+        {
+          "nom": "KETONOU",
+          "paroisses": [
+            "Paroisse de KETONOU CENTRE",
+            "Paroisse Saint Salomon de DJEHO",
+            "Paroisse Jesuganho de KETONOU VEDO"
+          ]
+        },
+        {
+          "nom": "TORRI AGONSA",
+          "paroisses": [
+            "Paroisse de TORRI AGONSA",
+            "Paroisse Jéhovah Shalom de GOHO",
+            "Paroisse Ori Oke Jahu d'AWANOU"
+          ]
+        },
+        {
+          "nom": "GBOKPA",
+          "paroisses": [
+            "Paroisse Saint Paul de GBOKPA",
+            "Paroisse Hefzibah de GBOKPA TOHOME",
+            "Paroisse Mont des Oliviers de GBEHONME",
+            "Paroisse Jéhovah Shalom de KETOME"
+          ]
+        },
+        {
+          "nom": "GBEHONME",
+          "paroisses": [
+            "Paroisse Saint Job Ebenezer de GBEHONME",
+            "Paroisse \"work and pray\" de GBEHONME GBAGO",
+            "Paroisse Ilè Iyanu de DJEREGBE GBEFLOME",
+            "Paroisse Mont de Délivrance de DJEREGBE ATCHAME"
+          ]
+        },
+        {
+          "nom": "AHLOME",
+          "paroisses": [
+            "Paroisse Jérusalem de AHLOME",
+            "Paroisse Sainte Daïna de WEKE JESUKOME",
+            "Paroisse Ogo Oluwa kii tan de KETOME",
+            "Paroisse Ore Ofe Donantin de KESSE",
+            "Paroisse Saint Raphaël de Tohouëé"
+          ]
+        },
+        {
+          "nom": "HOVIDOKPO",
+          "paroisses": [
+            "Paroisse Ori Oke de HOVIDOKPO 1",
+            "Paroisse Dona Okluno ton de OWODE 1",
+            "Paroisse Sainte Victorine de HOVIDOKPO 2"
+          ]
+        },
+        {
+          "nom": "KRAKE TOHOME",
+          "paroisses": [
+            "Paroisse Saint Michel de KRAKE TOHOME",
+            "Paroisse Oke Isegun de KRAKE AGUE",
+            "Paroisse de KRAKE PLAGE GUEVEDJI",
+            "Paroisse de Oke Olifi de KRAKE ADOUGBE"
+          ]
+        },
+        {
+          "nom": "KRAKE PLAGE",
+          "paroisses": [
+            "Paroisse Jérusalem de KRAKE-PLAGE",
+            "Paroisse Jesudegbe de KRAKE GOUDOUME",
+            "Paroisse Olorun Tobi de KRAKE JESUDJRO"
+          ]
+        },
+        {
+          "nom": "AGUEGUE ZOUNGAME",
+          "paroisses": [
+            "Paroisse Jérusalem d'AGUEGUE ZOUNGAME CENTRE",
+            "Paroisse El Bethel d'AGUEGUE SOHEKOME",
+            "Paroisse El Shaddaï Jesujro d'AGUEGUE"
+          ]
+        },
+        {
+          "nom": "AGUEGUE HOUEDOME",
+          "paroisses": [
+            "Paroisse Ifé Kristi de AGUEGUE HOUEDOME",
+            "Paroisse de AVAGBODJI DJEKPE",
+            "Paroisse Ojo Ibukun d'AGUEGUE SOKOMEY",
+            "Paroisse Alleluia Jesu degbe Saint Michel d'AGUEGUE SOMAYI"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "05",
+      "nom": "AKPRO-MISSERETE",
+      "circuits": [
+        {
+          "nom": "GBOKOUTOU",
+          "paroisses": [
+            "Paroisse de GBOKOUTOU",
+            "Paroisse de SEDJE GBAKPO",
+            "Paroisse de Saint Antoine d'AMOULOKO TANME"
+          ]
+        },
+        {
+          "nom": "AKISATAN",
+          "paroisses": [
+            "Paroisse de AKISATAN",
+            "Paroisse de KPANOUKPADE AGA",
+            "Paroisse Sainte Catherine de HOUEZOUNME KPEVI"
+          ]
+        },
+        {
+          "nom": "HOUNLI",
+          "paroisses": [
+            "Paroisse Oluwa Seun Saint Daniel de HOUNLI N° 1",
+            "Paroisse de TCHOUKOU-KPEVI Oluwa Tobi Centre",
+            "Paroisse Ore Ofe Jesu de DOKO",
+            "Paroisse Saint Emmanuel de ZOUNDJI MISSERETE",
+            "Paroisse Oluwatedo de Gomè Sota"
+          ]
+        },
+        {
+          "nom": "KATAGON-HOUEGBE",
+          "paroisses": [
+            "Paroisse Olorun Sogo de KATAGON HOUEGBE",
+            "Paroisse Jéhovah Jiré de KATAGON CEG",
+            "Paroisse Saint Michel Oluwa Sheun d'AMOULOKO"
+          ]
+        },
+        {
+          "nom": "VAKON",
+          "paroisses": [
+            "Paroisse Aso jé Jesu de VAKON- HLADJEDO",
+            "Paroisse Oluwatunse de DANTO",
+            "Paroisse Bewulah de SOHOME",
+            "Paroisse Oju Oluwa de VAKON ADANHOU",
+            "Paroisse Oke Sioni de VAKON SEKANME"
+          ]
+        },
+        {
+          "nom": "GANMI",
+          "paroisses": [
+            "Paroisse Saint Michel de GANMI",
+            "Paroisse Bethlehem de DANME",
+            "Paroisse Ibukun Orisun Iye de AKPAKANME",
+            "Paroisse Saint Michel de GBEDJI AGBODJRO",
+            "Paroisse Oba Iyanu Saint Gabriel de KPOGON"
+          ]
+        },
+        {
+          "nom": "DANME LOKONON",
+          "paroisses": [
+            "Paroisse Olorun Ayo de DANME-LOKONON",
+            "Paroisse Alleluya Jesu Jète de ABOGO",
+            "Paroisse Oke Zioni d'ABOGO CENTRE",
+            "Paroisse Cité de Paix de ABOGO HLIHOUE"
+          ]
+        },
+        {
+          "nom": "KATAGON-ZOUNGBOME",
+          "paroisses": [
+            "Paroisse de KATAGON-ZOUNGBOME",
+            "Paroisse Oke Imole Jerusalem de KOUDJANADA",
+            "Paroisse Ogo Oluwa de KOUDJANNADA 2",
+            "Paroisse Terre Promise « Ayigba Kpagbe » ton d'AKPADJLAKANME"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "06",
+      "nom": "WEME DANGBO",
+      "circuits": [
+        {
+          "nom": "KESSOUNOU",
+          "paroisses": [
+            "Paroisse de KESSOUNOU",
+            "Paroisse Oluwatunse de HETIN",
+            "Paroisse de HETIN GLAHOUNSA",
+            "Paroisse SAINT GABRIEL DE KODONOU"
+          ]
+        },
+        {
+          "nom": "HETIN",
+          "paroisses": [
+            "Paroisse de HETIN DAHO",
+            "Paroisse de HETIN FOLIVI",
+            "Paroisse de HETIN DJEKINKINDJI"
+          ]
+        },
+        {
+          "nom": "GBEKO",
+          "paroisses": [
+            "Paroisse de GBEKO N°1",
+            "Paroisse Jérusalem de GBEKO N°2",
+            "Paroisse de DEWEME KPEVI"
+          ]
+        },
+        {
+          "nom": "AGBONOU",
+          "paroisses": [
+            "Paroisse de AGBONOU",
+            "Paroisse de DEWEME DAHO",
+            "Paroisse de AGONGUE"
+          ]
+        },
+        {
+          "nom": "DANGBO",
+          "paroisses": [
+            "Paroisse de DANGBO CENTRE",
+            "Paroisse Dodonou de DANGBO HONME",
+            "Paroisse Oke Zioni Ayo de TOVE DANGBO",
+            "Paroisse Ijadopin de GBODO"
+          ]
+        },
+        {
+          "nom": "MITRO",
+          "paroisses": [
+            "Paroisse de MITRO CENTRE",
+            "Paroisse IJADOPIN de MITRO",
+            "Paroisse Jesutin de MITRO",
+            "Paroisse Oluwafemi de MITRO AGBOKOU"
+          ]
+        },
+        {
+          "nom": "HOZIN",
+          "paroisses": [
+            "Paroisse de AKPAME CENTRE",
+            "Paroisse El Béthel de AKPAME II",
+            "Paroisse Keffa de DJIGBE-CEG",
+            "Paroisse Iyanu Oluwa de DJIGBE CENTRE"
+          ]
+        },
+        {
+          "nom": "ZOUNGUE",
+          "paroisses": [
+            "Paroisse de ZOUNGUE DANGBO",
+            "Paroisse Jawu de SAÏ LAGARE CENTRE",
+            "Paroisse Nouvelle Jérusalem de FINGNIKANME ZOUNDJI"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "07",
+      "nom": "WEME ADJOHOUN",
+      "circuits": [
+        {
+          "nom": "ADJOHOUN",
+          "paroisses": [
+            "Paroisse Oke Ibukun d'ADJOHOUN",
+            "Paroisse Ife Kristi d'ADJOHOUN",
+            "Paroisse Saint Benoît d'ADJOHOUN"
+          ]
+        },
+        {
+          "nom": "AKPADANOU",
+          "paroisses": [
+            "Paroisse Oke Igbala de SEKODJI",
+            "Paroisse de HOUEDO",
+            "Paroisse Saint Raphaël de LOLOEKPA",
+            "Paroisse de DEKANME"
+          ]
+        },
+        {
+          "nom": "ATCHONSA",
+          "paroisses": [
+            "Paroisse Nouvelle Jérusalem d'ATCHONSA",
+            "Paroisse de GBOA",
+            "Paroisse de AFANME",
+            "Paroisse d'AGBOMAHAN"
+          ]
+        },
+        {
+          "nom": "BONOU",
+          "paroisses": [
+            "Paroisse de BONOU SEKANME",
+            "Paroisse de AHOUANZONME",
+            "Paroisse Jesu degbe d'AHOUANZONME YEGOME",
+            "Paroisse de SOTINKANME"
+          ]
+        },
+        {
+          "nom": "GANGBAN",
+          "paroisses": [
+            "Paroisse de GANGBAN CENTRE",
+            "Paroisse de TOGBOTA",
+            "Paroisse Imole Ayo de DANNOU",
+            "Paroisse Jéhovah Jire de GANGBAN II"
+          ]
+        },
+        {
+          "nom": "GBADA",
+          "paroisses": [
+            "Paroisse de GBADA CENTRE",
+            "Paroisse de GBADA GBEFADJI",
+            "Paroisse de GBADA AZOZIN",
+            "Paroisse de GBEKANDJI CENTRE"
+          ]
+        },
+        {
+          "nom": "KODE",
+          "paroisses": [
+            "Paroisse Bethlehem de KODE",
+            "Paroisse de HLANKPA",
+            "Paroisse Bethlehem de KODE AGUE",
+            "Paroisse HWLENGANHUN GODO TON"
+          ]
+        },
+        {
+          "nom": "SAHORO",
+          "paroisses": [
+            "Paroisse de SAHORO I",
+            "Paroisse de SAHORO II",
+            "Paroisse Adjide Kristi d'ADJOHOUN KOUHOUE"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "08",
+      "nom": "PLATEAU I",
+      "circuits": [
+        {
+          "nom": "SAKETE",
+          "paroisses": [
+            "Paroisse Oke Igbala de SAKETE",
+            "Paroisse de SEDJE IGBO AKPA",
+            "Paroisse Ogo Sioni de ZIMON",
+            "Paroisse de ILAKO"
+          ]
+        },
+        {
+          "nom": "ITAGBOKOU",
+          "paroisses": [
+            "Paroisse de ITAGBOKOU",
+            "Paroisse de ILLASSO",
+            "Paroisse Iyanu Tchele de IGBOZOUNMO"
+          ]
+        },
+        {
+          "nom": "AYITA",
+          "paroisses": [
+            "Paroisse de AYITA N° 1",
+            "Paroisse de GBAGLA ALIGO",
+            "Paroisse Jéhovah Nissi de AYITA 2"
+          ]
+        },
+        {
+          "nom": "AKPATATAN",
+          "paroisses": [
+            "Paroisse de GBAGLA YOVOGBEDJI",
+            "Paroisse de AKPATATAN N° 1 YENAWA",
+            "Paroisse de AKPATATAN II"
+          ]
+        },
+        {
+          "nom": "GBOUGBOUTA",
+          "paroisses": [
+            "Paroisse de GBOUGBOUTA N° 1",
+            "Paroisse Ogba Iyanu de GBOUGBOUTA",
+            "Paroisse de ADJOHOUN KODE"
+          ]
+        },
+        {
+          "nom": "YOKO",
+          "paroisses": [
+            "Paroisse de SANRIN-KPINLE",
+            "Paroisse Saint Raphaël de YOKO CENTRE",
+            "Paroisse Jérusalem Mont des Olivers de IGBO AKPA 2"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "09",
+      "nom": "PLATEAU II",
+      "circuits": [
+        {
+          "nom": "IKPINLE",
+          "paroisses": [
+            "Paroisse Oke Awola de IKPINLE CENTRE",
+            "Paroisse Agbayanu de IKPINLE 2",
+            "Paroisse Ile Anu de MANKPOHOU",
+            "Paroisse Itè Anu « Vie Neuve » de IKPINLE SEKANME"
+          ]
+        },
+        {
+          "nom": "IGBO ABIYE",
+          "paroisses": [
+            "Paroisse de IGBO ABIYE",
+            "Paroisse de IGBA WRETA CENTRE",
+            "Paroisse Oke Ayo de IWERE",
+            "Paroisse Ogo Oluwa de IGBA II",
+            "Paroisse Ile Anu de ATTAN ONIBEJI"
+          ]
+        },
+        {
+          "nom": "TATONNONKON 1",
+          "paroisses": [
+            "Paroisse de KPEDEKPO",
+            "Paroisse Kajola Oke Iye de ITCHAGNI",
+            "Paroisse de HOUEDAME"
+          ]
+        },
+        {
+          "nom": "TATONNONKON 2",
+          "paroisses": [
+            "Paroisse de AGBONA JESUKON",
+            "Paroisse de TATONOUKON YENAWA",
+            "Paroisse de TATONOUKON"
+          ]
+        },
+        {
+          "nom": "OKE AWO",
+          "paroisses": [
+            "Paroisse Olorun S'ogo de OKE AWO",
+            "Paroisse de ITA AKADI",
+            "Paroisse Oluwa Satunse de IGBOHOUNLA"
+          ]
+        },
+        {
+          "nom": "ADJA OUERE",
+          "paroisses": [
+            "Paroisse Oke Oluwa sheyi d'ADJA OUERE CENTRE",
+            "Paroisse Olorun Sogo d'IGOÏSSI",
+            "Paroisse Oke Odan d'ADJA OUERE 2",
+            "Paroisse Gorah de POBE 3"
+          ]
+        },
+        {
+          "nom": "OBEKE OUERE",
+          "paroisses": [
+            "Paroisse Oke Ayo de OBEKE OUERE",
+            "Paroisse de GBAHOUETE KPOTA",
+            "Paroisse Oke Oluwa Seyi d'AFFESSEDA"
+          ]
+        },
+        {
+          "nom": "OKO AKARE",
+          "paroisses": [
+            "Paroisse Orisun Iye de KOKOROKEHUN",
+            "Paroisse ADEROMOU",
+            "Paroisse Ogo Emi d'ITA FATOLOU",
+            "Paroisse Ileri Oluwa se de MASSIHO"
+          ]
+        },
+        {
+          "nom": "POBE",
+          "paroisses": [
+            "Paroisse Orisun Iye de ISSALE IBERE",
+            "Paroisse Akpata Igbala de POBE CENTRE",
+            "Paroisse Osupa Loga Irawo d'OKEITA",
+            "Paroisse Fogo Olorun Han de OSSOUMOU 2"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "10",
+      "nom": "IFANGNI",
+      "circuits": [
+        {
+          "nom": "BANIGBE LOKOSSA",
+          "paroisses": [
+            "Paroisse Oluwa Tunshe de BANIGBE LOKOSSA",
+            "Paroisse de BANIGBE AYIDJEDO",
+            "Paroisse Miracle de Dieu de BANIGBE BODE"
+          ]
+        },
+        {
+          "nom": "BANIGBE ALIGO",
+          "paroisses": [
+            "Paroisse de BANIGBE ALIGO",
+            "Paroisse d'AYETEDJOU",
+            "Paroisse Saint Jacob de BANIGBE MOSSAFEDJO"
+          ]
+        },
+        {
+          "nom": "HEGO",
+          "paroisses": [
+            "Paroisse Saint Mathieu de HEGO ALIGO",
+            "Paroisse Ase Ajinde Kristi de DOOKE HANZOUNME",
+            "Paroisse Behulah Nouvelle Jérusalem de HEGO GBEMAHOUEFIDE"
+          ]
+        },
+        {
+          "nom": "ODAN",
+          "paroisses": [
+            "Paroisse Saint Vincent de ODAN",
+            "Paroisse de DJEGOU ANAGO",
+            "Paroisse Ore Ofè Eri Iyanu Itakpako de Banigbé"
+          ]
+        },
+        {
+          "nom": "KOKOUMOLOU",
+          "paroisses": [
+            "Paroisse El Béthel de ZOUNGODO CENTRE",
+            "Paroisse Jehovah Shalom de KO DOGBA",
+            "Paroisse KO DOGBA AKPAKANME"
+          ]
+        },
+        {
+          "nom": "LAGBE",
+          "paroisses": [
+            "Paroisse de GBOZOUNME KOUYE",
+            "Paroisse Olorun Sogo de ZIAN",
+            "Paroisse Oke Ayo de BAJA",
+            "Paroisse de ISSOKOU SEDJE",
+            "Paroisse Orisun Iyanu d'IFANGNI"
+          ]
+        },
+        {
+          "nom": "DIABATA",
+          "paroisses": [
+            "Paroisse Ifèlodu de DIABATA",
+            "Paroisse B'Oluwa t'ifè de OGOSHA",
+            "Paroisse Saint Raphaël de IDIROKO"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "11",
+      "nom": "AVRANKOU",
+      "circuits": [
+        {
+          "nom": "ATCHOUKPA HOUINDODJI",
+          "paroisses": [
+            "Paroisse d'ATCHOUKPA-HOUINDODJI",
+            "Paroisse Taloto Olorun d'ATCHOUKPA ZOUNGO",
+            "Paroisse Jawu Ojomion d'ATCHOUKPA",
+            "Paroisse Saint Moïse de TANZOUN"
+          ]
+        },
+        {
+          "nom": "HOUNDOME",
+          "paroisses": [
+            "Paroisse de HOUNDOME",
+            "Paroisse Jesujlo d'AVRANKOU LATCHE",
+            "Paroisse Ore Ofè de AVRANKOU LATCHE"
+          ]
+        },
+        {
+          "nom": "AFFANDJI TANME",
+          "paroisses": [
+            "Paroisse Massavo de SEDJE AHOVO",
+            "Paroisse Saint Uriel d'AFFANDJI TANME A",
+            "Paroisse Jesukpo de GBETCHOU ALIGANME",
+            "Paroisse Ibukun Orisun Iye d'AFFANDJ-TANME B"
+          ]
+        },
+        {
+          "nom": "AHOVO AGBOMASSE",
+          "paroisses": [
+            "Paroisse Jehovah Jireh d'AHOVO AGBOMASSE",
+            "Paroisse Orisun Ileri Aho Akabikahura d'AHOVO CENTRE",
+            "Paroisse Jéhovah Adonaï d'AVRANKOU SEKANME",
+            "Paroisse de DJOMON CENTRE"
+          ]
+        },
+        {
+          "nom": "ATCHOUKPA ZOUNGUE",
+          "paroisses": [
+            "Paroisse Olorun Sogo de ZOUNGUE ATCHOUKPA",
+            "Paroisse Jehovah Shalom de HOUNDOTO CENTRE",
+            "Paroisse Ogo Oluwa de MALE",
+            "Paroisse Ogo Oluwa kiitan Ps 72 de ZOUNGUE 2",
+            "Paroisse Sunwhlevu gigoton d'ATCHOUKPA HOUNDO"
+          ]
+        },
+        {
+          "nom": "AVRANKOU AGAMADIN",
+          "paroisses": [
+            "Paroisse Oluwa Mbè de AVRANKOU AGAMADIN",
+            "Paroisse Oke Igbala de DANGBODJI",
+            "Paroisse Jehovah Shalom d'Agamadin 2"
+          ]
+        },
+        {
+          "nom": "AVRANKOU GARE",
+          "paroisses": [
+            "Paroisse de AVRANKOU-GARE",
+            "Paroisse Sainte El Morija de AVRANKOU HOUEDAKOME",
+            "Paroisse de AVRANKOU AVALIGBO"
+          ]
+        },
+        {
+          "nom": "AVRANKOU GBEGO",
+          "paroisses": [
+            "Paroisse Akpata Igbala de AVRANKOU-GBEGO",
+            "Paroisse Saint Thomas de AVRANKOU AGBOMASSE",
+            "Paroisse de SEDJE SOVI",
+            "Paroisse de AVRANKOU GBEGODO"
+          ]
+        },
+        {
+          "nom": "AVRANKOU N°1",
+          "paroisses": [
+            "Paroisse de AVRANKOU N° 1 CEG",
+            "Paroisse Saint Gabriel de AVRANKOU N°1",
+            "Paroisse Hosanna de AVRANKOU ALAWA CENTRE"
+          ]
+        },
+        {
+          "nom": "HEHOUN",
+          "paroisses": [
+            "Paroisse Imole Ayo de HEHOUN",
+            "Paroisse Ifè Oluwa de DATIN",
+            "Paroisse Ori Oke Anu d'AGBOKO OUANHO"
+          ]
+        },
+        {
+          "nom": "SADO",
+          "paroisses": [
+            "Paroisse de SADO A",
+            "Paroisse de KATE",
+            "Paroisse SAINT GABRIEL DE DANTOKPA"
+          ]
+        },
+        {
+          "nom": "OUANHO",
+          "paroisses": [
+            "Paroisse Kénani de OUANHO",
+            "Paroisse Ajurara Ajobina Ajaye de OUANHO",
+            "Paroisse Ireti M'bè de OUANHO"
+          ]
+        },
+        {
+          "nom": "KOUTI",
+          "paroisses": [
+            "Paroisse de WEFFIN-GBOKOU-B",
+            "Paroisse de KOUTI KARO",
+            "Paroisse Saint Thomas de ANANKPA"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "12",
+      "nom": "ATLANTIQUE A",
+      "circuits": [
+        {
+          "nom": "SÔ-TCHANHOUE",
+          "paroisses": [
+            "Paroisse Bon Berger de SÔ-TCHANHOUE CENTRE",
+            "Paroisse Bethesda de SÔ-ZOUNKO",
+            "Paroisse Alleluia de SÔ ZOUNKO",
+            "Paroisse Jesu Tokpa de SÔ-TCHANHOUE"
+          ]
+        },
+        {
+          "nom": "HOUEDOGBADJI",
+          "paroisses": [
+            "Paroisse de HOUEDOGBADJI CENTRE",
+            "Paroisse Jesu Degbe de HOUEDOGBADJI",
+            "Paroisse Jordanie-Tokpa de HOUEDOGBADJI",
+            "Paroisse Saint Jean Baptiste de HOUEDO AGUEKON"
+          ]
+        },
+        {
+          "nom": "AHOMEY",
+          "paroisses": [
+            "Paroisse Saint Raphaël d'AHOME-HOUNME CENTRE",
+            "Paroisse Imole Ayo de KINTO AGUE"
+          ]
+        },
+        {
+          "nom": "GANVIE",
+          "paroisses": [
+            "Paroisse Saint Moïse de GANVIE SOKOME CENTRE",
+            "Paroisse Massavo de GANVIE SOKOME"
+          ]
+        },
+        {
+          "nom": "ABOMEY CALAVI 1",
+          "paroisses": [
+            "Paroisse Nouvelle Jérusalem de GBODJO",
+            "Paroisse de Heza Bewulah de CALAVI AGAMADIN",
+            "Paroisse La Gloire de Dieu de MISSESSINTO"
+          ]
+        },
+        {
+          "nom": "ABOMEY CALAVI 2",
+          "paroisses": [
+            "Paroisse Saints Pierre et Paul de ABOMEY-CALAVI",
+            "Paroisse El Béthel de ABOMEY-CALAVI SEME"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "13",
+      "nom": "ATLANTIQUE B",
+      "circuits": [
+        {
+          "nom": "OUIDAH",
+          "paroisses": [
+            "Paroisse Belthissata Saint Joël de SAVI",
+            "Paroisse Gold Bègue TOVE 2 OUIDAH",
+            "Paroisse Sainte Elisée Constantine Shilo de PAHOU AGBOZOUNKPA"
+          ]
+        },
+        {
+          "nom": "GODOMEY",
+          "paroisses": [
+            "Paroisse Jéhovah Shammah de COCOCODJI",
+            "Paroisse Saint Michel de COCCODJI"
+          ]
+        },
+        {
+          "nom": "ZE-ALLADA",
+          "paroisses": [
+            "Paroisse El Bethel de ZE ADJAME",
+            "Paroisse de Jéhovah Shamah de DJIGBE SESSIVALI",
+            "Paroisse de Jéhovah Jire de SEKOU"
+          ]
+        },
+        {
+          "nom": "DAGLETA ALLADA",
+          "paroisses": [
+            "Paroisse de DAGLETA (ALLADA)",
+            "Paroisse Oke Anu Ogo Imole Kristi de TORI BOSSITO",
+            "Paroisse Dieu le veut d'AGANMALOME (KPOMASSE)"
+          ]
+        },
+        {
+          "nom": "MONO-COUFFO",
+          "paroisses": [
+            "Paroisse Saint Pierre Yénawa de ADJA DOGBO FONCOMEY",
+            "Paroisse J. K. de MAÏBOUI HOUEYOGBE"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "14",
+      "nom": "NORD",
+      "circuits": [
+        {
+          "nom": "PARAKOU 1",
+          "paroisses": [
+            "Paroisse Orisun Ayo de TITIROU (PARAKOU)",
+            "Paroisse Temple Universitaire Jéhovah Jireh de PARAKOU",
+            "Paroisse New Jerusalem de BANIKANNI (PARAKOU)"
+          ]
+        },
+        {
+          "nom": "PARAKOU 2",
+          "paroisses": [
+            "Paroisse Dieu est vivant de SAWARAROU (PARAKOU)",
+            "Paroisse Beulah de OROUGUEREROU (PARAKOU)",
+            "Paroisse Terre promise de TIBONA (PARAKOU)"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "15",
+      "nom": "CENTRE",
+      "circuits": [
+        {
+          "nom": "BOHICON",
+          "paroisses": [
+            "Paroisse \"La Voie du Salut\" de BOHICON",
+            "Paroisse Saint Michel de BANTE",
+            "Paroisse Adonaï de BOHICON"
+          ]
+        },
+        {
+          "nom": "OUINHI",
+          "paroisses": [
+            "Paroisse Imọlẹ Otito de WOKON",
+            "Paroisse Ona Ihori de MONZOUGOUDO",
+            "Paroisse Terre des Anges de AYIZE",
+            "Paroisse Christ Roi"
+          ]
+        },
+        {
+          "nom": "DASSO",
+          "paroisses": [
+            "Paroisse Ilé Ànu Oluwa Kinsu de DASSO-HOUNKPA (DASSO 1)",
+            "Paroisse Orí Òkè Eritedo de BOSSA-FANDJI (DASSO 2)",
+            "Paroisse Oluwa Seun Kenian de BOSSA DASSO 3"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "16",
+      "nom": "IFESOWOPO DU NIGERIA",
+      "circuits": [
+        {
+          "nom": "MAKOKO",
+          "paroisses": [
+            "Paroisse de Dona Okluno ton de MAKOKO",
+            "Paroisse New Jerusalem Ewakajosin de MAKOKO",
+            "Paroisse Nazareth de MAKOKO"
+          ]
+        },
+        {
+          "nom": "SAGBOKODJI",
+          "paroisses": [
+            "Paroisse Oluwatunse de BISHOPKODJI",
+            "Paroisse Oke Israeli Igbalola de SAGBOKODJI TIE GATE",
+            "Paroisse Ifelodoun Mosafejo Ilufemiloye de SAGBOKODJI",
+            "Paroisse Beulah de BISHOPKONDJI",
+            "Paroisse Igbala Oluwa de GANVIEKODJI"
+          ]
+        },
+        {
+          "nom": "OWODE AKPA",
+          "paroisses": [
+            "Paroisse St Raphaël d'ONIREKE OWODE-AKPA",
+            "Paroisse Jesuwamè Ibiye de Gbadagry",
+            "Paroisse Oke Sioni d'OKO AFO"
+          ]
+        },
+        {
+          "nom": "SOGUNRO",
+          "paroisses": [
+            "Paroisse Olawaseun de SOGOUNRO",
+            "Paroisse Bethesda II de Makoko",
+            "Paroisse New Jerusalem de SOGUNRO 2"
+          ]
+        }
+      ]
+    }
+  ]
+}

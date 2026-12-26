@@ -31,6 +31,13 @@ python manage.py charger_territoire
 La commande affiche le nombre de régions, circuits et paroisses créés. La relancer ne crée
 aucun doublon.
 
+Le territoire chargé est celui du *Répertoire des paroisses 2027* (16 régions, 113 circuits,
+388 paroisses ; fichier `apps/organisation/data/territoire_2027.json`, détail dans
+`docs/donnees/regions-circuits-paroisses.md`). Elle ajoute ce qui manque, ne supprime rien et refuse
+de donner à un code de région déjà enregistré un autre nom. Une fois de vrais membres enregistrés,
+les changements de territoire se font sur le site : ouvrir une unité, la fermer (`fermer()`) ou la
+rouvrir, jamais réattribuer un code.
+
 ## 3. Créer le compte technique (administrateur)
 
 ```bash

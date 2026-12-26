@@ -29,7 +29,7 @@ et ce qui reste à faire. Il complète le cahier des charges (le *quoi*) et le g
 
 | Étape | Contenu | État |
 |---|---|---|
-| 1 | Territoire (13 régions, 87 circuits, 427 paroisses, provisoire), comptes, connexion | Fait |
+| 1 | Territoire 2027 (16 régions, 113 circuits, 388 paroisses), comptes, connexion | Fait |
 | 2 | Fiche membre, matricule `AAAA-RRAS-NNNN`, fiche PDF officielle, photo d'identité | Fait |
 | 3 | Fonctions et mandats, installation des bureaux, gardien des périmètres, espaces bureau | Fait |
 | 4 | Enregistrement par lots (fichier Excel, tout ou rien) | Fait |
@@ -80,7 +80,7 @@ données, entretien, points ouverts).
 | Comparatif d'hébergement | `docs/hebergement/comparatif-hebergement.md` et `.pdf` |
 | Dossier APDP | `docs/apdp/dossier-apdp.md` et `.pdf` |
 | Règlement intérieur (projet) | `docs/donnees/reglement-interieur.md` |
-| Territoire provisoire | `docs/donnees/regions-circuits-paroisses.md` |
+| Territoire 2027 | `docs/donnees/regions-circuits-paroisses.md` |
 | Captures d'écran | `docs/captures/` |
 | Ce récapitulatif | `docs/recapitulatif-du-projet.md` et `.pdf` |
 | Fichier de contexte pour un assistant technique | `CLAUDE.md` (racine du projet) |
@@ -195,7 +195,7 @@ et la phrase de passe des sauvegardes.
 | Rubriques [à compléter] du dossier APDP, signature, dépôt | BNC | À faire |
 | Durées de conservation, puis effacement automatique | BNC, puis mainteneur | À valider |
 | Choix de l'hébergeur définitif et du nom de domaine `.bj` | BNC | Après les essais |
-| Territoire définitif | Église | Après le 25 décembre 2026 |
+| Vrais noms des deux circuits « Tatonnonkon » (Plateau II) | Église | À fournir |
 | Caractéristiques de la photo en tenue | BNC | À fournir |
 | Modification des coordonnées d'un membre par le bureau de sa paroisse ; alerte si le site est inaccessible | Mainteneur | Prévu |
 | Vraie mise en ligne (base neuve, `DJANGO_SITE_DEMO=False`, domaine `.bj`, e-mails) | Mainteneur | Après l'autorisation de l'APDP |

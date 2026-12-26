@@ -27,7 +27,7 @@ def _html(r):
 def ev(db, compte_technique):
     return creer_evenement(
         nom="Pèlerinage de la Nativité 2026",
-        debut=timezone.make_aware(datetime.datetime(2026, 12, 24, 8, 0)),
+        debut=timezone.make_aware(datetime.datetime(2099, 12, 24, 8, 0)),
         avec_autorisation=True,
         sessions=["Session Mère", "Session Culte"],
         par=compte_technique,
@@ -121,9 +121,9 @@ def test_taux_de_presence(monde, ev, client_technique):
 
 @pytest.fixture(autouse=True)
 def pendant_l_evenement(monkeypatch):
-    """Le contrôle se fait pendant la période de validité (24/12/2026, 10 h)."""
+    """Le contrôle se fait pendant la période de validité (24/12/2099, 10 h)."""
     import apps.evenements.views as v
 
     monkeypatch.setattr(
-        v, "maintenant", lambda: timezone.make_aware(datetime.datetime(2026, 12, 24, 10, 0))
+        v, "maintenant", lambda: timezone.make_aware(datetime.datetime(2099, 12, 24, 10, 0))
     )

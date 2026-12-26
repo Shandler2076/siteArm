@@ -19,7 +19,7 @@ def _html(r):
 def ev(db, compte_technique):
     return creer_evenement(
         nom="Pèlerinage de la Nativité 2026",
-        debut=timezone.make_aware(datetime.datetime(2026, 12, 24, 8, 0)),
+        debut=timezone.make_aware(datetime.datetime(2099, 12, 24, 8, 0)),
         lieu="Porto-Novo",
         avec_autorisation=True,
         sessions=["Session Mère", "Session Culte"],
@@ -181,7 +181,7 @@ def test_date_passee_signalee_puis_confirmee(monde, client_technique):
 
 
 def test_sections_seulement_si_option_choisie(monde, client_technique):
-    base = {"nom": "Pèlerinage", "debut_date": "2026-12-24", "debut_heure": "07:00"}
+    base = {"nom": "Pèlerinage", "debut_date": "2099-12-24", "debut_heure": "07:00"}
     client_technique.post("/evenements/nouveau/", {**base, "sessions": "Section Mer"})
     sans = Evenement.objects.get()
     assert not sans.avec_sections and not sans.sessions.exists()

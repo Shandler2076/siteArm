@@ -148,10 +148,10 @@ def test_sans_date_limite_l_envoi_reste_possible_tant_que_l_avis_est_ouvert(
 def test_date_limite_fixee_a_la_creation(db, compte_technique, monde):
     from apps.evenements.services import creer_evenement
 
-    limite = timezone.make_aware(datetime.datetime(2027, 1, 10, 18))
+    limite = timezone.make_aware(datetime.datetime(2099, 1, 10, 18))
     ev = creer_evenement(
         nom="Rassemblement",
-        debut=timezone.make_aware(datetime.datetime(2027, 1, 15, 8)),
+        debut=timezone.make_aware(datetime.datetime(2099, 1, 15, 8)),
         avec_avis_membres=True,
         nombre_membres_demandes=3,
         date_limite_avis=limite,
