@@ -91,7 +91,7 @@ Le script demande :
   refuse de démarrer si `DJANGO_PAIEMENT_SIMULE=True` sans `DJANGO_SITE_DEMO=True`).
 
 Il installe tout (environ 3 à 5 minutes) : programmes Python, réglages secrets dans un fichier
-`.env` protégé, base de données, territoire (13 régions, 87 circuits, 427 paroisses). Il se termine
+`.env` protégé, base de données, territoire (16 régions, 113 circuits, 388 paroisses). Il se termine
 par « Installation terminée ».
 
 ## 7. Créer le site dans l'administration
@@ -187,6 +187,10 @@ votre ordinateur avec la commande `scp` affichée à la fin, puis sur la clé US
 restauration, se trouve dans le guide de maintenance (§ 20).
 
 ## 12 bis. Recréer les données fictives (après une nouvelle version)
+
+Quand une nouvelle version **change le territoire** (par exemple le répertoire 2027 : 16 régions au
+lieu de 13), le site d'essai garde l'ancien territoire tant qu'on ne le remet pas à zéro avec la
+commande ci-dessous : `charger_territoire` seul refuse de renommer une région déjà enregistrée.
 
 Quand une nouvelle version ajoute des informations aux membres (par exemple les **grades**), on
 recrée les membres fictifs pour les essayer. Dans la console, après `mettre_a_jour.sh` :
