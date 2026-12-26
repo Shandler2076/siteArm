@@ -30,7 +30,7 @@ def _html(r):
 def ev(db, compte_technique):
     return creer_evenement(
         nom="Pèlerinage de la Nativité 2026",
-        debut=timezone.make_aware(datetime.datetime(2026, 12, 24, 8, 0)),
+        debut=timezone.make_aware(datetime.datetime(2099, 12, 24, 8, 0)),
         lieu="Porto-Novo",
         avec_autorisation=True,
         sessions=["Session Culte"],
@@ -58,7 +58,7 @@ def test_autorisation_pdf_contenu(monde, conv):
     assert "Capitaine Test ADJOVI" in texte and monde["m1"].matricule in texte
     # 20/11/2026 : la qualité en grand, plus « Est autorisé(e) à… ».
     assert "MEMBRE TRAVAILLEUR" in texte and "Session Culte" in texte
-    assert "Pèlerinage de la Nativité 2026" in texte and "24/12/2026" in texte
+    assert "Pèlerinage de la Nativité 2026" in texte and "24/12/2099" in texte
     # Décision du 19/11/2026 : logo en filigrane et « AUTORISÉ » en grand, en bleu.
     assert "AUTORISÉ" in texte
 
@@ -151,11 +151,11 @@ def test_demo_evenements(territoire, settings):
 
 @pytest.fixture(autouse=True)
 def pendant_l_evenement(monkeypatch):
-    """Le contrôle se fait pendant la période de validité (24/12/2026, 10 h)."""
+    """Le contrôle se fait pendant la période de validité (24/12/2099, 10 h)."""
     import apps.evenements.views as v
 
     monkeypatch.setattr(
-        v, "maintenant", lambda: timezone.make_aware(datetime.datetime(2026, 12, 24, 10, 0))
+        v, "maintenant", lambda: timezone.make_aware(datetime.datetime(2099, 12, 24, 10, 0))
     )
 
 

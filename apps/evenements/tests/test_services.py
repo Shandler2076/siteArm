@@ -19,7 +19,7 @@ from apps.evenements.services import (
 from apps.journal.models import EntreeJournal
 from apps.notifications.models import Notification
 
-DEBUT = timezone.make_aware(datetime.datetime(2026, 12, 24, 8, 0))
+DEBUT = timezone.make_aware(datetime.datetime(2099, 12, 24, 8, 0))
 
 
 @pytest.fixture
@@ -98,7 +98,7 @@ def test_report_notifie(nativite, monde, compte_technique, django_capture_on_com
     with django_capture_on_commit_callbacks(execute=True):
         modifier_evenement(nativite, debut=DEBUT + datetime.timedelta(days=1), par=compte_technique)
     assert Notification.objects.filter(
-        destinataire=monde["m1"].compte, message__contains="25/12/2026"
+        destinataire=monde["m1"].compte, message__contains="25/12/2099"
     ).exists()
 
 

@@ -11,7 +11,7 @@ from pypdf import PdfReader
 
 from apps.evenements.services import autorisation_valable, convoquer, creer_evenement, etat_scan
 
-DEBUT = timezone.make_aware(datetime.datetime(2026, 12, 24, 7, 0))
+DEBUT = timezone.make_aware(datetime.datetime(2099, 12, 24, 7, 0))
 
 
 @pytest.fixture
@@ -57,7 +57,7 @@ def test_page_de_verification_expiree(monde, ev, monkeypatch):
     assert "Non valable" in html and "expirée" in html
     monkeypatch.setattr(v, "maintenant", lambda: DEBUT - datetime.timedelta(hours=5))
     html = unescape(Client().get(f"/evenements/verifier/{c.jeton}/").content.decode())
-    assert "Pas encore valable" in html and "24/12/2026 à 06:00" in html
+    assert "Pas encore valable" in html and "24/12/2099 à 06:00" in html
 
 
 def test_carte_porte_la_periode_de_validite(monde, ev):
@@ -66,7 +66,7 @@ def test_carte_porte_la_periode_de_validite(monde, ev):
     client.force_login(monde["m1"].compte)
     contenu = client.get(f"/evenements/autorisation/{c.pk}.pdf").content
     texte = " ".join(p.extract_text() for p in PdfReader(io.BytesIO(contenu)).pages)
-    assert "Valable du 24/12/2026 06:00 au 26/12/2026 06:00" in texte
+    assert "Valable du 24/12/2099 06:00 au 26/12/2099 06:00" in texte
 
 
 def test_formulaire_duree(monde, client_technique):
@@ -74,10 +74,10 @@ def test_formulaire_duree(monde, client_technique):
         "/evenements/nouveau/",
         {
             "nom": "Pèlerinage",
-            "debut_date": "2026-12-24",
+            "debut_date": "2099-12-24",
             "debut_heure": "07:00",
             "avec_autorisation": "on",
-            "validite_date": "2026-12-24",
+            "validite_date": "2099-12-24",
             "validite_heure": "05:00",
             "validite_heures": "12",
         },

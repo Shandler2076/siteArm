@@ -23,6 +23,12 @@
 - Essai local : chargement (16 / 113 / 388), relance sans doublon, `peupler_demo` sur le nouveau
   territoire : tout fonctionne.
 
+## Tests à retardement corrigés
+- 11 tests des événements échouaient depuis le 25/12/2026 : ils créaient un événement daté en dur du
+  24/12/2026, désormais passé (autorisation « plus valable »). Le site n'était pas en cause. Les dates
+  de ces tests sont portées au 24/12/2099 ; de même pour un test daté du 10/01/2027
+  (`test_avis_sans_blocage.py`), qui aurait échoué dans deux semaines.
+
 ## Contrôles
 - Tests ciblés `apps/organisation` : verts ; suite complète PostgreSQL : voir la PR.
 - `ruff check .` : sans remarque.
