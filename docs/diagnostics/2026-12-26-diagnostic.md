@@ -29,6 +29,14 @@
   de ces tests sont portées au 24/12/2099 ; de même pour un test daté du 10/01/2027
   (`test_avis_sans_blocage.py`), qui aurait échoué dans deux semaines.
 
+## Failles publiées depuis le 21/12 (pip-audit)
+- **pypdf 6.21.4** — GHSA-vxwm-8m4v-3m2w (fichier PDF piégé → grande consommation de mémoire) :
+  passage à **pypdf 7.4.2**. Les 290 tests qui utilisent pypdf passent.
+- **Pillow 13.0.0** — GHSA-rr9w-vmjp-9cg9 (division dans ImageMath sur une image TIFF en mode « I ») :
+  **aucune version corrigée** n'existe encore. Le site n'est pas touché : il n'utilise pas ImageMath
+  et n'ouvre que du JPEG et du PNG (`formats=` imposé à chaque `Image.open`). La faille est ignorée
+  dans `pip-audit` (CI) avec cette justification, **à retirer dès qu'une version corrigée paraît**.
+
 ## Contrôles
 - Tests ciblés `apps/organisation` : verts ; suite complète PostgreSQL : voir la PR.
 - `ruff check .` : sans remarque.
