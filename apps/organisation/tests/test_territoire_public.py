@@ -34,7 +34,8 @@ def _html(client, url):
 def test_texte_notre_organisation(client, petit_territoire):
     html = _html(client, "/")
     bloc = html[html.index('id="organisation"') : html.index('id="espace-membres"')]
-    assert "Sur l'ensemble du territoire national béninois, la Congrégation compte à ce jour" in bloc
+    debut = "Sur l'ensemble du territoire national béninois, la Congrégation compte à ce jour"
+    assert debut in bloc
     assert "2 régions, 2 circuits et 2 paroisses" in bloc
     assert "placé sous l'autorité du" in bloc and "Bureau National de Commandement" in bloc
 
