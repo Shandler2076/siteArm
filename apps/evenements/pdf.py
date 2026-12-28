@@ -12,6 +12,7 @@ from reportlab.lib.units import mm
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 
+from apps.comptes.conception import nouveau_pdf
 from apps.evenements.services import autorisation_valable
 from apps.membres.pdf import (
     GRIS,
@@ -176,7 +177,7 @@ def dessiner_carte(c: canvas.Canvas, convocation, x: float, y: float) -> None:
 def autorisation_pdf(convocation) -> bytes:
     _polices()
     tampon = io.BytesIO()
-    c = canvas.Canvas(tampon, pagesize=(LARGEUR + 10 * mm, HAUTEUR + 10 * mm))
+    c = nouveau_pdf(tampon, pagesize=(LARGEUR + 10 * mm, HAUTEUR + 10 * mm))
     c.setTitle(f"Autorisation — {convocation.evenement.nom}")
     dessiner_carte(c, convocation, 5 * mm, 5 * mm)
     c.showPage()
@@ -189,7 +190,7 @@ def autorisations_pdf(evenement) -> bytes:
     _polices()
     larg, haut = A4
     tampon = io.BytesIO()
-    c = canvas.Canvas(tampon, pagesize=A4)
+    c = nouveau_pdf(tampon, pagesize=A4)
     c.setTitle(f"Autorisations — {evenement.nom}")
     convocations = [
         x
@@ -259,7 +260,7 @@ def avis_membres_pdf(avis, *, par) -> bytes:
 
     largeur, hauteur = A4
     tampon = io.BytesIO()
-    c = canvas.Canvas(tampon, pagesize=A4)
+    c = nouveau_pdf(tampon, pagesize=A4)
     etat = "Définitives" if avis.etat == EtatAvis.CLOS else "Provisoires"
     titre = f"{etat} — {evenement.nom}"
     sous_titre = f"Avis des membres · {len(selection)} membre(s)"

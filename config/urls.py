@@ -40,6 +40,7 @@ urlpatterns = [
     path("courrier/", include("apps.courrier.urls")),
     path("securite/", include("apps.securite.urls")),
     path("authentifier/", securite_views.authentifier, name="authentifier"),
+    path("territoire/", include("apps.organisation.urls")),
     path("", include("apps.publications.urls")),
     path("", include("apps.comptes.urls")),
 ]

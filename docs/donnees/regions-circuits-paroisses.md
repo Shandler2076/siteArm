@@ -1,7 +1,7 @@
-# Régions, circuits et paroisses — Bénin et Nigeria
+# Régions, circuits et paroisses — Bénin
 
 > **Version 2027** : *Répertoire des paroisses 2027*, reçu du mainteneur le 26/12/2026. Elle remplace la version provisoire du 10/11/2026 (`les_paroisses.docx`).
-> Les territoires du Togo et de Côte d'Ivoire-Gabon figurent au répertoire mais ne sont **pas repris sur le site**, sur décision du mainteneur du 26/12/2026.
+> Les territoires du Togo et de Côte d'Ivoire-Gabon figurent au répertoire mais ne sont **pas repris sur le site**, sur décision du mainteneur du 26/12/2026 ; le territoire **Ifesowopo du Nigeria** non plus (décision du 28/12/2026 : sur un site qui l'avait déjà chargé, la région 16 est fermée, jamais effacée, et le code 16 n'est pas réattribué).
 > Les **codes de région** suivent l'ordre du répertoire. Le livret numérote deux régions « V » (Akpro-Missérété et Wémè Adjohoun) ; l'ordre des pages a été suivi. Les codes deviennent définitifs, et ne sont plus jamais réattribués, au premier enregistrement d'un vrai membre.
 > Plateau II : le répertoire nomme deux circuits « Tatonnonkon » (C et D). Ils sont enregistrés sous les noms provisoires « TATONNONKON 1 » et « TATONNONKON 2 », en attendant les vrais noms.
 > Seule la structure est reprise : les noms et téléphones des responsables qui figurent dans le répertoire ne sont **jamais** recopiés.
@@ -25,8 +25,7 @@
 | 13 | ATLANTIQUE B | 5 | 13 |
 | 14 | NORD | 2 | 6 |
 | 15 | CENTRE | 3 | 10 |
-| 16 | IFESOWOPO DU NIGERIA | 4 | 14 |
-| | **Total** | **113** | **388** |
+| | **Total** | **109** | **374** |
 
 ## 01 — Région PORTO-NOVO
 
@@ -758,31 +757,3 @@
 1. Paroisse Ilé Ànu Oluwa Kinsu de DASSO-HOUNKPA (DASSO 1)
 2. Paroisse Orí Òkè Eritedo de BOSSA-FANDJI (DASSO 2)
 3. Paroisse Oluwa Seun Kenian de BOSSA DASSO 3
-
-## 16 — Région IFESOWOPO DU NIGERIA
-
-### Circuit MAKOKO (3 paroisses)
-
-1. Paroisse de Dona Okluno ton de MAKOKO
-2. Paroisse New Jerusalem Ewakajosin de MAKOKO
-3. Paroisse Nazareth de MAKOKO
-
-### Circuit SAGBOKODJI (5 paroisses)
-
-1. Paroisse Oluwatunse de BISHOPKODJI
-2. Paroisse Oke Israeli Igbalola de SAGBOKODJI TIE GATE
-3. Paroisse Ifelodoun Mosafejo Ilufemiloye de SAGBOKODJI
-4. Paroisse Beulah de BISHOPKONDJI
-5. Paroisse Igbala Oluwa de GANVIEKODJI
-
-### Circuit OWODE AKPA (3 paroisses)
-
-1. Paroisse St Raphaël d'ONIREKE OWODE-AKPA
-2. Paroisse Jesuwamè Ibiye de Gbadagry
-3. Paroisse Oke Sioni d'OKO AFO
-
-### Circuit SOGUNRO (3 paroisses)
-
-1. Paroisse Olawaseun de SOGOUNRO
-2. Paroisse Bethesda II de Makoko
-3. Paroisse New Jerusalem de SOGUNRO 2

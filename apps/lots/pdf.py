@@ -6,8 +6,8 @@ from django.db import transaction
 from django.utils import timezone
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
-from reportlab.pdfgen import canvas
 
+from apps.comptes.conception import nouveau_pdf
 from apps.lots.models import Lot
 from apps.membres.pdf import GRIS, MARINE, _ajuste, _polices, dessiner_fiche
 from apps.membres.services import generer_mot_de_passe_provisoire
@@ -41,7 +41,7 @@ def fiches_du_lot_pdf(lot: Lot, par, debut: int = 1, fin: int | None = None) -> 
         if m.compte.last_login is None and m.compte.is_active
     }
     tampon = io.BytesIO()
-    c = canvas.Canvas(tampon, pagesize=A4)
+    c = nouveau_pdf(tampon, pagesize=A4)
     c.setTitle(f"Fiches d'identification — lot n° {lot.pk}")
     from apps.membres.authenticite import emettre_fiche
 
@@ -61,7 +61,7 @@ def fiches_du_lot_pdf(lot: Lot, par, debut: int = 1, fin: int | None = None) -> 
 def recapitulatif_pdf(lot: Lot) -> bytes:
     _polices()
     tampon = io.BytesIO()
-    c = canvas.Canvas(tampon, pagesize=A4)
+    c = nouveau_pdf(tampon, pagesize=A4)
     c.setTitle(f"Récapitulatif — lot n° {lot.pk}")
     larg, haut = A4
     marge = 16 * mm

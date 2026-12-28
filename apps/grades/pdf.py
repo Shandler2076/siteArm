@@ -4,8 +4,8 @@ import io
 
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
-from reportlab.pdfgen import canvas
 
+from apps.comptes.conception import nouveau_pdf
 from apps.listes.exports import MARGE, entete_officiel, pied_de_page
 from apps.membres.pdf import MARINE, _ajuste, _polices
 
@@ -34,7 +34,7 @@ def acte_pdf(acte, seulement=None) -> bytes:
     _polices()
     larg, haut = A4
     tampon = io.BytesIO()
-    c = canvas.Canvas(tampon, pagesize=A4)
+    c = nouveau_pdf(tampon, pagesize=A4)
     titre, objet = _titre(acte)
     c.setTitle(titre)
     sous = [objet, f"Date d'effet : {acte.date_effet:%d/%m/%Y}"]

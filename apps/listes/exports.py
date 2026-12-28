@@ -4,13 +4,13 @@ import datetime
 import io
 
 from django.utils import timezone
-from openpyxl import Workbook
 from openpyxl.styles import Font
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
 
 from apps.bureaux.perimetre import Unite
+from apps.comptes.conception import nouveau_classeur, nouveau_pdf
 from apps.listes.colonnes import COLONNES_LISTE, lignes, preparer
 from apps.listes.filtres import membres_filtres, resume_filtres
 from apps.membres.models import Statut
@@ -77,7 +77,7 @@ def liste_pdf(unite: Unite, form, aujourdhui: datetime.date) -> tuple[bytes, int
         largeurs = [w * utile / somme for w in largeurs]
     larg, haut = taille
     tampon = io.BytesIO()
-    c = canvas.Canvas(tampon, pagesize=taille)
+    c = nouveau_pdf(tampon, pagesize=taille)
     titre, sous = _en_tete_liste(unite, form, total)
     c.setTitle(titre)
     numero = 1
@@ -115,7 +115,7 @@ def liste_pdf(unite: Unite, form, aujourdhui: datetime.date) -> tuple[bytes, int
 def liste_excel(unite: Unite, form, aujourdhui: datetime.date) -> tuple[bytes, int]:
     colonnes = form.cleaned_data["colonnes"]
     qs = membres_filtres(unite, form.cleaned_data, aujourdhui)
-    classeur = Workbook()
+    classeur = nouveau_classeur()
     ws = classeur.active
     ws.title = "Membres"
     # En-tête commun de l'Église (20/11/2026), puis le tableau.
@@ -152,7 +152,7 @@ def statistiques_pdf(
     _polices()
     larg, haut = A4
     tampon = io.BytesIO()
-    c = canvas.Canvas(tampon, pagesize=A4)
+    c = nouveau_pdf(tampon, pagesize=A4)
     titre = f"Statistiques — {unite.libelle}"
     libelles = dict(Statut.choices)
     sous = ["Statut : " + (", ".join(str(libelles[s]) for s in statuts) or "tous")]

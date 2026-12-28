@@ -6,8 +6,8 @@ import io
 from django.utils import timezone
 from reportlab.lib.pagesizes import A4, A6, landscape
 from reportlab.lib.units import mm
-from reportlab.pdfgen import canvas
 
+from apps.comptes.conception import nouveau_pdf
 from apps.cotisations.regles import situation
 from apps.cotisations.services import MOIS, nom_mois, periode
 from apps.listes.exports import MARGE, entete_officiel, pied_de_page
@@ -26,7 +26,7 @@ def etat_cotisations_pdf(membre, mois_courant: datetime.date) -> bytes:
     annee = mois_courant.year
     larg, haut = A4
     tampon = io.BytesIO()
-    c = canvas.Canvas(tampon, pagesize=A4)
+    c = nouveau_pdf(tampon, pagesize=A4)
     titre = f"État des cotisations mensuelles — {annee}"
     c.setTitle(titre)
     y = entete_officiel(
@@ -77,7 +77,7 @@ def recu_pdf(versement) -> bytes:
     _polices()
     larg, haut = landscape(A6)
     tampon = io.BytesIO()
-    c = canvas.Canvas(tampon, pagesize=(larg, haut))
+    c = nouveau_pdf(tampon, pagesize=(larg, haut))
     c.setTitle(f"Reçu {versement.numero_recu}")
     marge = 8 * mm
     # En-tête commun de l'Église (20/11/2026).

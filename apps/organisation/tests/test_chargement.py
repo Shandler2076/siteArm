@@ -8,14 +8,16 @@ from apps.organisation.models import Circuit, Paroisse, Region
 
 def test_chargement_complet(db):
     call_command("charger_territoire")
-    # Répertoire des paroisses 2027 (reçu le 26/12/2026), sans le Togo ni la Côte d'Ivoire-Gabon.
-    assert Region.objects.count() == 16
-    assert Circuit.objects.count() == 113
-    assert Paroisse.objects.count() == 388
+    # Répertoire des paroisses 2027 (reçu le 26/12/2026), sans le Togo ni la Côte d'Ivoire-Gabon,
+    # ni le territoire Ifesowopo du Nigeria (décision du mainteneur, 28/12/2026).
+    assert Region.objects.count() == 15
+    assert Circuit.objects.count() == 109
+    assert Paroisse.objects.count() == 374
     assert Region.objects.get(code="01").nom == "PORTO-NOVO"
     assert Region.objects.get(code="07").nom == "WEME ADJOHOUN"
     assert Region.objects.get(code="14").nom == "NORD"
-    assert Region.objects.get(code="16").nom == "IFESOWOPO DU NIGERIA"
+    assert not Region.objects.filter(code="16").exists()
+    assert not Region.objects.filter(nom__icontains="NIGERIA").exists()
     assert not Region.objects.filter(nom__icontains="TOGO").exists()
     assert not Region.objects.filter(nom__icontains="IVOIRE").exists()
     assert Region.objects.get(code="03").circuits.filter(nom="PK 10 MARINA").exists()
@@ -50,9 +52,9 @@ def test_idempotent(db):
     call_command("charger_territoire")
     call_command("charger_territoire")
     assert (Region.objects.count(), Circuit.objects.count(), Paroisse.objects.count()) == (
-        16,
-        113,
-        388,
+        15,
+        109,
+        374,
     )
 
 
@@ -76,3 +78,25 @@ def test_conflit_de_code_refuse_sans_rien_ecrire(db, tmp_path):
     with pytest.raises(CommandError, match="déjà utilisé"):
         call_command("charger_territoire", fichier=str(f))
     assert Circuit.objects.count() == 0
+
+
+def test_ifesowopo_deja_charge_est_ferme_pas_efface(db):
+    """Sur un site qui avait chargé la région 16 : on la ferme (circuits et paroisses aussi),
+    on n'efface rien et le code 16 reste pris."""
+    import importlib
+
+    from django.apps import apps as registre
+
+    region = Region.objects.create(code="16", nom="IFESOWOPO DU NIGERIA")
+    circuit = Circuit.objects.create(region=region, nom="IFESOWOPO")
+    paroisse = Paroisse.objects.create(circuit=circuit, nom="Paroisse de LAGOS")
+    autre = Region.objects.create(code="01", nom="PORTO-NOVO")
+    migration = importlib.import_module("apps.organisation.migrations.0002_fermer_ifesowopo")
+    migration.fermer_ifesowopo(registre, None)
+    for objet in (region, circuit, paroisse, autre):
+        objet.refresh_from_db()
+    assert not region.active and region.date_fermeture is not None
+    assert not circuit.active and not paroisse.active
+    assert autre.active
+    assert Region.objects.filter(code="16").count() == 1
+    migration.fermer_ifesowopo(registre, None)  # deux fois : sans effet

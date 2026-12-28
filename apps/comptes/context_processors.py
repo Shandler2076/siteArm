@@ -1,5 +1,7 @@
 from django.conf import settings
 
+from apps.comptes.conception import CONCEPTEUR
+
 SANS_MENU = ("/securite/", "/mot-de-passe/", "/connexion/")
 
 
@@ -13,4 +15,6 @@ def site(request):
         and not getattr(user, "doit_changer_mot_de_passe", False)
         and not request.path.startswith(SANS_MENU),
         "page_accueil": request.path == "/",
+        # Empreinte du concepteur, en bas de chaque page (28/12/2026).
+        "concepteur": CONCEPTEUR,
     }

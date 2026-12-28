@@ -29,7 +29,7 @@ et ce qui reste à faire. Il complète le cahier des charges (le *quoi*) et le g
 
 | Étape | Contenu | État |
 |---|---|---|
-| 1 | Territoire 2027 (16 régions, 113 circuits, 388 paroisses), comptes, connexion | Fait |
+| 1 | Territoire 2027 (15 régions, 109 circuits, 374 paroisses), comptes, connexion | Fait |
 | 2 | Fiche membre, matricule `AAAA-RRAS-NNNN`, fiche PDF officielle, photo d'identité | Fait |
 | 3 | Fonctions et mandats, installation des bureaux, gardien des périmètres, espaces bureau | Fait |
 | 4 | Enregistrement par lots (fichier Excel, tout ou rien) | Fait |
@@ -64,6 +64,11 @@ données, entretien, points ouverts).
   demandes « deux clés »).
 - **Photo du CIP retirée** du site (18/12/2026).
 - **Plus rapide** : statistiques, vignettes des photos, mandats lus une fois par page.
+- **Accueil** (28/12/2026) : texte « Notre organisation », blocs centrés ; les trois chiffres ouvrent la
+  liste publique des régions, circuits et paroisses (`/territoire/`).
+- **Empreinte du concepteur** (28/12/2026) : « Conception et réalisation : Shandler2076 » en bas de
+  chaque page, page publique « À propos du site » (`/a-propos/`), propriétés de chaque PDF et
+  fichier Excel, fichier `AUTEURS.md` ; nom écrit à un seul endroit : `apps/comptes/conception.py`.
 
 ## 3. Où se trouve chaque chose
 

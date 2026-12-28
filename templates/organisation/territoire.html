@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titre %}Régions, circuits et paroisses — Armée du Salut du Bénin{% endblock %}
+{% block parent %}{% url 'accueil_du_site' %}#organisation{% endblock %}
+{% block parent_titre %}Accueil{% endblock %}
+{% block contenu %}
+<section class="carte territoire">
+  <h1>Régions, circuits et paroisses</h1>
+  <p class="aide">Le territoire de la Congrégation : {{ totaux.regions }} régions, {{ totaux.circuits }} circuits
+    et {{ totaux.paroisses }} paroisses, sous l'autorité du Bureau National de Commandement.</p>
+  <nav class="onglets-blocs" aria-label="Choisir la liste">
+    {% for cle, titre in vues.items %}
+    <a href="?vue={{ cle }}"{% if cle == vue %} class="actif" aria-current="page"{% endif %}>{{ titre }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if vue == "regions" %}
+  <table class="tableau">
+    <thead><tr><th>Code</th><th>Région</th><th>Circuits</th><th>Paroisses</th></tr></thead>
+    <tbody>
+      {% for r in regions %}
+      <tr><td>{{ r.code }}</td><td><a href="?vue=circuits#region-{{ r.code }}">{{ r.nom }}</a></td>
+        <td>{{ r.nb_circuits }}</td><td>{{ r.nb_paroisses }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  {% for r in regions %}
+  <section class="territoire__region" id="region-{{ r.code }}">
+    <h2>{{ r.code }} — Région {{ r.nom }}</h2>
+    {% if vue == "circuits" %}
+    <ul class="territoire__liste">
+      {% for c in r.ouverts %}<li><a href="?vue=paroisses#circuit-{{ c.pk }}">Circuit {{ c.nom }}</a></li>{% endfor %}
+    </ul>
+    {% else %}
+    {% for c in r.ouverts %}
+    <h3 id="circuit-{{ c.pk }}">Circuit {{ c.nom }}</h3>
+    <ol class="territoire__liste">
+      {% for p in c.ouvertes %}<li>{{ p.nom }}</li>{% endfor %}
+    </ol>
+    {% endfor %}
+    {% endif %}
+  </section>
+  {% endfor %}
+  {% endif %}
+</section>
+{% endblock %}

@@ -13,10 +13,13 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
 - Cahier des charges du module 1 : `docs/superpowers/specs/2026-11-09-module1-fondations-design.md`
   (version PDF : `docs/cahier-des-charges-module1.pdf`)
 - Plans de réalisation : `docs/superpowers/plans/`
-- Territoire 2027 (répertoire des paroisses reçu le 26/12/2026 ; 16 régions, 113 circuits, 388 paroisses ;
-  sans Togo ni Côte d'Ivoire-Gabon, décision du mainteneur ; « TATONNONKON 1 / 2 » noms provisoires ;
+- Territoire 2027 (répertoire des paroisses reçu le 26/12/2026 ; 15 régions, 109 circuits, 374 paroisses ;
+  sans Togo, Côte d'Ivoire-Gabon ni Ifesowopo du Nigeria, décisions du mainteneur ; région 16 fermée par
+  `organisation/0002_fermer_ifesowopo` là où elle était chargée ; « TATONNONKON 1 / 2 » noms provisoires ;
   jamais les noms ni téléphones des responsables) :
-  `docs/donnees/regions-circuits-paroisses.md` → `apps/organisation/data/territoire_2027.json`
+  `docs/donnees/regions-circuits-paroisses.md` → `apps/organisation/data/territoire_2027.json` ;
+  liste publique `/territoire/?vue=regions|circuits|paroisses` (`organisation/views.py::territoire`,
+  unités ouvertes seulement, noms d'unités seulement) ouverte par les trois chiffres de l'accueil (28/12/2026)
 
 ## Règles métier à ne jamais casser
 - Matricule `AAAA-RRAS-NNNN` (ex. `2015-01AS-0157`) : année d'intégration, code région 2 chiffres,
@@ -215,6 +218,11 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
   le site (`static/fonts/site/`, jamais Google Fonts) ; « Ma page » en tuiles
   (`apps/comptes/tableau.py::tuiles`, rien d'un autre membre) ; photos de l'accueil public dans
   `static/img/photos/` (accord des personnes, mention APDP finalité 10).
+
+- Empreinte du concepteur (28/12/2026, pseudo choisi par le mainteneur : « Shandler2076 ») :
+  `apps/comptes/conception.py` SEUL endroit du nom ; pied de chaque page (`composants/signature.html`),
+  page publique `/a-propos/`, `nouveau_pdf` / `nouveau_classeur` pour TOUT PDF ou classeur (créateur
+  dans les propriétés ; test : aucun `canvas.Canvas(` ni `Workbook()` ailleurs) ; `AUTEURS.md`.
 
 ## Hébergement
 - Comparatif : `docs/hebergement/comparatif-hebergement.md` ; site d'essai chez alwaysdata (offre

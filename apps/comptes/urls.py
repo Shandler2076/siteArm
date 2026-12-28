@@ -8,6 +8,7 @@ urlpatterns = [
     path("site/", views.accueil_du_site, name="accueil_du_site"),
     path("protection-des-donnees/", views.protection_donnees, name="protection_donnees"),
     path("aide/", views.aide, name="aide"),
+    path("a-propos/", views.a_propos, name="a_propos"),
     path("aide/<slug:slug>/", views.fiche_aide, name="fiche_aide"),
     path("connexion/", views.Connexion.as_view(), name="connexion"),
     path("parametres/", views.parametres, name="parametres"),
