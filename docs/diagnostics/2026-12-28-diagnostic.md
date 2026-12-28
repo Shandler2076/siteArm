@@ -6,10 +6,17 @@
 - Les trois chiffres (régions, circuits, paroisses) ouvrent la nouvelle page publique
   `/territoire/?vue=regions|circuits|paroisses` (`apps/organisation/views.py::territoire`).
 
+- Empreinte du concepteur (choix du mainteneur : A + B + C + F, pseudo « Shandler2076 ») : mention en
+  bas de chaque page, page publique `/a-propos/`, créateur inscrit dans les propriétés de tout PDF et
+  classeur Excel (`apps/comptes/conception.py::nouveau_pdf` / `nouveau_classeur`, courrier compris),
+  fichier `AUTEURS.md`. Un test refuse toute création de PDF ou de classeur qui ne passe pas par là.
+
 ## Sécurité et données
 - Page publique, sans connexion : **noms d'unités seulement** (code et nom de région, noms de circuits
   et de paroisses), aucune donnée de personne ; unités fermées jamais affichées. Le dossier APDP et la
   page « Protection des données » ne changent pas.
+- L'auteur officiel des documents reste « Armée du Salut du Bénin » (courrier : le bureau expéditeur) ;
+  seul le champ « Créateur » porte le pseudo. Aucune donnée personnelle nouvelle.
 - Paramètre `vue` limité à trois valeurs ; toute autre valeur revient aux régions (test).
 
 ## Lenteur

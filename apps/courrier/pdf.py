@@ -34,6 +34,7 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+from apps.comptes.conception import CREATEUR
 from apps.courrier import services
 from apps.courrier.models import TAILLE_MIN_UNE_PAGE
 from apps.membres.pdf import (
@@ -646,6 +647,7 @@ def _construire(courrier, st, avec_membres, membre) -> tuple[bytes, int]:
         pagesize=A4,
         title=f"{courrier.titre or courrier.get_nature_display()} — {courrier.objet}",
         author=courrier.expediteur_libelle,
+        creator=CREATEUR,
     )
     marge = 20 * mm if courrier.forme != "standard" else MARGE
     cadre = Frame(
@@ -700,6 +702,7 @@ def _ajouter_pdf_importe(contenu: bytes, fichier) -> bytes:
             fichier.close()
     except Exception:  # noqa: BLE001 — un PDF importé abîmé ne doit pas empêcher l'impression
         return contenu
+    sortie.add_metadata({"/Creator": CREATEUR})
     tampon = io.BytesIO()
     sortie.write(tampon)
     return tampon.getvalue()

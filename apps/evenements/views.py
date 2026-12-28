@@ -19,6 +19,7 @@ from apps.bureaux.perimetre import (
     unite_par_cle,
     unites_gerees,
 )
+from apps.comptes.conception import nouveau_classeur, nouveau_pdf
 from apps.evenements.forms import EvenementForm
 from apps.evenements.models import (
     AffectationSectionAvis,
@@ -437,10 +438,8 @@ ENTETES = ["Matricule", "Grade", "Nom", "Prénoms", "Rôle", "Section", "Présen
 @login_required
 @bn
 def export_excel(request, pk):
-    from openpyxl import Workbook
-
     ev = get_object_or_404(Evenement, pk=pk)
-    wb = Workbook()
+    wb = nouveau_classeur()
     ws = wb.active
     ws.title = "Convoqués"
     # En-tête commun de l'Église (20/11/2026), puis le tableau.
@@ -468,7 +467,6 @@ def export_excel(request, pk):
 def export_pdf(request, pk):
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.units import mm
-    from reportlab.pdfgen import canvas
 
     from apps.listes.exports import MARGE, entete_officiel, pied_de_page
     from apps.membres.pdf import MARINE, _ajuste, _polices
@@ -477,7 +475,7 @@ def export_pdf(request, pk):
     _polices()
     larg, haut = A4
     tampon = io.BytesIO()
-    c = canvas.Canvas(tampon, pagesize=A4)
+    c = nouveau_pdf(tampon, pagesize=A4)
     debut = timezone.localtime(ev.debut)
     sous = [f"{debut:%d/%m/%Y à %H:%M}" + (f" — {ev.lieu}" if ev.lieu else "")]
     largeurs = [27, 27, 30, 34, 20, 26, 20]

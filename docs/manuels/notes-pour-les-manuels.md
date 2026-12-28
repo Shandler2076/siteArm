@@ -65,6 +65,11 @@ demandera, une fois toutes les mises à jour intégrées. Décisions du 21/12/20
 | Territoire mal connu | Liste publique des régions, circuits et paroisses (les trois chiffres de l'accueil) ; territoire 2027 sur le site : 16 régions (Bénin et territoire Ifesowopo du Nigeria), 113 circuits, 388 paroisses, chacune avec ses membres et ses statistiques ; unités fermées ou rouvertes, jamais effacées, codes de région jamais réattribués. |
 | Cotisations | Saisie paroisse → validation circuit, mobile money, reçus et quittances, reversements mensuels contrôlés. |
 
+## Signature du concepteur (28/12/2026)
+- Les manuels portent la même mention que le site : « Conception et réalisation : Shandler2076, pour le
+  Bureau National de Commandement » ; la page « À propos du site » peut servir d'introduction au
+  manuel ultime (pourquoi le site, ce qu'il apporte, ses principes).
+
 ## Questions à poser au mainteneur plus tard
 - Chiffres approximatifs (nombre de membres, paroisses, régions) pour illustrer.
 - Exemples réels (anonymisés) d'infiltration ou de problèmes de cotisations.

@@ -5,8 +5,8 @@ import io
 from django.utils import timezone
 from reportlab.lib.pagesizes import A5
 from reportlab.lib.units import mm
-from reportlab.pdfgen import canvas
 
+from apps.comptes.conception import nouveau_pdf
 from apps.listes.exports import MARGE, entete_officiel, pied_de_page
 from apps.membres.pdf import MARINE, _polices
 
@@ -15,7 +15,7 @@ def quittance_pdf(c) -> bytes:
     _polices()
     larg, haut = A5
     tampon = io.BytesIO()
-    pdf = canvas.Canvas(tampon, pagesize=A5)
+    pdf = nouveau_pdf(tampon, pagesize=A5)
     pdf.setTitle(f"Quittance {c.quittance}")
     from apps.membres.pdf import filigrane
 

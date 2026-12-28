@@ -218,6 +218,11 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
   (`apps/comptes/tableau.py::tuiles`, rien d'un autre membre) ; photos de l'accueil public dans
   `static/img/photos/` (accord des personnes, mention APDP finalité 10).
 
+- Empreinte du concepteur (28/12/2026, pseudo choisi par le mainteneur : « Shandler2076 ») :
+  `apps/comptes/conception.py` SEUL endroit du nom ; pied de chaque page (`composants/signature.html`),
+  page publique `/a-propos/`, `nouveau_pdf` / `nouveau_classeur` pour TOUT PDF ou classeur (créateur
+  dans les propriétés ; test : aucun `canvas.Canvas(` ni `Workbook()` ailleurs) ; `AUTEURS.md`.
+
 ## Hébergement
 - Comparatif : `docs/hebergement/comparatif-hebergement.md` ; site d'essai chez alwaysdata (offre
   gratuite) : `docs/guide-alwaysdata.md` + scripts `deploiement/alwaysdata/` (installer, mettre à

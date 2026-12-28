@@ -13,6 +13,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
+from apps.comptes.conception import nouveau_pdf
 from apps.membres.models import Membre
 from apps.securite.codes import adresse_authentifier, afficher_code
 
@@ -181,7 +182,7 @@ def fiche_identification_pdf(
     fiche = fiche or emettre_fiche(membre, par=par)
     _polices()
     tampon = io.BytesIO()
-    c = canvas.Canvas(tampon, pagesize=A4)
+    c = nouveau_pdf(tampon, pagesize=A4)
     c.setTitle(f"Fiche d'identification — {membre.matricule}")
     c.setAuthor("Armée du Salut du Bénin")
     dessiner_fiche(c, membre, mot_de_passe, fiche)

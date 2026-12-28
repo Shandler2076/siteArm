@@ -122,6 +122,10 @@
   justify-content: center; gap: var(--s-2) var(--s-4);
 }
 .pied__devise { color: var(--or); font-weight: 700; letter-spacing: .08em; }
+/* Empreinte du concepteur (28/12/2026) : une ligne discrète en bas de chaque page. */
+.signature-site { font-size: .8rem; opacity: .85; }
+.pied--simple { margin-top: var(--s-5); padding: var(--s-3); border-top-width: 3px; }
+.pied--simple .signature-site { margin: 0; }
 
 /* 6. Contrastes : ces couleurs étaient autour de 2,5 à 3,6:1 (minimum RGAA : 4,5:1 pour le texte) */
 .etat-doublon td:nth-child(2) strong { color: #8A4B00; }

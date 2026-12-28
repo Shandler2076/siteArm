@@ -9,3 +9,5 @@ officiels et médias.
 - Guide de maintenance : [`docs/guide-maintenance.md`](docs/guide-maintenance.md)
 
 Technologies : Python, Django 5.2, PostgreSQL. Tests : `pytest -q`.
+
+Conception et réalisation : **Shandler2076**, pour le Bureau National de Commandement — voir [`AUTEURS.md`](AUTEURS.md).

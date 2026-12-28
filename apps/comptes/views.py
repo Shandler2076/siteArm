@@ -81,6 +81,17 @@ class ChangerMotDePasse(auth_views.PasswordChangeView):
         return reponse
 
 
+def a_propos(request):
+    """Page publique « À propos du site » (28/12/2026) : pourquoi le site, qui l'a conçu."""
+    from apps.comptes.conception import CONCEPTEUR, DEBUT_DU_PROJET
+
+    return render(
+        request,
+        "a_propos.html",
+        {"concepteur": CONCEPTEUR, "debut": DEBUT_DU_PROJET},
+    )
+
+
 def protection_donnees(request):
     """Page publique « Protection de vos données » (Code du numérique, APDP)."""
     from django.conf import settings

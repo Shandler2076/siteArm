@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titre %}À propos du site — Armée du Salut du Bénin{% endblock %}
+{% block parent %}{% url 'accueil_du_site' %}{% endblock %}
+{% block parent_titre %}Accueil{% endblock %}
+{% block contenu %}
+<section class="carte a-propos">
+  <h1>À propos du site</h1>
+  <p>Ce site est l'outil de gestion des membres de l'Armée du Salut du Bénin. Il a été conçu et
+    réalisé par <strong>{{ concepteur }}</strong>, pour le compte du <strong>Bureau National de
+    Commandement</strong>, à partir du {{ debut|date:"d/m/Y" }}.</p>
+
+  <h2>Pourquoi ce site</h2>
+  <p>Jusqu'ici, l'essentiel de la vie administrative du mouvement reposait sur le papier : registres
+    tenus séparément dans chaque paroisse, courriers dispersés, bureaux installés sans trace commune,
+    cotisations difficiles à suivre. Il était malaisé de connaître avec certitude le nombre de
+    membres, leur paroisse, leur grade ou leur parcours.</p>
+  <p>Le site réunit ces informations en un seul lieu, sûr et tenu à jour, au service du Bureau
+    National de Commandement et de chaque niveau du mouvement.</p>
+
+  <h2>Ce que le site apporte</h2>
+  <ul class="vitrine-points">
+    <li>Un <strong>matricule</strong> définitif pour chaque membre, attribué par le Bureau National de Commandement.</li>
+    <li>La paroisse actuelle, le grade, les fonctions et tout le parcours de chaque membre.</li>
+    <li>Des listes et des statistiques exactes, à chaque niveau : paroisse, circuit, région, national.</li>
+    <li>Les mutations, les sanctions et les bureaux suivis selon des procédures écrites et vérifiables.</li>
+    <li>Le courrier officiel numéroté, signé et authentifiable ; les cotisations suivies et reçues.</li>
+    <li>Des documents (fiches, autorisations, courriers) que chacun peut authentifier par leur code.</li>
+  </ul>
+
+  <h2>Les principes</h2>
+  <ul class="vitrine-points">
+    <li><strong>Pas d'inscription libre</strong> : seuls les membres enregistrés par le Bureau National de Commandement ont un accès.</li>
+    <li><strong>Chacun ne voit que ce qui le concerne</strong> : un membre ne voit jamais la fiche d'un autre membre ; chaque bureau ne voit que son périmètre.</li>
+    <li><strong>Protection des données</strong> : voir la page <a href="{% url 'protection_donnees' %}">Protection de vos données</a>.</li>
+    <li><strong>Traçabilité</strong> : toute action sensible est inscrite dans un journal qui ne peut pas être modifié.</li>
+  </ul>
+
+  <p class="aide">Conception et réalisation : {{ concepteur }}, pour le Bureau National de Commandement — 2026.</p>
+</section>
+{% endblock %}

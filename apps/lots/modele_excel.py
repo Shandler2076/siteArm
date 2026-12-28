@@ -2,11 +2,11 @@
 
 import io
 
-from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
+from apps.comptes.conception import nouveau_classeur
 from apps.lots.colonnes import COLONNES, PAR_CHAMP
 from apps.membres.grades import Grade
 from apps.membres.models import Categorie, SituationMatrimoniale
@@ -53,7 +53,7 @@ def _validation(ws, champ: str, formule: str) -> None:
 
 
 def modele_pour_region(region: Region) -> bytes:
-    wb = Workbook()
+    wb = nouveau_classeur()
     ws = wb.active
     ws.title = "Membres"
     ws.append([c.entete for c in COLONNES])
