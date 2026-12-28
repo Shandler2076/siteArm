@@ -61,6 +61,18 @@
   text-decoration-thickness: 3px; text-underline-offset: 8px; border-bottom: 0;
 }
 
+/* Textes centrés (28/12/2026) : organisation, espace des membres, informations ; les
+   paragraphes restent étroits mais au milieu de la carte. */
+#espace-membres, #informations, #organisation { text-align: center; }
+#espace-membres p, #organisation p, #informations > p { margin-inline: auto; }
+#informations .informations__liste { text-align: left; }
+/* Les trois chiffres de l'accueil ouvrent la liste du territoire. */
+.vitrine-chiffres > a { display: block; text-decoration: none; color: inherit; }
+.vitrine-chiffres > a:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
+/* Liste publique du territoire */
+.territoire__region { margin-top: var(--s-4); }
+.territoire__liste { margin: var(--s-2) 0 var(--s-3); }
+
 /* Bandeau d'accueil */
 .vitrine-hero { padding: var(--s-6) var(--s-4); }
 .vitrine-hero h1 { font-size: clamp(1.9rem, 5vw, 3rem); line-height: 1.15; }

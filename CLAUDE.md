@@ -16,7 +16,9 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
 - Territoire 2027 (répertoire des paroisses reçu le 26/12/2026 ; 16 régions, 113 circuits, 388 paroisses ;
   sans Togo ni Côte d'Ivoire-Gabon, décision du mainteneur ; « TATONNONKON 1 / 2 » noms provisoires ;
   jamais les noms ni téléphones des responsables) :
-  `docs/donnees/regions-circuits-paroisses.md` → `apps/organisation/data/territoire_2027.json`
+  `docs/donnees/regions-circuits-paroisses.md` → `apps/organisation/data/territoire_2027.json` ;
+  liste publique `/territoire/?vue=regions|circuits|paroisses` (`organisation/views.py::territoire`,
+  unités ouvertes seulement, noms d'unités seulement) ouverte par les trois chiffres de l'accueil (28/12/2026)
 
 ## Règles métier à ne jamais casser
 - Matricule `AAAA-RRAS-NNNN` (ex. `2015-01AS-0157`) : année d'intégration, code région 2 chiffres,

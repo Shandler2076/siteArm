@@ -228,7 +228,7 @@ h2 { color: var(--marine); font-size: 1.15rem; margin: 22px 0 8px; }
 .vitrine-points { padding-left: 18px; }
 .vitrine-points li { margin: 6px 0; }
 .vitrine-chiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; margin-top: 10px; }
-.vitrine-chiffres div { background: var(--fond); border-radius: 10px; padding: 12px 6px; border-top: 3px solid var(--or); }
+.vitrine-chiffres > a { background: var(--fond); border-radius: 10px; padding: 12px 6px; border-top: 3px solid var(--or); }
 .vitrine-chiffres strong { display: block; font-size: 1.6rem; color: var(--marine); }
 .vitrine-chiffres span { color: var(--gris); font-size: .9rem; }
 .vitrine-pied { text-align: center; color: var(--gris); font-size: .85rem; margin: 24px 0 10px; }
@@ -553,9 +553,9 @@ h2 { color: var(--bordeaux); font-weight: 700; }
 .vitrine-surtitre { color: #DCE5F3; font-weight: 600; font-size: .85rem; }
 .vitrine-cta { background: var(--bordeaux); color: #fff; }
 .vitrine-cta:hover { background: #721829; }
-.vitrine-chiffres div { background: #fff; border-top: 4px solid var(--marine); box-shadow: 0 2px 10px rgba(20,40,75,.06); }
-.vitrine-chiffres div:nth-child(2) { border-top-color: var(--or-fonce); }
-.vitrine-chiffres div:nth-child(3) { border-top-color: var(--bordeaux); }
+.vitrine-chiffres > a { background: #fff; border-top: 4px solid var(--marine); box-shadow: 0 2px 10px rgba(20,40,75,.06); }
+.vitrine-chiffres > a:nth-child(2) { border-top-color: var(--or-fonce); }
+.vitrine-chiffres > a:nth-child(3) { border-top-color: var(--bordeaux); }
 .vitrine-chiffres strong { font-family: var(--titre); }
 .vitrine-photo { margin: 0 0 18px; position: relative; z-index: 16; }
 .vitrine-photo img { display: block; width: 100%; height: auto; border-radius: 16px; }
@@ -595,7 +595,7 @@ a.bouton { text-decoration: none; text-align: center; }
 
 /* 1. Apparition en douceur des cartes et tuiles, l'une après l'autre. */
 @keyframes apparaitre { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.page > .carte, .page > section, .page > figure, .tuile, .vitrine-chiffres > div {
+.page > .carte, .page > section, .page > figure, .tuile, .vitrine-chiffres > a {
   animation: apparaitre .5s cubic-bezier(.2, .7, .2, 1) both;
 }
 .page > :nth-child(2) { animation-delay: .06s; } .page > :nth-child(3) { animation-delay: .12s; }
@@ -604,14 +604,14 @@ a.bouton { text-decoration: none; text-align: center; }
 .tuile:nth-child(1) { animation-delay: .12s; } .tuile:nth-child(2) { animation-delay: .2s; }
 .tuile:nth-child(3) { animation-delay: .28s; } .tuile:nth-child(4) { animation-delay: .36s; }
 .tuile:nth-child(n+5) { animation-delay: .44s; }
-.vitrine-chiffres > div:nth-child(2) { animation-delay: .1s; }
-.vitrine-chiffres > div:nth-child(3) { animation-delay: .2s; }
+.vitrine-chiffres > a:nth-child(2) { animation-delay: .1s; }
+.vitrine-chiffres > a:nth-child(3) { animation-delay: .2s; }
 
 /* 3. Réaction au survol et au toucher : la tuile se soulève. */
-.tuile, .liens a, .bouton, .vitrine-chiffres > div {
+.tuile, .liens a, .bouton, .vitrine-chiffres > a {
   transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, filter .18s ease;
 }
-.tuile:hover, .liens a:hover, .vitrine-chiffres > div:hover {
+.tuile:hover, .liens a:hover, .vitrine-chiffres > a:hover {
   transform: translateY(-3px); box-shadow: 0 8px 18px rgba(20, 40, 75, .14);
 }
 .tuile:active, .liens a:active, .bouton:active { transform: translateY(0) scale(.98); box-shadow: none; }
@@ -647,7 +647,7 @@ a.bouton { text-decoration: none; text-align: center; }
 ::view-transition-old(root) { animation: .12s ease both fondu-sortie; }
 ::view-transition-new(root) { animation: .15s ease both fondu; }
 /* Navigation fluide (16/12/2026) : rien ne se rejoue au retour arrière ni au rechargement. */
-.sans-animation .page > *, .sans-animation .tuile, .sans-animation .vitrine-chiffres > div { animation: none !important; }
+.sans-animation .page > *, .sans-animation .tuile, .sans-animation .vitrine-chiffres > a { animation: none !important; }
 /* Confirmation discrète après une case enregistrée sans recharger la page. */
 .attente--fait::before { display: none; }
 @keyframes fondu-sortie { to { opacity: 0; } }
@@ -769,7 +769,7 @@ a.bouton { text-decoration: none; text-align: center; }
 :root:is([data-theme="sombre"], [data-theme="sepia"]) .choix-montant label,
 :root:is([data-theme="sombre"], [data-theme="sepia"]) .option-ligne,
 :root:is([data-theme="sombre"], [data-theme="sepia"]) .etapes li,
-:root:is([data-theme="sombre"], [data-theme="sepia"]) .vitrine-chiffres div,
+:root:is([data-theme="sombre"], [data-theme="sepia"]) .vitrine-chiffres > a,
 :root:is([data-theme="sombre"], [data-theme="sepia"]) .clavier__touche,
 :root:is([data-theme="sombre"], [data-theme="sepia"]) .clavier__mot,
 :root:is([data-theme="sombre"], [data-theme="sepia"]) .outils-texte button,
@@ -871,7 +871,7 @@ a.bouton { text-decoration: none; text-align: center; }
   :root[data-theme="auto"] .choix-montant label,
   :root[data-theme="auto"] .option-ligne,
   :root[data-theme="auto"] .etapes li,
-  :root[data-theme="auto"] .vitrine-chiffres div,
+  :root[data-theme="auto"] .vitrine-chiffres > a,
   :root[data-theme="auto"] .clavier__touche,
   :root[data-theme="auto"] .clavier__mot,
   :root[data-theme="auto"] .outils-texte button,
@@ -970,7 +970,7 @@ a.bouton { text-decoration: none; text-align: center; }
 :root[data-theme="contraste"] .choix-montant label,
 :root[data-theme="contraste"] .option-ligne,
 :root[data-theme="contraste"] .etapes li,
-:root[data-theme="contraste"] .vitrine-chiffres div,
+:root[data-theme="contraste"] .vitrine-chiffres > a,
 :root[data-theme="contraste"] .bouton--secondaire,
 :root[data-theme="contraste"] .tuile--blanc,
 :root[data-theme="contraste"] .tuile--vert,
@@ -1090,7 +1090,7 @@ a.bouton { text-decoration: none; text-align: center; }
   :root[data-theme="auto"] .choix-montant label,
   :root[data-theme="auto"] .option-ligne,
   :root[data-theme="auto"] .etapes li,
-  :root[data-theme="auto"] .vitrine-chiffres div,
+  :root[data-theme="auto"] .vitrine-chiffres > a,
   :root[data-theme="auto"] .bouton--secondaire,
   :root[data-theme="auto"] .tuile--blanc,
   :root[data-theme="auto"] .tuile--vert,

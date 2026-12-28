@@ -55,13 +55,17 @@
 
 <section class="carte vitrine-bloc" id="organisation">
   <h2>Notre organisation</h2>
-  <p>Sous l'autorité du <strong>Bureau National de Commandement</strong>, le mouvement est organisé en
-    régions, sections de circuit et unités paroissiales.</p>
+  {# Texte du mainteneur (28/12/2026) ; chiffres tirés du territoire chargé sur le site. #}
+  <p>Sur l'ensemble du territoire national béninois, la Congrégation compte à ce jour
+    {{ chiffres.regions }} régions, {{ chiffres.circuits }} circuits et {{ chiffres.paroisses }} paroisses.
+    Le mouvement est placé sous l'autorité du <strong>Bureau National de Commandement</strong>.</p>
+  {# Chaque chiffre ouvre la liste correspondante (page publique, noms d'unités seulement). #}
   <div class="vitrine-chiffres">
-    <div><strong>{{ chiffres.regions }}</strong><span>régions</span></div>
-    <div><strong>{{ chiffres.circuits }}</strong><span>circuits</span></div>
-    <div><strong>{{ chiffres.paroisses }}</strong><span>paroisses</span></div>
+    <a href="{% url 'organisation:territoire' %}?vue=regions"><strong>{{ chiffres.regions }}</strong><span>régions</span></a>
+    <a href="{% url 'organisation:territoire' %}?vue=circuits"><strong>{{ chiffres.circuits }}</strong><span>circuits</span></a>
+    <a href="{% url 'organisation:territoire' %}?vue=paroisses"><strong>{{ chiffres.paroisses }}</strong><span>paroisses</span></a>
   </div>
+  <p class="aide">Touchez un chiffre pour voir la liste.</p>
 </section>
 </div>
 
