@@ -1,5 +1,5 @@
 {
-  "source": "Répertoire des paroisses 2027 (reçu le 26/12/2026), sans le Togo ni la Côte d'Ivoire-Gabon ; voir docs/donnees/regions-circuits-paroisses.md",
+  "source": "Répertoire des paroisses 2027 (reçu le 26/12/2026), sans le Togo, ni la Côte d'Ivoire-Gabon, ni le territoire Ifesowopo du Nigeria ; voir docs/donnees/regions-circuits-paroisses.md",
   "regions": [
     {
       "code": "01",
@@ -1006,46 +1006,6 @@
             "Paroisse Ilé Ànu Oluwa Kinsu de DASSO-HOUNKPA (DASSO 1)",
             "Paroisse Orí Òkè Eritedo de BOSSA-FANDJI (DASSO 2)",
             "Paroisse Oluwa Seun Kenian de BOSSA DASSO 3"
-          ]
-        }
-      ]
-    },
-    {
-      "code": "16",
-      "nom": "IFESOWOPO DU NIGERIA",
-      "circuits": [
-        {
-          "nom": "MAKOKO",
-          "paroisses": [
-            "Paroisse de Dona Okluno ton de MAKOKO",
-            "Paroisse New Jerusalem Ewakajosin de MAKOKO",
-            "Paroisse Nazareth de MAKOKO"
-          ]
-        },
-        {
-          "nom": "SAGBOKODJI",
-          "paroisses": [
-            "Paroisse Oluwatunse de BISHOPKODJI",
-            "Paroisse Oke Israeli Igbalola de SAGBOKODJI TIE GATE",
-            "Paroisse Ifelodoun Mosafejo Ilufemiloye de SAGBOKODJI",
-            "Paroisse Beulah de BISHOPKONDJI",
-            "Paroisse Igbala Oluwa de GANVIEKODJI"
-          ]
-        },
-        {
-          "nom": "OWODE AKPA",
-          "paroisses": [
-            "Paroisse St Raphaël d'ONIREKE OWODE-AKPA",
-            "Paroisse Jesuwamè Ibiye de Gbadagry",
-            "Paroisse Oke Sioni d'OKO AFO"
-          ]
-        },
-        {
-          "nom": "SOGUNRO",
-          "paroisses": [
-            "Paroisse Olawaseun de SOGOUNRO",
-            "Paroisse Bethesda II de Makoko",
-            "Paroisse New Jerusalem de SOGUNRO 2"
           ]
         }
       ]

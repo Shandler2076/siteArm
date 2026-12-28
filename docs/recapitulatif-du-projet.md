@@ -29,7 +29,7 @@ et ce qui reste à faire. Il complète le cahier des charges (le *quoi*) et le g
 
 | Étape | Contenu | État |
 |---|---|---|
-| 1 | Territoire 2027 (16 régions, 113 circuits, 388 paroisses), comptes, connexion | Fait |
+| 1 | Territoire 2027 (15 régions, 109 circuits, 374 paroisses), comptes, connexion | Fait |
 | 2 | Fiche membre, matricule `AAAA-RRAS-NNNN`, fiche PDF officielle, photo d'identité | Fait |
 | 3 | Fonctions et mandats, installation des bureaux, gardien des périmètres, espaces bureau | Fait |
 | 4 | Enregistrement par lots (fichier Excel, tout ou rien) | Fait |

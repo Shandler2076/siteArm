@@ -113,9 +113,9 @@ Chaque circuit est rattaché à une région, chaque paroisse à un circuit.
 - On ne supprime jamais une région, un circuit ou une paroisse : on la **ferme**, et on peut la
   **rouvrir**. Une unité fermée reste visible dans l'historique des membres qui y sont passés.
 - La liste des régions, circuits et paroisses est fournie par l'Église. La version actuelle,
-  issue du *Répertoire des paroisses 2027* (reçu le 26/12/2026), compte **16 régions, 113 circuits et
-  388 paroisses** (Bénin et territoire Ifesowopo du Nigeria ; le Togo et la Côte d'Ivoire-Gabon ne sont
-  pas repris). Elle remplace la version provisoire de novembre 2026 (13 régions, 87 circuits,
+  issue du *Répertoire des paroisses 2027* (reçu le 26/12/2026), compte **15 régions, 109 circuits et
+  374 paroisses** (Bénin seulement ; le Togo, la Côte d'Ivoire-Gabon et le territoire Ifesowopo du
+  Nigeria ne sont pas repris). Elle remplace la version provisoire de novembre 2026 (13 régions, 87 circuits,
   427 paroisses).
 
 ## 6. Le membre

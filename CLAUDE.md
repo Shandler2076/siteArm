@@ -13,8 +13,9 @@ sanctions, puis grades, événements, communication et médias (modules 2 à 5).
 - Cahier des charges du module 1 : `docs/superpowers/specs/2026-11-09-module1-fondations-design.md`
   (version PDF : `docs/cahier-des-charges-module1.pdf`)
 - Plans de réalisation : `docs/superpowers/plans/`
-- Territoire 2027 (répertoire des paroisses reçu le 26/12/2026 ; 16 régions, 113 circuits, 388 paroisses ;
-  sans Togo ni Côte d'Ivoire-Gabon, décision du mainteneur ; « TATONNONKON 1 / 2 » noms provisoires ;
+- Territoire 2027 (répertoire des paroisses reçu le 26/12/2026 ; 15 régions, 109 circuits, 374 paroisses ;
+  sans Togo, Côte d'Ivoire-Gabon ni Ifesowopo du Nigeria, décisions du mainteneur ; région 16 fermée par
+  `organisation/0002_fermer_ifesowopo` là où elle était chargée ; « TATONNONKON 1 / 2 » noms provisoires ;
   jamais les noms ni téléphones des responsables) :
   `docs/donnees/regions-circuits-paroisses.md` → `apps/organisation/data/territoire_2027.json` ;
   liste publique `/territoire/?vue=regions|circuits|paroisses` (`organisation/views.py::territoire`,

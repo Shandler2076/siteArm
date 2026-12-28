@@ -11,6 +11,12 @@
   classeur Excel (`apps/comptes/conception.py::nouveau_pdf` / `nouveau_classeur`, courrier compris),
   fichier `AUTEURS.md`. Un test refuse toute création de PDF ou de classeur qui ne passe pas par là.
 
+- Territoire : le territoire Ifesowopo du Nigeria est retiré (décision du mainteneur) : **15 régions,
+  109 circuits, 374 paroisses**, Bénin seulement. Migration `organisation/0002_fermer_ifesowopo` : là
+  où la région 16 était déjà chargée (site d'essai), elle est **fermée** avec ses 4 circuits et
+  14 paroisses, jamais effacée ; le code 16 reste pris. Le texte « territoire national béninois » de
+  l'accueil devient exact.
+
 ## Sécurité et données
 - Page publique, sans connexion : **noms d'unités seulement** (code et nom de région, noms de circuits
   et de paroisses), aucune donnée de personne ; unités fermées jamais affichées. Le dossier APDP et la
@@ -20,7 +26,7 @@
 - Paramètre `vue` limité à trois valeurs ; toute autre valeur revient aux régions (test).
 
 ## Lenteur
-- Territoire 2027 complet : 1 requête et 7 ko (régions), 2 requêtes et 15 ko (circuits),
+- Territoire 2027 complet (avant le retrait de la région 16) : 1 requête et 7 ko (régions), 2 requêtes et 15 ko (circuits),
   3 requêtes et 35 ko (paroisses). Test : au plus 8 requêtes par vue.
 
 ## Contrôles
