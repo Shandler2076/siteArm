@@ -264,19 +264,46 @@ Corrigé par le mainteneur (orthographe Goun : le point sous la lettre change le
 - Il faut donc **chaque rubrique en deux versions** (Goun et français) → tableau à compléter :
   `rubriques-fetes-goun-francais.md`.
 
+### Échange 20 — exigences de design des pamphlets
+- **[décidé]** On se concentre sur le **Goun et le français** (pas de Yoruba pour les rubriques
+  pour l'instant).
+- Rappel du vocabulaire : **pamphlet** = programme + **textes des chants**.
+- Le mainteneur fournira bientôt les **textes des cantiques** et les **applications de cantiques
+  qu'il a lui-même réalisées**.
+- **Programme** (1 page) : pas de difficulté particulière.
+- **Pamphlet : jusqu'à 100 modèles par type de culte.** Designs **raffinés, élégants**, en harmonie
+  avec les réalités et les couleurs de l'Église.
+  - **Page de garde** : plusieurs modèles. Quand toutes les informations sont saisies, l'application
+    **propose tous les modèles** et le client choisit.
+  - **Intérieur** : rompre avec la présentation traditionnelle des textes de chant. Même **sans
+    couleur**, la mise en page doit **attirer le lecteur**. Une version en couleur sera aussi proposée.
+  - Claude doit chercher largement l'inspiration (web) et travailler en **expert du design**.
+    Il doit demander toutes les ressources nécessaires.
+- **[proposition] Comment obtenir 100 modèles de qualité :** pas 100 dessins faits un par un, mais
+  un **système de design combinable**, par exemple :
+  ~10 mises en page de couverture × ~6 palettes de couleurs × 2 jeux de polices × options
+  (ornements, cadre, photo ronde ou pleine page) = plus de 100 modèles cohérents. Chaque
+  combinaison est vérifiée pour rester belle. L'intérieur suit le même principe : quelques
+  styles de présentation des chants (strophes numérotées, refrain mis en valeur, lettrines,
+  filets, deux colonnes…) qui s'accordent avec la couverture choisie.
+- **[proposition]** Les modèles se montrent au client sous forme d'**aperçus en vignettes**
+  (une image WhatsApp).
+
 ## 2. Questions ouvertes
 - Liste des types de culte, avec un **modèle réel** de programme et de pamphlet pour chacun
   (photo ou PDF).
 - Modification des formats dans l'application ou export Word (à discuter).
 - Compléter le tableau `rubriques-fetes-goun-francais.md` (libellés Goun et français).
-- Rubriques aussi en **Yoruba** ? Clavier Yoruba (mêmes lettres + ń, ǹ…) ?
+- Couleurs et symboles **obligatoires ou interdits** dans l'Église (pour les modèles).
+- Ressources design à fournir (voir réponse de Claude, échange 20).
 - Format imprimé du pamphlet : feuille simple, livret plié (A4 → A5), nombre de pages ?
 - Hors ligne ? Android seulement ? Partage (WhatsApp, impression) ?
 - **Dépôt GitHub séparé** à créer par le mainteneur (Claude ne peut pas créer de dépôt). Ces notes
   y seront déplacées.
 - Liste et format exact de chaque type de culte (modèles papier existants ?)
 - Compléter le tableau `rubriques-fetes-goun-francais.md` (libellés Goun et français).
-- Rubriques aussi en **Yoruba** ? Clavier Yoruba (mêmes lettres + ń, ǹ…) ?
+- Couleurs et symboles **obligatoires ou interdits** dans l'Église (pour les modèles).
+- Ressources design à fournir (voir réponse de Claude, échange 20).
 - Format imprimé du pamphlet : feuille simple, livret plié (A4 → A5), nombre de pages ?
 - Hors ligne ? Android seulement ? Partage (WhatsApp, impression) ?
 
