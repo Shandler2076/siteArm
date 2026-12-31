@@ -317,13 +317,34 @@ Corrigé par le mainteneur (orthographe Goun : le point sous la lettre change le
 8. Dos du pamphlet : contacts de la paroisse, et un **code QR** (vers une page, une vidéo, le
    paiement des quêtes ?), à discuter.
 
+### Échange 22 — applications de cantiques existantes du mainteneur
+- Réalisées par le mainteneur **avec Claude Code**, disponibles sur Windows, iPhone, Android et Ubuntu.
+- Constat de Claude (dépôt GitHub `Shandler2076/cantique-goun`, lu sans rien modifier) :
+  - **application web installable (PWA)** qui fonctionne **hors ligne** (service worker), d'où une
+    seule base pour toutes les plateformes ;
+  - recueils **Goun** et **Yoruba** **chiffrés** (AES-256-GCM, `recueil.bin`), ouverts par un **code
+    d'accès personnel** (une clé par personne dans `acces.json`). C'est **déjà le système
+    anti-partage** voulu pour la vente ;
+  - polices adaptées aux lettres Goun et Yoruba : **Andika, Gentium Plus** (et Literata,
+    Commissioner pour le Yoruba) ;
+  - structure des données : `chants` (numéro, titre, strophes, refrain, versions, image…),
+    `sections`, **`metres`**, `prieres`. → **« PM » = sans doute « mètre particulier »**
+    (*Particular Metre*, indication de mètre musical des recueils de cantiques).
+- **[proposition]** **Réutiliser** ces données, ces polices et ce système de codes dans la nouvelle
+  application, au lieu de tout ressaisir. Il faut pour cela le **fichier source non chiffré** des
+  recueils (ou le script qui fabrique `recueil.bin`).
+- ⚠️ **Le dépôt `siteArm` est PUBLIC** sur GitHub (vérifié le 31/12/2026), contrairement à ce que
+  nous pensions. Les exemplaires reçus (noms réels, numéro de téléphone) y sont visibles.
+  → Le mainteneur doit décider : passer le dépôt en privé, et/ou retirer ces images.
+
 ## 2. Questions ouvertes
 - Liste des types de culte, avec un **modèle réel** de programme et de pamphlet pour chacun
   (photo ou PDF).
 - Modification des formats dans l'application ou export Word (à discuter).
 - Compléter le tableau `rubriques-fetes-goun-francais.md` (libellés Goun et français).
 - Liste des **groupements** de l'Église et leurs **logos** (bibliothèque de logos).
-- Les **applications déjà réalisées** par le mainteneur : avec quel outil ? Code ou fichiers récupérables ?
+- Fichier source **non chiffré** des recueils Goun et Yoruba (ou script de fabrication).
+- **Visibilité du dépôt `siteArm`** (public !) et sort des exemplaires avec données personnelles.
 - Ressources design à fournir (voir réponse de Claude, échange 20).
 - Nombre de pages habituel d'un pamphlet A5 (livret plié, agrafé ?).
 - Hors ligne ? Android seulement ? Partage (WhatsApp, impression) ?
@@ -332,7 +353,8 @@ Corrigé par le mainteneur (orthographe Goun : le point sous la lettre change le
 - Liste et format exact de chaque type de culte (modèles papier existants ?)
 - Compléter le tableau `rubriques-fetes-goun-francais.md` (libellés Goun et français).
 - Liste des **groupements** de l'Église et leurs **logos** (bibliothèque de logos).
-- Les **applications déjà réalisées** par le mainteneur : avec quel outil ? Code ou fichiers récupérables ?
+- Fichier source **non chiffré** des recueils Goun et Yoruba (ou script de fabrication).
+- **Visibilité du dépôt `siteArm`** (public !) et sort des exemplaires avec données personnelles.
 - Ressources design à fournir (voir réponse de Claude, échange 20).
 - Nombre de pages habituel d'un pamphlet A5 (livret plié, agrafé ?).
 - Hors ligne ? Android seulement ? Partage (WhatsApp, impression) ?
