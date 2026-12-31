@@ -289,22 +289,52 @@ Corrigé par le mainteneur (orthographe Goun : le point sous la lettre change le
 - **[proposition]** Les modèles se montrent au client sous forme d'**aperçus en vignettes**
   (une image WhatsApp).
 
+### Échange 21 — logos, règle de vocabulaire, innovation, format
+- **[décidé]** Pas de couleur ni de symbole obligatoire ou interdit, **mais** le **logo de l'Église** et
+  le **logo de chaque groupement** sont **indispensables**. On ne les modifie pas, on ne les
+  déforme pas, on ne les banalise pas (pas de recoloration, pas d'étirement, pas de logo
+  minuscule perdu dans un coin).
+- **[décidé] RÈGLE ABSOLUE :** l'expression **« Comité directeur » ne doit jamais apparaître**. Elle est
+  toujours remplacée par **« Comité national de coordination »**. **[proposition]** L'application
+  la corrige automatiquement partout (saisie, en-têtes, modèles, textes collés).
+- **[décidé]** Aucun design actuel ne plaît au mainteneur. Il veut **innover**, par exemple :
+  - une **page de notes** à la fin du pamphlet ;
+  - juste après la page de garde, une **page où le lecteur inscrit son nom** ;
+  - « beaucoup d'innovation » en général.
+- **[décidé] Format :** le plus souvent **A5**. Le choix **couleur / noir et blanc** se fait dans
+  l'application. **Toutes les options sont disponibles pour n'importe quel modèle.**
+
+### Pistes d'innovation **[propositions de Claude, à trier]**
+1. Page « Ce pamphlet appartient à : … » (décidé ci-dessus), avec un verset en exergue.
+2. Page « Mes notes de la prédication » en fin de pamphlet (décidé), avec des lignes guidées : texte
+   du jour, ce que je retiens, ma prière.
+3. **Sommaire des chants** : la liste des cantiques avec leur page, pour s'y retrouver d'un coup d'œil.
+4. **Repères de déroulé** dans la marge (« Avant la 1re lecture », « Offrande »…) au-dessus de chaque
+   chant, pour suivre le culte sans programme à part.
+5. Refrain **mis en valeur** (encadré ou trame légère) et numéros de strophes en grand.
+6. Pour les obsèques : une **page souvenir** (photo, dates, courte biographie ou verset).
+7. Pour les fêtes : un **verset ou un thème de la fête** en double page centrale.
+8. Dos du pamphlet : contacts de la paroisse, et un **code QR** (vers une page, une vidéo, le
+   paiement des quêtes ?), à discuter.
+
 ## 2. Questions ouvertes
 - Liste des types de culte, avec un **modèle réel** de programme et de pamphlet pour chacun
   (photo ou PDF).
 - Modification des formats dans l'application ou export Word (à discuter).
 - Compléter le tableau `rubriques-fetes-goun-francais.md` (libellés Goun et français).
-- Couleurs et symboles **obligatoires ou interdits** dans l'Église (pour les modèles).
+- Liste des **groupements** de l'Église et leurs **logos** (bibliothèque de logos).
+- Les **applications déjà réalisées** par le mainteneur : avec quel outil ? Code ou fichiers récupérables ?
 - Ressources design à fournir (voir réponse de Claude, échange 20).
-- Format imprimé du pamphlet : feuille simple, livret plié (A4 → A5), nombre de pages ?
+- Nombre de pages habituel d'un pamphlet A5 (livret plié, agrafé ?).
 - Hors ligne ? Android seulement ? Partage (WhatsApp, impression) ?
 - **Dépôt GitHub séparé** à créer par le mainteneur (Claude ne peut pas créer de dépôt). Ces notes
   y seront déplacées.
 - Liste et format exact de chaque type de culte (modèles papier existants ?)
 - Compléter le tableau `rubriques-fetes-goun-francais.md` (libellés Goun et français).
-- Couleurs et symboles **obligatoires ou interdits** dans l'Église (pour les modèles).
+- Liste des **groupements** de l'Église et leurs **logos** (bibliothèque de logos).
+- Les **applications déjà réalisées** par le mainteneur : avec quel outil ? Code ou fichiers récupérables ?
 - Ressources design à fournir (voir réponse de Claude, échange 20).
-- Format imprimé du pamphlet : feuille simple, livret plié (A4 → A5), nombre de pages ?
+- Nombre de pages habituel d'un pamphlet A5 (livret plié, agrafé ?).
 - Hors ligne ? Android seulement ? Partage (WhatsApp, impression) ?
 
 ## 3. Décisions
